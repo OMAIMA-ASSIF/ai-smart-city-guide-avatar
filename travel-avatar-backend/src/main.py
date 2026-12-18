@@ -1,0 +1,67 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from loguru import logger
+import uvicorn
+from contextlib import asynccontextmanager
+
+from .pipeline import ConnectionManager, BotRunner
+from .routers.webrtc import setup_webrtc_router
+from src.rag.monument_classifier import MonumentClassifier
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    logger.info("Starting up...")
+
+    # Initialize monument classifier ONCE and load embeddings
+    classifier = MonumentClassifier()
+    monuments_folder = "travel-avatar-backend/monuments"
+    classifier.load_monuments(monuments_folder)
+
+    # Create connection manager and bot runner with classifier dependency
+    connection_manager = ConnectionManager()
+    bot_runner = BotRunner(connection_manager, classifier=classifier)
+
+    # Store all dependencies in app state for access in routes
+    app.state.classifier = classifier
+    app.state.connection_manager = connection_manager
+    app.state.bot_runner = bot_runner
+
+    yield
+
+    # Shutdown
+    logger.info("Shutting down...")
+# Create FastAPI app
+app = FastAPI(
+    title="Morocco Travel Assistant API",
+    description="Voice assistant for Morocco travel guidance",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Setup and include WebRTC router
+webrtc_router = setup_webrtc_router()
+app.include_router(webrtc_router, tags=["WebRTC"])
+
+
+def main():
+    """Start the FastAPI server with WebRTC support."""
+    try:
+        logger.info("🚀 Starting Morocco Travel Assistant server")
+        uvicorn.run("src.main:app", host="0.0.0.0", port=3001, reload=False)
+    finally:
+        pass
+
+
+if __name__ == "__main__":
+    main()

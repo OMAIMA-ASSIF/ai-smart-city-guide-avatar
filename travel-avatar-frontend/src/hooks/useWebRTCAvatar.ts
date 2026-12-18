@@ -1,0 +1,320 @@
+/**
+ * useWebRTCAvatar Hook
+ * 
+ * Custom hook for managing WebRTC avatar connection state.
+ * Includes fallback for Expo Go where WebRTC is not available.
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
+
+import { WebRTCService } from '../services/webrtcService';
+import {
+    UseWebRTCAvatarReturn,
+    WebRTCConnectionState
+} from '../types/webrtc';
+import { getMediaDevices, isWebRTCAvailable } from '../utils/webrtc';
+
+// Check if we're in a browser environment (not SSR)
+const isBrowser = typeof window !== 'undefined' && typeof navigator !== 'undefined';
+
+// ============================================================================
+// Hook Implementation
+// ============================================================================
+
+export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWebRTCAvatarReturn & { isSupported: boolean; isMockMode: boolean; sendImage: (base64: string) => Promise<void> } {
+    // State
+    const [connectionState, setConnectionState] = useState<WebRTCConnectionState>('disconnected');
+    const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+    const [isSpeaking, setIsSpeaking] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [isMockMode, setIsMockMode] = useState(false);
+    const [messages, setMessages] = useState<any[]>([]);
+
+    // Refs
+    const serviceRef = useRef<WebRTCService | null>(null);
+    const localStreamRef = useRef<MediaStream | null>(null);
+
+    // Check if WebRTC is supported
+    const isSupported = isWebRTCAvailable;
+
+    // --------------------------------------------------------------------------
+    // Cleanup Function
+    // --------------------------------------------------------------------------
+
+    const cleanup = useCallback(() => {
+        if (localStreamRef.current) {
+            localStreamRef.current.getTracks().forEach((track: MediaStreamTrack) => track.stop());
+            localStreamRef.current = null;
+        }
+
+        if (serviceRef.current) {
+            serviceRef.current.cleanup();
+            serviceRef.current = null;
+        }
+
+        setRemoteStream(null);
+        setIsSpeaking(false);
+        setConnectionState('disconnected');
+        setMessages([]);
+    }, []);
+
+    // --------------------------------------------------------------------------
+    // Connect Function
+    // --------------------------------------------------------------------------
+
+    const connect = useCallback(async () => {
+        // Don't attempt connection if WebRTC is not supported (Expo Go), default to mock mode
+        if (!isSupported) {
+            console.log('WebRTC not supported in this environment, switching to Mock Mode');
+            setIsMockMode(true);
+            setConnectionState('connected');
+            setIsSpeaking(false);
+            // Add a welcome message in mock mode
+            setMessages(prev => [...prev, {
+                id: Date.now().toString(),
+                role: 'assistant',
+                content: 'Mode Démo activé (WebRTC non supporté).',
+                timestamp: new Date(),
+                isComplete: true
+            }]);
+            return;
+        }
+
+        // Guard against SSR
+        if (Platform.OS === 'web' && !isBrowser) {
+            setError('WebRTC non disponible côté serveur');
+            return;
+        }
+
+        try {
+            setError(null);
+            setConnectionState('connecting');
+
+            // Request microphone permission
+            let audioTrack: MediaStreamTrack | undefined;
+            try {
+                const mediaDevicesApi = getMediaDevices();
+                if (mediaDevicesApi) {
+                    const stream = await mediaDevicesApi.getUserMedia({ audio: true });
+                    localStreamRef.current = stream;
+                    audioTrack = stream.getAudioTracks()[0];
+                }
+            } catch (mediaError) {
+                console.warn('Microphone access denied:', mediaError);
+            }
+
+            // Create WebRTC service
+            serviceRef.current = new WebRTCService(apiUrl);
+
+            // Setup Message Handler - exactly like reference implementation
+            // Using closure pattern with buffers like index_heygen_webrtc.html
+            let sttBuffer = "";
+            let llmBuffer = "";
+            let currentUserMsgId: string | null = null;
+            let currentAssistantMsgId: string | null = null;
+
+            serviceRef.current.onMessage((data) => {
+                // console.log('🔔 Message received:', data.type); 
+
+                switch (data.type) {
+                    case "geocode_data":
+                        console.log("🗺️ Locations:", data.locations);
+                        setMessages(prev => [...prev, {
+                            id: Date.now().toString(),
+                            role: 'assistant',
+                            content: 'Voici quelques lieux intéressants:',
+                            timestamp: new Date(),
+                            isComplete: true,
+                            locations: data.locations || []
+                        }]);
+                        break;
+
+                    case "stt_final":
+                        // Accumulate STT text like reference
+                        sttBuffer += data.text + " ";
+                        // console.log('👤 STT Final - Buffer:', sttBuffer);
+
+                        if (!currentUserMsgId) {
+                            // Create new user message
+                            const newId = Date.now().toString();
+                            currentUserMsgId = newId;
+                            setMessages(prev => [...prev, {
+                                id: newId,
+                                role: 'user',
+                                content: sttBuffer.trim(),
+                                timestamp: new Date()
+                            }]);
+                        } else {
+                            // Update existing user message
+                            setMessages(prev => prev.map(msg =>
+                                msg.id === currentUserMsgId
+                                    ? { ...msg, content: sttBuffer.trim() }
+                                    : msg
+                            ));
+                        }
+                        break;
+
+                    case "llm_chunk":
+                        // Accumulate LLM chunks like reference
+                        llmBuffer += data.text;
+                        // console.log('🤖 LLM Chunk - Buffer length:', llmBuffer.length);
+
+                        if (!currentAssistantMsgId) {
+                            // Create new assistant message
+                            const newId = Date.now().toString();
+                            currentAssistantMsgId = newId;
+                            setMessages(prev => [...prev, {
+                                id: newId,
+                                role: 'assistant',
+                                content: llmBuffer,
+                                isComplete: false,
+                                timestamp: new Date()
+                            }]);
+                        } else {
+                            // Update existing assistant message
+                            setMessages(prev => prev.map(msg =>
+                                msg.id === currentAssistantMsgId
+                                    ? { ...msg, content: llmBuffer }
+                                    : msg
+                            ));
+                        }
+                        break;
+
+                    case "llm_complete":
+                        // console.log('✅ LLM Complete');
+                        // Mark assistant message as complete
+                        if (currentAssistantMsgId) {
+                            setMessages(prev => prev.map(msg =>
+                                msg.id === currentAssistantMsgId
+                                    ? { ...msg, content: llmBuffer, isComplete: true }
+                                    : msg
+                            ));
+                        }
+
+                        // Reset buffers like reference
+                        sttBuffer = "";
+                        llmBuffer = "";
+                        currentUserMsgId = null;
+                        currentAssistantMsgId = null;
+                        break;
+
+                    default:
+                        console.log("📨 Unknown:", data);
+                }
+            });
+
+            // Create peer connection
+            await serviceRef.current.createConnection(audioTrack as any);
+
+            // Handle incoming tracks
+            serviceRef.current.onTrack((event: RTCTrackEvent) => {
+                if (event.track.kind === 'video') {
+                    const stream = event.streams[0];
+                    setRemoteStream(stream);
+                } else if (event.track.kind === 'audio') {
+                    setIsSpeaking(true);
+                    event.track.onended = () => setIsSpeaking(false);
+                }
+            });
+
+            // Handle connection state changes
+            serviceRef.current.onConnectionStateChange((state: string) => {
+                const connectionState = state as RTCPeerConnectionState;
+                switch (connectionState) {
+                    case 'connected':
+                        setConnectionState('connected');
+                        break;
+                    case 'disconnected':
+                    case 'closed':
+                        setConnectionState('disconnected');
+                        break;
+                    case 'failed':
+                        setConnectionState('failed');
+                        setError('La connexion a échoué');
+                        break;
+                }
+            });
+
+            // Negotiate connection
+            await serviceRef.current.negotiate(language);
+
+        } catch (err) {
+            console.error('WebRTC connection error:', err);
+            setError(err instanceof Error ? err.message : 'Erreur de connexion');
+            setConnectionState('failed');
+            cleanup();
+        }
+    }, [apiUrl, cleanup, isSupported, language]);
+
+    // --------------------------------------------------------------------------
+    // Disconnect Function
+    // --------------------------------------------------------------------------
+
+    const disconnect = useCallback(() => {
+        cleanup();
+    }, [cleanup]);
+
+    // --------------------------------------------------------------------------
+    // Send Image Function
+    // --------------------------------------------------------------------------
+
+    const sendImage = useCallback(async (base64: string) => {
+        if (serviceRef.current) {
+            await serviceRef.current.sendImage(base64);
+
+            // Add visual feedback
+            setMessages(prev => [...prev, {
+                id: Date.now().toString(),
+                role: 'user',
+                content: '📸 Image sent to avatar',
+                timestamp: new Date(),
+                isComplete: true
+            }]);
+        } else {
+            console.warn('Cannot send image: WebRTC service not initialized');
+        }
+    }, []);
+
+    // --------------------------------------------------------------------------
+    // Send Message Function
+    // --------------------------------------------------------------------------
+
+    const sendMessage = useCallback(async (text: string) => {
+        if (serviceRef.current) {
+            await serviceRef.current.sendMessage(text);
+        } else {
+            console.warn('Cannot send message: WebRTC service not initialized');
+        }
+    }, []);
+
+    // --------------------------------------------------------------------------
+    // Cleanup on Unmount
+    // --------------------------------------------------------------------------
+
+    useEffect(() => {
+        return () => {
+            cleanup();
+        };
+    }, [cleanup]);
+
+    // --------------------------------------------------------------------------
+    // Return Hook API
+    // --------------------------------------------------------------------------
+
+    return {
+        connectionState,
+        remoteStream,
+        isSpeaking,
+        error,
+        messages,
+        connect,
+        disconnect,
+        isSupported,
+        isMockMode,
+        sendImage,
+        sendMessage,
+    };
+}
+
+export default useWebRTCAvatar;

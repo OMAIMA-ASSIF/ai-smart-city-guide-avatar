@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeyGen Avatar Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .instructions code {
+            background: #f7fafc;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #e53e3e;
+            font-size: 12px;
+        }
+        
+        .input-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .filter-section {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .filter-input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .filter-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stats {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #2d3748;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .avatar-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .avatar-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+        }
+        
+        .avatar-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            background: #f7fafc;
+        }
+        
+        .avatar-info {
+            padding: 16px;
+        }
+        
+        .avatar-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+        
+        .avatar-id {
+            font-size: 11px;
+            color: #718096;
+            background: #f7fafc;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 8px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+        
+        .badge.active {
+            background: #10b981;
+            color: white;
+        }
+        
+        .badge.inactive {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .badge.public {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .badge.private {
+            background: #6b7280;
+            color: white;
+        }
+        
+        /* Lightbox Modal */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .lightbox.active {
+            display: flex;
+        }
+        
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .lightbox-image {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        
+        .lightbox-info {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            min-width: 400px;
+        }
+        
+        .lightbox-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 12px;
+        }
+        
+        .lightbox-id {
+            font-size: 14px;
+            color: #718096;
+            background: #f7fafc;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 12px;
+            word-break: break-all;
+        }
+        
+        .lightbox-counter {
+            font-size: 16px;
+            color: #4a5568;
+            margin-bottom: 16px;
+        }
+        
+        .copy-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .copy-btn.copied {
+            background: #10b981;
+        }
+        
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d3748;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-arrow:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .nav-arrow.left {
+            left: 20px;
+        }
+        
+        .nav-arrow.right {
+            right: 20px;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d3748;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: white;
+            transform: rotate(90deg);
+        }
+        
+        .keyboard-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 24px;
+            border-radius: 24px;
+            color: #2d3748;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎭 HeyGen Avatar Viewer</h1>
+        
+        <div class="instructions">
+            <h3>📋 How to use:</h3>
+            <ol>
+                <li>Run: <code>curl -X GET "https://api.heygen.com/v1/streaming/avatar.list" -H "x-api-key: YOUR_KEY" > avatars.json</code></li>
+                <li>Open the generated <code>avatars.json</code> file</li>
+                <li>Copy the entire content and paste it below</li>
+                <li>Click "Load Avatars"</li>
+                <li>Use the search box to filter (e.g., "female names")</li>
+                <li>Click any avatar to view full screen</li>
+                <li>Use <strong>← →</strong> arrow keys to navigate</li>
+                <li>Press <strong>ESC</strong> to close</li>
+            </ol>
+        </div>
+        
+        <div class="input-section">
+            <textarea id="jsonInput" placeholder='Paste your JSON here (the entire response from the API)...'></textarea>
+            <button onclick="loadAvatars()">🚀 Load Avatars</button>
+        </div>
+        
+        <div id="filterSection" class="filter-section" style="display: none;">
+            <input 
+                type="text" 
+                id="searchInput" 
+                class="filter-input" 
+                placeholder="🔍 Search by name (e.g., Angela, Anna, Monica)..." 
+                oninput="filterAvatars()"
+            />
+        </div>
+        
+        <div id="error" class="error"></div>
+        <div id="stats" class="stats" style="display: none;"></div>
+        <div id="grid" class="grid"></div>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox">
+        <button class="close-btn" onclick="closeLightbox()">✕</button>
+        <button class="nav-arrow left" onclick="previousAvatar()">←</button>
+        <button class="nav-arrow right" onclick="nextAvatar()">→</button>
+        
+        <div class="lightbox-content">
+            <img id="lightboxImage" class="lightbox-image" src="" alt="">
+            <div class="lightbox-info">
+                <div id="lightboxName" class="lightbox-name"></div>
+                <div id="lightboxCounter" class="lightbox-counter"></div>
+                <div id="lightboxId" class="lightbox-id"></div>
+                <div id="lightboxBadges" style="margin-bottom: 12px;"></div>
+                <button class="copy-btn" id="copyBtn" onclick="copyAvatarId()">
+                    📋 Copy Avatar ID
+                </button>
+            </div>
+        </div>
+        
+        <div class="keyboard-hint">
+            Use ← → arrows to navigate • ESC to close
+        </div>
+    </div>
+
+    <script>
+        let allAvatars = [];
+        let filteredAvatars = [];
+        let currentIndex = 0;
+        
+        function loadAvatars() {
+            const jsonInput = document.getElementById('jsonInput').value.trim();
+            const error = document.getElementById('error');
+            const stats = document.getElementById('stats');
+            const grid = document.getElementById('grid');
+            const filterSection = document.getElementById('filterSection');
+            
+            error.style.display = 'none';
+            grid.innerHTML = '';
+            
+            if (!jsonInput) {
+                showError('Please paste the JSON data first!');
+                return;
+            }
+            
+            try {
+                const data = JSON.parse(jsonInput);
+                
+                // Check if data structure is correct
+                if (!data.data || !Array.isArray(data.data)) {
+                    throw new Error('Invalid JSON structure. Expected "data" array.');
+                }
+                
+                if (data.code !== 100) {
+                    throw new Error('API returned error code: ' + data.code);
+                }
+                
+                allAvatars = data.data;
+                filteredAvatars = allAvatars;
+                
+                if (allAvatars.length === 0) {
+                    showError('No avatars found in the JSON data.');
+                    return;
+                }
+                
+                filterSection.style.display = 'block';
+                displayAvatars(filteredAvatars);
+                showStats(filteredAvatars);
+                
+            } catch (err) {
+                showError('Error parsing JSON: ' + err.message);
+            }
+        }
+        
+        function filterAvatars() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (!searchTerm) {
+                filteredAvatars = allAvatars;
+            } else {
+                filteredAvatars = allAvatars.filter(avatar => 
+                    avatar.pose_name.toLowerCase().includes(searchTerm) ||
+                    avatar.avatar_id.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            displayAvatars(filteredAvatars);
+            showStats(filteredAvatars);
+        }
+        
+        function displayAvatars(avatars) {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            
+            if (avatars.length === 0) {
+                grid.innerHTML = '<p style="color: white; text-align: center; grid-column: 1/-1; font-size: 18px;">No avatars found matching your search</p>';
+                return;
+            }
+            
+            avatars.forEach((avatar, index) => {
+                const card = document.createElement('div');
+                card.className = 'avatar-card';
+                card.onclick = () => openLightbox(index);
+                
+                const statusBadge = avatar.status === 'ACTIVE' 
+                    ? '<span class="badge active">ACTIVE</span>' 
+                    : '<span class="badge inactive">INACTIVE</span>';
+                    
+                const publicBadge = avatar.is_public 
+                    ? '<span class="badge public">PUBLIC</span>' 
+                    : '<span class="badge private">PRIVATE</span>';
+                
+                card.innerHTML = `
+                    <img 
+                        src="${avatar.normal_preview}" 
+                        alt="${avatar.pose_name}"
+                        class="avatar-image"
+                        onerror="this.src='https://via.placeholder.com/280x280?text=No+Image'"
+                    />
+                    <div class="avatar-info">
+                        <div class="avatar-name">${avatar.pose_name}</div>
+                        <div class="avatar-id">${avatar.avatar_id}</div>
+                        ${statusBadge}
+                        ${publicBadge}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        function showStats(avatars) {
+            const stats = document.getElementById('stats');
+            stats.style.display = 'block';
+            
+            const total = avatars.length;
+            const active = avatars.filter(a => a.status === 'ACTIVE').length;
+            const publicCount = avatars.filter(a => a.is_public).length;
+            
+            stats.innerHTML = `
+                Showing ${total} avatars | Active: ${active} | Public: ${publicCount}
+            `;
+        }
+        
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.style.display = 'block';
+            error.textContent = message;
+        }
+        
+        function openLightbox(index) {
+            currentIndex = index;
+            updateLightbox();
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        function updateLightbox() {
+            const avatar = filteredAvatars[currentIndex];
+            
+            document.getElementById('lightboxImage').src = avatar.normal_preview;
+            document.getElementById('lightboxName').textContent = avatar.pose_name;
+            document.getElementById('lightboxId').textContent = avatar.avatar_id;
+            document.getElementById('lightboxCounter').textContent = 
+                `Avatar ${currentIndex + 1} of ${filteredAvatars.length}`;
+            
+            const statusBadge = avatar.status === 'ACTIVE' 
+                ? '<span class="badge active">ACTIVE</span>' 
+                : '<span class="badge inactive">INACTIVE</span>';
+                
+            const publicBadge = avatar.is_public 
+                ? '<span class="badge public">PUBLIC</span>' 
+                : '<span class="badge private">PRIVATE</span>';
+            
+            document.getElementById('lightboxBadges').innerHTML = statusBadge + ' ' + publicBadge;
+            
+            // Reset copy button
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.textContent = '📋 Copy Avatar ID';
+            copyBtn.classList.remove('copied');
+        }
+        
+        function nextAvatar() {
+            currentIndex = (currentIndex + 1) % filteredAvatars.length;
+            updateLightbox();
+        }
+        
+        function previousAvatar() {
+            currentIndex = (currentIndex - 1 + filteredAvatars.length) % filteredAvatars.length;
+            updateLightbox();
+        }
+        
+        function copyAvatarId() {
+            const avatarId = filteredAvatars[currentIndex].avatar_id;
+            navigator.clipboard.writeText(avatarId).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                copyBtn.textContent = '✅ Copied!';
+                copyBtn.classList.add('copied');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = '📋 Copy Avatar ID';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const lightbox = document.getElementById('lightbox');
+            if (!lightbox.classList.contains('active')) return;
+            
+            if (e.key === 'ArrowRight') {
+                nextAvatar();
+            } else if (e.key === 'ArrowLeft') {
+                previousAvatar();
+            } else if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html> 
