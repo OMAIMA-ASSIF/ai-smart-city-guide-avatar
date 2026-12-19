@@ -1,0 +1,14 @@
+{
+  "city_ids": ["marrakech"],
+  "days": 1,
+  "hours_per_day": 6,
+  "start_time": "09:00",
+  "interests": ["history", "architecture"],
+  "accessibility": {"step_free_only": false, "max_walk_km_per_day": 5, "rest_breaks": true},
+  "pace": "normal",
+  "transport": "walk",
+  "must_see": ["koutoubia"],
+  "exclude": [],
+  "start_point": null,
+  "language": "fr"
+}

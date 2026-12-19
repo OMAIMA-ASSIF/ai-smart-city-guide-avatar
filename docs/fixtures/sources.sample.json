@@ -1,0 +1,21 @@
+{
+  "answer_id": "ans-001",
+  "items": [
+    {
+      "n": 1,
+      "title": "Koutoubia",
+      "source_url": "https://en.wikipedia.org/wiki/Koutoubia",
+      "license": "CC BY-SA 4.0",
+      "lang": "en",
+      "snippet": "Minaret of the largest mosque of Marrakech, built in the 12th century."
+    },
+    {
+      "n": 2,
+      "title": "Marrakech (Wikivoyage)",
+      "source_url": "https://en.wikivoyage.org/wiki/Marrakech",
+      "license": "CC BY-SA 4.0",
+      "lang": "en",
+      "snippet": "Practical visiting advice for the medina and its main monuments."
+    }
+  ]
+}

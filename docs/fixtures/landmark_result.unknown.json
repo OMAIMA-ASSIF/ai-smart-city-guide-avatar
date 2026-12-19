@@ -1,0 +1,12 @@
+{
+  "status": "unknown",
+  "landmark": null,
+  "top_k": [
+    {"id": "bahia-palace", "name": "Bahia Palace", "score": 0.41},
+    {"id": "koutoubia", "name": "Koutoubia Mosque", "score": 0.39},
+    {"id": "hassan-tower", "name": "Hassan Tower", "score": 0.35}
+  ],
+  "thresholds": {"hi": 0.85, "lo": 0.6, "margin": 0.05},
+  "latency_ms": 170,
+  "image_id": "img-003"
+}
