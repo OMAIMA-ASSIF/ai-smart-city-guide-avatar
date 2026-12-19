@@ -1,5 +1,6 @@
 from dotenv import load_dotenv
 import os
+from pathlib import Path
 from loguru import logger
 
 load_dotenv()
@@ -9,13 +10,15 @@ class Config:
     def __init__(self):
         # Required service configurations
         self._setup_groq()
-        self._setup_heygen()
-        self._set_tavily()
+        self._setup_tavus()
+        self._setup_serper()
+        self._setup_cartesia()
         self._setup_google_maps()
 
         # Optional LangSmith configuration
         self._setup_langsmith()
         self._setup_qdrant()
+        self._setup_app_settings()
 
     def _get_required_env(self, key: str) -> str:
         """Get required environment variable or raise error if not found."""
@@ -24,11 +27,17 @@ class Config:
             raise ValueError(f"{key} environment variable is not set.")
         return value
 
-    def _setup_heygen(self) -> None:
-        """Setup Groq configuration."""
-        self.HEYGEN_LIVE_AVATAR_API_KEY = self._get_required_env(
-            "HEYGEN_LIVE_AVATAR_API_KEY"
-        )
+    def _setup_tavus(self) -> None:
+        """Setup Tavus configuration."""
+        self.TAVUS_API_KEY = self._get_required_env("TAVUS_API_KEY")
+
+    def _setup_serper(self) -> None:
+        """Setup Serper configuration."""
+        self.SERPER_API_KEY = self._get_required_env("SERPER_API_KEY")
+
+    def _setup_cartesia(self) -> None:
+        """Setup Cartesia configuration."""
+        self.CARTESIA_API_KEY = self._get_required_env("CARTESIA_API_KEY")
 
     def _setup_google_maps(self) -> None:
         """Setup Google Maps configuration."""
@@ -39,11 +48,6 @@ class Config:
     def _setup_groq(self) -> None:
         """Setup heygen configuration."""
         self.GROQ_API_KEY = self._get_required_env("GROQ_API_KEY")
-
-    def _set_tavily(self) -> None:
-        """Setup heygen configuration."""
-        self.TAVILY_API_KEY = self._get_required_env("TAVILY_API_KEY")
-
 
     def _setup_langsmith(self) -> None:
         """Setup LangSmith configuration if API key is available."""
@@ -86,5 +90,50 @@ class Config:
             logger.warning(
                 "Qdrant URL is not set in .env, we will default to the memory as storage"
             )
+
+    def _setup_app_settings(self) -> None:
+        """Reglages de tous les modules (sprint 0, M5). Lus dans .env, avec une valeur par defaut."""
+
+        def _float(key: str, default: float) -> float:
+            return float(os.getenv(key, default))
+
+        backend_dir = Path(__file__).resolve().parent.parent
+        self.BACKEND_DIR = backend_dir
+        self.DATA_DIR = Path(os.getenv("DATA_DIR", backend_dir / "data"))
+        self.MONUMENTS_DIR = backend_dir / "monuments"
+
+        # M1 - reconnaissance (valeurs de depart ; M1 les calibre sur le jeu de test)
+        self.LANDMARKS_COLLECTION = os.getenv("LANDMARKS_COLLECTION", "landmarks")
+        self.CLIP_MODEL = os.getenv("CLIP_MODEL", "ViT-B-32")
+        self.CLIP_PRETRAINED = os.getenv("CLIP_PRETRAINED", "laion2b_s34b_b79k")
+        self.LANDMARK_THRESHOLD_HI = _float("LANDMARK_THRESHOLD_HI", 0.85)
+        self.LANDMARK_THRESHOLD_LO = _float("LANDMARK_THRESHOLD_LO", 0.60)
+        self.LANDMARK_MARGIN = _float("LANDMARK_MARGIN", 0.05)
+
+        # M2 - connaissances et dialogue
+        self.KNOWLEDGE_COLLECTION = os.getenv("KNOWLEDGE_COLLECTION", "knowledge")
+        self.TEXT_EMBEDDING_MODEL = os.getenv("TEXT_EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
+        self.RETRIEVAL_MIN_SCORE = _float("RETRIEVAL_MIN_SCORE", 0.35)
+        self.LLM_TEMPERATURE = _float("LLM_TEMPERATURE", 0.3)
+
+        # M3 - itineraire
+        self.ROUTING_PROVIDER = os.getenv("ROUTING_PROVIDER", "haversine")  # haversine | osrm
+        self.ROUTING_URL = os.getenv("ROUTING_URL", "https://router.project-osrm.org")
+
+        # M5 - plateforme
+        self.DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./data/app.db")
+        self.JWT_SECRET = os.getenv("JWT_SECRET", "dev-secret-a-changer")
+        self.JWT_ACCESS_MINUTES = int(os.getenv("JWT_ACCESS_MINUTES", 15))
+        self.JWT_REFRESH_DAYS = int(os.getenv("JWT_REFRESH_DAYS", 7))
+        self.MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", 8))
+        self.CORS_ORIGINS = [
+            o.strip()
+            for o in os.getenv(
+                "CORS_ORIGINS", "http://localhost:8081,http://localhost:19006,http://localhost:3000"
+            ).split(",")
+            if o.strip()
+        ]
+        if self.JWT_SECRET == "dev-secret-a-changer":
+            logger.warning("JWT_SECRET par defaut : a changer hors developpement")
 
 config = Config()
