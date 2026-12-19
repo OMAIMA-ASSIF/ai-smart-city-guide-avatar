@@ -1,9 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
+from .api import ROUTERS
 import uvicorn
 from contextlib import asynccontextmanager
+from pathlib import Path
 
+from .api import ROUTERS
 from .pipeline import ConnectionManager, BotRunner
 from .routers.webrtc import setup_webrtc_router
 from src.rag.monument_classifier import MonumentClassifier
@@ -16,8 +19,8 @@ async def lifespan(app: FastAPI):
 
     # Initialize monument classifier ONCE and load embeddings
     classifier = MonumentClassifier()
-    monuments_folder = "travel-avatar-backend/monuments"
-    classifier.load_monuments(monuments_folder)
+    MONUMENTS_DIR = Path(__file__).resolve().parent.parent / "monuments"
+    classifier.load_monuments(str(MONUMENTS_DIR))
 
     # Create connection manager and bot runner with classifier dependency
     connection_manager = ConnectionManager()
@@ -52,6 +55,9 @@ app.add_middleware(
 # Setup and include WebRTC router
 webrtc_router = setup_webrtc_router()
 app.include_router(webrtc_router, tags=["WebRTC"])
+
+for router in ROUTERS:
+    app.include_router(router)
 
 
 def main():
