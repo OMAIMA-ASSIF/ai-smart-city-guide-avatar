@@ -21,19 +21,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
           cache-dependency-glob: travel-avatar-backend/uv.lock
 
+      # PyTorch CPU-only : evite les libs CUDA NVIDIA (~plusieurs Go) inutiles
+      # pour les tests et trop lourdes pour le cache/runner CI.
       - name: Installer les dependances Python
-        run: uv sync --frozen
+        run: |
+          uv export --frozen --no-hashes --no-emit-project -o /tmp/requirements.txt
+          grep -Ev '^(nvidia-|triton==)' /tmp/requirements.txt > /tmp/requirements-cpu.txt
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python --torch-backend cpu --no-cache -r /tmp/requirements-cpu.txt
 
       - name: Ruff
-        run: uv run --with ruff ruff check src tests
+        run: .venv/bin/ruff check src tests
 
       - name: Pytest (hors tests lents)
-        run: uv run --with pytest pytest -m "not slow"
+        run: .venv/bin/pytest -m "not slow"
 
   frontend:
     name: Frontend (typecheck + eslint)
