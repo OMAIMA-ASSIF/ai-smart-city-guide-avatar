@@ -1,0 +1,63 @@
+{
+    "welcome": "Welcome",
+    "loginSubtitle": "Sign in to continue",
+    "email": "Email",
+    "password": "Password",
+    "login": "Sign in",
+    "loggingIn": "Signing in...",
+    "invalidEmail": "Invalid email",
+    "noAccount": "Don't have an account?",
+    "register": "Sign up",
+    "secureLogin": "Secure login",
+    "createAccount": "Create an account",
+    "registerSubtitle": "Join us now",
+    "fullName": "Full name",
+    "confirmPassword": "Confirm password",
+    "minChars": "Minimum {{count}} characters",
+    "passwordMismatch": "Passwords do not match",
+    "createMyAccount": "Create my account",
+    "haveAccount": "Already have an account?",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "termsNotice": "By creating an account, you agree to our",
+    "and": "and our",
+    "secureRegistration": "Secure registration",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "emailPlaceholder": "hello@example.com",
+    "passwordPlaceholder": "••••••••",
+    "confirmPlaceholder": "Confirm password",
+    "hasAccount": "Already have an account?",
+    "features": {
+        "explorer": "Explorer",
+        "guide": "AI Guide",
+        "photos": "Photos"
+    },
+    "marketing": {
+        "title": "Start your \npremium adventure",
+        "subtitle": "Join our exclusive community of travelers and discover the world like never before with our advanced AI guide.",
+        "feature1": {
+            "title": "Smart Planning",
+            "desc": "AI personalized itineraries"
+        },
+        "feature2": {
+            "title": "Immersive Navigation",
+            "desc": "Real-time interactive maps"
+        },
+        "feature3": {
+            "title": "Shared Memories",
+            "desc": "Capture and share your moments"
+        }
+    },
+    "errors": {
+        "network": "Cannot reach the server. Check your connection and that the backend is running.",
+        "invalidCredentials": "Incorrect email or password.",
+        "unauthorized": "Access denied. Please sign in again.",
+        "emailTaken": "This email is already in use.",
+        "validation": "Invalid data. Please check your information.",
+        "notFound": "Resource not found.",
+        "rateLimited": "Too many attempts. Please try again shortly.",
+        "server": "A server error occurred. Please try again later.",
+        "unknown": "An unexpected error occurred."
+    }
+}

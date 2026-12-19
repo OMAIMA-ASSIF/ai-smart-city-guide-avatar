@@ -1,4 +1,4 @@
-import { AxiosError } from 'axios';
+import { AxiosError, isAxiosError } from 'axios';
 import { ApiError } from '../types/auth';
 
 /**
@@ -13,101 +13,145 @@ export enum ErrorType {
     UNKNOWN = 'UNKNOWN',
 }
 
+export type AppErrorCode =
+    | 'network'
+    | 'invalidCredentials'
+    | 'unauthorized'
+    | 'emailTaken'
+    | 'validation'
+    | 'notFound'
+    | 'rateLimited'
+    | 'server'
+    | 'unknown';
+
 export interface AppError {
     type: ErrorType;
+    code: AppErrorCode;
     message: string;
+    status?: number;
     originalError?: Error | AxiosError;
 }
 
+function extractBackendMessage(data: ApiError | undefined): string | undefined {
+    if (!data) return undefined;
+    if (typeof data.detail === 'string') return data.detail;
+    if (Array.isArray(data.detail)) {
+        const first = data.detail[0];
+        if (first?.msg) return first.msg;
+    }
+    if (typeof data.message === 'string') return data.message;
+    return undefined;
+}
+
 /**
- * Parse API errors into user-friendly messages
+ * Parse API errors into user-friendly messages + a stable code used for i18n.
  */
 export function parseApiError(error: unknown): AppError {
-    // Handle Axios errors
-    if (error instanceof AxiosError) {
+    if (isAxiosError(error)) {
         const axiosError = error as AxiosError<ApiError>;
 
-        // Network error (no response)
         if (!axiosError.response) {
             return {
                 type: ErrorType.NETWORK,
+                code: 'network',
                 message: 'Impossible de contacter le serveur. Vérifiez votre connexion internet.',
                 originalError: axiosError,
             };
         }
 
         const status = axiosError.response.status;
-        const data = axiosError.response.data;
+        const backendMessage = extractBackendMessage(axiosError.response.data);
 
-        // Handle specific status codes
         switch (status) {
             case 400:
+            case 422:
                 return {
                     type: ErrorType.VALIDATION,
-                    message: data?.message || 'Données invalides. Veuillez vérifier vos informations.',
+                    code: 'validation',
+                    status,
+                    message:
+                        backendMessage ||
+                        'Données invalides. Veuillez vérifier vos informations.',
                     originalError: axiosError,
                 };
             case 401:
                 return {
                     type: ErrorType.UNAUTHORIZED,
-                    message: data?.message || 'Email ou mot de passe incorrect.',
+                    code: 'invalidCredentials',
+                    status,
+                    message: backendMessage || 'Email ou mot de passe incorrect.',
                     originalError: axiosError,
                 };
             case 403:
                 return {
                     type: ErrorType.UNAUTHORIZED,
-                    message: 'Vous n\'avez pas les permissions nécessaires.',
+                    code: 'unauthorized',
+                    status,
+                    message: backendMessage || "Vous n'avez pas les permissions nécessaires.",
                     originalError: axiosError,
                 };
             case 404:
                 return {
                     type: ErrorType.NOT_FOUND,
-                    message: data?.message || 'Ressource non trouvée.',
+                    code: 'notFound',
+                    status,
+                    message: backendMessage || 'Ressource non trouvée.',
+                    originalError: axiosError,
+                };
+            case 409:
+                return {
+                    type: ErrorType.VALIDATION,
+                    code: 'emailTaken',
+                    status,
+                    message: backendMessage || 'Cet email est déjà utilisé.',
+                    originalError: axiosError,
+                };
+            case 429:
+                return {
+                    type: ErrorType.VALIDATION,
+                    code: 'rateLimited',
+                    status,
+                    message: backendMessage || 'Trop de tentatives. Veuillez réessayer plus tard.',
                     originalError: axiosError,
                 };
             case 500:
             default:
                 return {
                     type: ErrorType.SERVER,
-                    message: 'Une erreur serveur est survenue. Veuillez réessayer plus tard.',
+                    code: 'server',
+                    status,
+                    message:
+                        backendMessage ||
+                        'Une erreur serveur est survenue. Veuillez réessayer plus tard.',
                     originalError: axiosError,
                 };
         }
     }
 
-    // Handle standard Error objects
     if (error instanceof Error) {
         return {
             type: ErrorType.UNKNOWN,
+            code: 'unknown',
             message: error.message || 'Une erreur inattendue est survenue.',
             originalError: error,
         };
     }
 
-    // Unknown error type
     return {
         type: ErrorType.UNKNOWN,
+        code: 'unknown',
         message: 'Une erreur inattendue est survenue.',
     };
 }
 
-/**
- * Get user-friendly message based on error type
- */
 export function getErrorMessage(error: AppError): string {
     return error.message;
 }
 
-/**
- * Check if error is a network error
- */
 export function isNetworkError(error: AppError): boolean {
     return error.type === ErrorType.NETWORK;
 }
 
-/**
- * Check if error requires re-authentication
- */
 export function requiresAuth(error: AppError): boolean {
     return error.type === ErrorType.UNAUTHORIZED;
 }
