@@ -1,12 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
-from .api import ROUTERS
 import uvicorn
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from .api import ROUTERS
+from .config import config
+from .db.session import init_db
 from .pipeline import ConnectionManager, BotRunner
 from .routers.webrtc import setup_webrtc_router
 from src.rag.monument_classifier import MonumentClassifier
@@ -16,6 +17,9 @@ from src.rag.monument_classifier import MonumentClassifier
 async def lifespan(app: FastAPI):
     # Startup
     logger.info("Starting up...")
+
+    # Base de donnees (auth, profils, itineraires sauvegardes)
+    init_db()
 
     # Initialize monument classifier ONCE and load embeddings
     classifier = MonumentClassifier()
@@ -46,7 +50,7 @@ app = FastAPI(
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=config.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
