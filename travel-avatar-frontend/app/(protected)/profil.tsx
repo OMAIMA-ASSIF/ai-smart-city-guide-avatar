@@ -9,15 +9,15 @@ import {
     Globe,
     HelpCircle,
     LogOut,
+    MapPin,
     MessageCircle,
     Moon,
     Plane,
     Shield,
-    Star,
     Sun,
     User,
 } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useAlert } from '../../src/components/AlertProvider';
@@ -27,12 +27,16 @@ import { ThemeMode, useThemeColors, useThemeStore } from '../../src/stores/theme
 
 export default function ProfilScreen() {
     const { t } = useTranslation();
-    const { user, logout } = useAuth();
+    const { user, stats, logout, refreshProfile, profileLoading, profileError } = useAuth();
     const alert = useAlert();
     const { isDesktop, isTablet } = useResponsive();
-    const { mode, setMode, colorScheme } = useThemeStore();
-    const { isDark, colors } = useThemeColors();
+    const { mode, setMode } = useThemeStore();
+    const { isDark } = useThemeColors();
     const [showThemeModal, setShowThemeModal] = useState(false);
+
+    useEffect(() => {
+        refreshProfile();
+    }, [refreshProfile]);
 
     const THEME_OPTIONS: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
         { value: 'light', label: t('profile.lightMode', 'Light'), icon: Sun },
@@ -148,7 +152,7 @@ export default function ProfilScreen() {
                             <option.icon size={18} color={mode === option.value ? '#38bdf8' : '#94a3b8'} />
                             <Text
                                 className="flex-1 text-sm font-medium ml-3"
-                                style={{ color: mode === option.value ? '#white' : '#cbd5e1' }}
+                                style={{ color: mode === option.value ? '#ffffff' : '#cbd5e1' }}
                             >
                                 {option.label}
                             </Text>
@@ -193,8 +197,50 @@ export default function ProfilScreen() {
                 <IconComponent size={20} color={color} />
             </View>
             <Text className="text-2xl font-bold text-white mt-1">{value}</Text>
-            <Text className="text-slate-400 text-xs font-medium uppercase tracking-wide mt-1">{label}</Text>
+            <Text className="text-slate-400 text-xs font-medium uppercase tracking-wide mt-1 text-center">{label}</Text>
         </View>
+    );
+
+    const formatStat = (value: number | undefined): string => {
+        if (typeof value === 'number') return String(value);
+        return profileLoading ? '…' : '—';
+    };
+
+    const ProfileStats = () => (
+        <>
+            <View className="flex-row mb-4 -mx-1.5">
+                <StatCard
+                    icon={Plane}
+                    value={formatStat(stats?.itineraries)}
+                    label={t('profile.itineraries')}
+                    color="#0ea5e9"
+                />
+                <StatCard
+                    icon={MapPin}
+                    value={formatStat(stats?.landmarks_identified)}
+                    label={t('profile.landmarksIdentified')}
+                    color="#8b5cf6"
+                />
+                <StatCard
+                    icon={Bookmark}
+                    value={formatStat(stats?.favorites)}
+                    label={t('profile.favorites')}
+                    color="#f59e0b"
+                />
+            </View>
+            {profileError && !stats && (
+                <TouchableOpacity
+                    onPress={() => refreshProfile()}
+                    className="mb-8 mx-1.5 rounded-2xl p-4 flex-row items-center justify-center bg-slate-900/40 border border-white/5"
+                    activeOpacity={0.7}
+                >
+                    <Text className="text-slate-400 text-xs mr-2">{t('profile.statsUnavailable')}</Text>
+                    <Text className="text-sky-400 text-xs font-bold uppercase tracking-wide">
+                        {t('common.retry')}
+                    </Text>
+                </TouchableOpacity>
+            )}
+        </>
     );
 
     const ProfileHeader = ({ large = false }: { large?: boolean }) => (
@@ -229,14 +275,17 @@ export default function ProfilScreen() {
                         {user?.name || t('common.user')}
                     </Text>
                     <Text className={`text-slate-400 ${large ? 'mt-1 text-base' : 'mt-0.5 text-sm'} font-medium`}>
-                        {user?.email || 'email@example.com'}
+                        {user?.email || ''}
                     </Text>
-                    <View className="flex-row items-center mt-3">
-                        <View className="bg-blue-500/10 px-3 py-1 rounded-full flex-row items-center border border-blue-500/20">
-                            <Shield size={10} color="#38bdf8" />
-                            <Text className="text-sky-400 text-xs ml-1.5 font-bold tracking-wide uppercase">Premium Member</Text>
+                    {user?.language && (
+                        <View className="flex-row items-center mt-3">
+                            <View className="bg-sky-500/10 px-3 py-1 rounded-full border border-sky-500/20">
+                                <Text className="text-sky-400 text-xs font-semibold uppercase tracking-wide">
+                                    {user.language}
+                                </Text>
+                            </View>
                         </View>
-                    </View>
+                    )}
                 </View>
             </View>
         </View>
@@ -244,11 +293,7 @@ export default function ProfilScreen() {
 
     const MainContent = (
         <>
-            <View className="flex-row mb-8 -mx-1.5">
-                <StatCard icon={Plane} value="12" label={t('profile.trips')} color="#0ea5e9" />
-                <StatCard icon={Bookmark} value="5" label={t('profile.favorites')} color="#8b5cf6" />
-                <StatCard icon={Star} value="4.8" label={t('profile.reviews')} color="#f59e0b" />
-            </View>
+            <ProfileStats />
 
             <SectionCard title={t('profile.account')} options={ACCOUNT_OPTIONS} />
             <SectionCard title={t('profile.preferences')} options={PREFERENCE_OPTIONS} showTheme />
@@ -288,6 +333,7 @@ export default function ProfilScreen() {
                                 <Text className="text-slate-400 text-base mt-2 font-medium">{t('profile.subtitle')}</Text>
                             </View>
                             <TouchableOpacity
+                                onPress={() => refreshProfile()}
                                 className="flex-row items-center px-5 py-3 rounded-xl bg-blue-600 shadow-lg shadow-blue-600/20 hover:bg-blue-500 transition-colors"
                             >
                                 <Edit3 size={18} color="white" />
@@ -299,28 +345,13 @@ export default function ProfilScreen() {
 
                         <View className="flex-row items-start">
                             <View className="flex-1 pr-8">
-                                <View className="flex-row mb-8 -mx-2">
-                                    <StatCard icon={Plane} value="12" label={t('profile.trips')} color="#0ea5e9" />
-                                    <StatCard icon={Bookmark} value="5" label={t('profile.favorites')} color="#8b5cf6" />
-                                    <StatCard icon={Star} value="4.8" label={t('profile.reviews')} color="#f59e0b" />
-                                </View>
+                                <ProfileStats />
                                 <SectionCard title={t('profile.account')} options={ACCOUNT_OPTIONS} />
                                 <SectionCard title={t('profile.preferences')} options={PREFERENCE_OPTIONS} showTheme />
                             </View>
 
                             <View className="w-80 pl-8 border-l border-white/5 pt-2">
                                 <SectionCard title={t('profile.support')} options={SUPPORT_OPTIONS} />
-
-                                <View className="bg-slate-900/50 rounded-3xl p-6 border border-white/5 mb-6">
-                                    <View className="w-12 h-12 rounded-xl bg-orange-500/10 items-center justify-center mb-4">
-                                        <Star size={24} color="#f97316" />
-                                    </View>
-                                    <Text className="text-white font-bold text-lg mb-2">Upgrade to Pro</Text>
-                                    <Text className="text-slate-400 text-sm mb-4 leading-relaxed">Get access to exclusive destinations and premium AI guide features.</Text>
-                                    <TouchableOpacity className="bg-white py-3 rounded-xl items-center">
-                                        <Text className="text-slate-900 font-bold text-sm">View Plans</Text>
-                                    </TouchableOpacity>
-                                </View>
 
                                 <TouchableOpacity
                                     onPress={handleLogout}
@@ -356,6 +387,7 @@ export default function ProfilScreen() {
                     <View className="flex-row items-center justify-between mb-8">
                         <Text className="text-3xl font-bold text-white tracking-tight">{t('profile.myProfile')}</Text>
                         <TouchableOpacity
+                            onPress={() => refreshProfile()}
                             className="w-10 h-10 rounded-xl bg-slate-900/50 items-center justify-center border border-white/10"
                         >
                             <Edit3 size={20} color="#38bdf8" />

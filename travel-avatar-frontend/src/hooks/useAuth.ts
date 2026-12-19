@@ -10,19 +10,20 @@ import { AppError } from '../utils/errorHandler';
 export function useAuth() {
     const {
         user,
+        stats,
         isAuthenticated,
         isLoading,
+        profileLoading,
+        profileError,
         error,
         login: storeLogin,
         register: storeRegister,
         logout: storeLogout,
         hydrateAuth,
+        refreshProfile,
         clearError,
     } = useAuthStore();
 
-    /**
-     * Login with email and password
-     */
     const login = useCallback(
         async (credentials: LoginCredentials): Promise<{ success: boolean; error?: AppError }> => {
             try {
@@ -35,9 +36,6 @@ export function useAuth() {
         [storeLogin]
     );
 
-    /**
-     * Register new user
-     */
     const register = useCallback(
         async (data: RegisterData): Promise<{ success: boolean; error?: AppError }> => {
             try {
@@ -50,25 +48,23 @@ export function useAuth() {
         [storeRegister]
     );
 
-    /**
-     * Logout current user
-     */
     const logout = useCallback(async () => {
         await storeLogout();
     }, [storeLogout]);
 
     return {
-        // State
         user,
+        stats,
         isAuthenticated,
         isLoading,
+        profileLoading,
+        profileError,
         error,
-
-        // Actions
         login,
         register,
         logout,
         hydrateAuth,
+        refreshProfile,
         clearError,
     };
 }

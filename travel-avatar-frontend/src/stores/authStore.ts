@@ -1,176 +1,267 @@
 import { create } from 'zustand';
 import { authService } from '../services/authService';
-import { AuthState, LoginCredentials, RegisterData, User } from '../types/auth';
-import { AppError, parseApiError } from '../utils/errorHandler';
-import * as SecureStore from '../utils/storage';
+import {
+    AuthResponse,
+    AuthState,
+    LoginCredentials,
+    RegisterData,
+    User,
+} from '../types/auth';
+import { AppError, ErrorType, parseApiError } from '../utils/errorHandler';
+import * as Storage from '../utils/storage';
 
 interface AuthActions {
-    // Actions
     login: (credentials: LoginCredentials) => Promise<void>;
     register: (data: RegisterData) => Promise<void>;
     logout: () => Promise<void>;
     hydrateAuth: () => Promise<void>;
+    refreshProfile: () => Promise<void>;
+    clearAuth: () => void;
     clearError: () => void;
     setLoading: (loading: boolean) => void;
 }
 
 type AuthStore = AuthState & AuthActions;
 
+const ACCESS_TOKEN_KEY = 'accessToken';
+const REFRESH_TOKEN_KEY = 'refreshToken';
+const USER_KEY = 'user';
+
+async function persistSession(response: AuthResponse): Promise<void> {
+    await Promise.all([
+        Storage.setItemAsync(ACCESS_TOKEN_KEY, response.tokens.accessToken),
+        Storage.setItemAsync(REFRESH_TOKEN_KEY, response.tokens.refreshToken),
+        Storage.setItemAsync(USER_KEY, JSON.stringify(response.user)),
+    ]);
+}
+
 /**
  * Zustand Auth Store
- * Manages authentication state with SecureStore persistence
+ * Gère l'état d'authentification et la persistance dans SecureStore (mobile) / localStorage (web).
  */
 export const useAuthStore = create<AuthStore>((set, get) => ({
-    // Initial state
     user: null,
     accessToken: null,
     refreshToken: null,
+    stats: null,
     isAuthenticated: false,
-    isLoading: true, // Start with loading to hydrate
+    isLoading: true,
+    profileLoading: false,
+    profileError: null,
     error: null,
 
-    /**
-     * Login with credentials
-     */
     login: async (credentials: LoginCredentials) => {
         set({ isLoading: true, error: null });
-
         try {
             const response = await authService.login(credentials);
-
-            // Store tokens securely
-            await SecureStore.setItemAsync('accessToken', response.tokens.accessToken);
-            await SecureStore.setItemAsync('refreshToken', response.tokens.refreshToken);
-            await SecureStore.setItemAsync('user', JSON.stringify(response.user));
-
+            await persistSession(response);
             set({
                 user: response.user,
                 accessToken: response.tokens.accessToken,
                 refreshToken: response.tokens.refreshToken,
+                stats: null,
                 isAuthenticated: true,
                 isLoading: false,
+                profileLoading: false,
+                profileError: null,
                 error: null,
             });
         } catch (error) {
             const appError: AppError = parseApiError(error);
             set({
                 isLoading: false,
-                error: appError.message,
+                error: appError.code,
                 isAuthenticated: false,
             });
             throw appError;
         }
     },
 
-    /**
-     * Register new user
-     */
     register: async (data: RegisterData) => {
         set({ isLoading: true, error: null });
-
         try {
             const response = await authService.register(data);
-
-            // Store tokens securely
-            await SecureStore.setItemAsync('accessToken', response.tokens.accessToken);
-            await SecureStore.setItemAsync('refreshToken', response.tokens.refreshToken);
-            await SecureStore.setItemAsync('user', JSON.stringify(response.user));
-
+            await persistSession(response);
             set({
                 user: response.user,
                 accessToken: response.tokens.accessToken,
                 refreshToken: response.tokens.refreshToken,
+                stats: null,
                 isAuthenticated: true,
                 isLoading: false,
+                profileLoading: false,
+                profileError: null,
                 error: null,
             });
         } catch (error) {
             const appError: AppError = parseApiError(error);
             set({
                 isLoading: false,
-                error: appError.message,
+                error: appError.code,
                 isAuthenticated: false,
             });
             throw appError;
         }
     },
 
-    /**
-     * Logout user
-     */
     logout: async () => {
         set({ isLoading: true });
-
         try {
             await authService.logout();
         } catch (error) {
-            // Continue with local logout even if API call fails
-            console.error('Logout API error:', error);
+            // La déconnexion locale doit toujours aboutir.
+            console.error('Erreur lors de la déconnexion API :', error);
         }
-
-        // Clear secure storage
-        await SecureStore.deleteItemAsync('accessToken');
-        await SecureStore.deleteItemAsync('refreshToken');
-        await SecureStore.deleteItemAsync('user');
-
+        await Promise.all([
+            Storage.deleteItemAsync(ACCESS_TOKEN_KEY),
+            Storage.deleteItemAsync(REFRESH_TOKEN_KEY),
+            Storage.deleteItemAsync(USER_KEY),
+        ]);
         set({
             user: null,
             accessToken: null,
             refreshToken: null,
+            stats: null,
             isAuthenticated: false,
             isLoading: false,
+            profileLoading: false,
+            profileError: null,
             error: null,
         });
     },
 
-    /**
-     * Hydrate auth state from SecureStore on app start
-     */
     hydrateAuth: async () => {
-        set({ isLoading: true });
-
+        set({ isLoading: true, profileError: null });
         try {
             const [accessToken, refreshToken, userStr] = await Promise.all([
-                SecureStore.getItemAsync('accessToken'),
-                SecureStore.getItemAsync('refreshToken'),
-                SecureStore.getItemAsync('user'),
+                Storage.getItemAsync(ACCESS_TOKEN_KEY),
+                Storage.getItemAsync(REFRESH_TOKEN_KEY),
+                Storage.getItemAsync(USER_KEY),
             ]);
 
-            if (accessToken && refreshToken && userStr) {
-                const user = JSON.parse(userStr) as User;
+            if (!accessToken || !refreshToken || !userStr) {
+                set({
+                    user: null,
+                    accessToken: null,
+                    refreshToken: null,
+                    stats: null,
+                    isAuthenticated: false,
+                    isLoading: false,
+                    profileLoading: false,
+                    profileError: null,
+                });
+                return;
+            }
 
+            let cachedUser: User | null = null;
+            try {
+                cachedUser = JSON.parse(userStr) as User;
+            } catch {
+                cachedUser = null;
+            }
+
+            if (!cachedUser) {
+                await Promise.all([
+                    Storage.deleteItemAsync(ACCESS_TOKEN_KEY),
+                    Storage.deleteItemAsync(REFRESH_TOKEN_KEY),
+                    Storage.deleteItemAsync(USER_KEY),
+                ]);
+                set({
+                    user: null,
+                    accessToken: null,
+                    refreshToken: null,
+                    stats: null,
+                    isAuthenticated: false,
+                    isLoading: false,
+                    profileLoading: false,
+                    profileError: null,
+                });
+                return;
+            }
+
+            // Session restaurée immédiatement depuis le stockage, puis validée via GET /me.
+            set({
+                user: cachedUser,
+                accessToken,
+                refreshToken,
+                isAuthenticated: true,
+                isLoading: false,
+                profileLoading: true,
+            });
+
+            try {
+                const { user, stats } = await authService.getMe();
+                await Storage.setItemAsync(USER_KEY, JSON.stringify(user));
                 set({
                     user,
-                    accessToken,
-                    refreshToken,
-                    isAuthenticated: true,
-                    isLoading: false,
+                    stats,
+                    profileLoading: false,
+                    profileError: null,
                 });
-            } else {
-                set({
-                    isLoading: false,
-                    isAuthenticated: false,
-                });
+            } catch (error) {
+                const appError = parseApiError(error);
+                if (appError.type === ErrorType.UNAUTHORIZED) {
+                    await get().logout();
+                    return;
+                }
+                // Backend injoignable : on conserve la session en cache et on signalera l'erreur.
+                set({ profileLoading: false, profileError: appError.code });
             }
         } catch (error) {
-            console.error('Error hydrating auth:', error);
+            console.error('Erreur lors de l\'hydratation de l\'authentification :', error);
             set({
-                isLoading: false,
+                user: null,
+                accessToken: null,
+                refreshToken: null,
+                stats: null,
                 isAuthenticated: false,
+                isLoading: false,
+                profileLoading: false,
+                profileError: null,
             });
         }
     },
 
-    /**
-     * Clear error state
-     */
+    refreshProfile: async () => {
+        if (!get().isAuthenticated) return;
+        set({ profileLoading: true, profileError: null });
+        try {
+            const { user, stats } = await authService.getMe();
+            await Storage.setItemAsync(USER_KEY, JSON.stringify(user));
+            set({
+                user,
+                stats,
+                profileLoading: false,
+                profileError: null,
+            });
+        } catch (error) {
+            const appError = parseApiError(error);
+            if (appError.type === ErrorType.UNAUTHORIZED) {
+                await get().logout();
+                return;
+            }
+            set({ profileLoading: false, profileError: appError.code });
+        }
+    },
+
+    clearAuth: () => {
+        set({
+            user: null,
+            accessToken: null,
+            refreshToken: null,
+            stats: null,
+            isAuthenticated: false,
+            isLoading: false,
+            profileLoading: false,
+            profileError: null,
+            error: null,
+        });
+    },
+
     clearError: () => {
         set({ error: null });
     },
 
-    /**
-     * Set loading state
-     */
     setLoading: (loading: boolean) => {
         set({ isLoading: loading });
     },
