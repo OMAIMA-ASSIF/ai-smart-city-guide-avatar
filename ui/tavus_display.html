@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #60a5fa;
+        }
+        
+        .paste-area {
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #2563eb;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #0f172a;
+        }
+        
+        .info {
+            padding: 15px;
+        }
+        
+        .name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #60a5fa;
+        }
+        
+        .replica-id {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #0f172a;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        .copy-btn {
+            padding: 4px 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            width: auto;
+            margin: 0;
+        }
+        
+        .copy-btn:hover {
+            background: #059669;
+        }
+        
+        .copied {
+            background: #6366f1 !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>Video Replica Gallery</h1>
+    
+    <div class="paste-area">
+        <textarea id="jsonInput" placeholder="Paste your JSON here..."></textarea>
+        <button onclick="loadVideos()">Load Videos</button>
+    </div>
+    
+    <div class="gallery" id="gallery"></div>
+
+    <script>
+        function loadVideos() {
+            const input = document.getElementById('jsonInput').value;
+            const gallery = document.getElementById('gallery');
+            
+            try {
+                const json = JSON.parse(input);
+                const videos = json.data;
+                
+                gallery.innerHTML = '';
+                
+                videos.forEach(video => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    
+                    card.innerHTML = `
+                        <video controls>
+                            <source src="${video.thumbnail_video_url}" type="video/mp4">
+                        </video>
+                        <div class="info">
+                            <div class="name">${video.replica_name}</div>
+                            <div class="replica-id">
+                                <span>${video.replica_id}</span>
+                                <button class="copy-btn" onclick="copyId('${video.replica_id}', this)">Copy</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    gallery.appendChild(card);
+                });
+            } catch (e) {
+                alert('Invalid JSON. Please check your input.');
+            }
+        }
+        
+        function copyId(id, btn) {
+            navigator.clipboard.writeText(id).then(() => {
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

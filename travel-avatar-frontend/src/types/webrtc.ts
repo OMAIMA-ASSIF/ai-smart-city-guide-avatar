@@ -1,0 +1,85 @@
+/**
+ * WebRTC Types
+ * Type definitions for WebRTC avatar streaming
+ */
+
+// ============================================================================
+// Connection States
+// ============================================================================
+
+export type WebRTCConnectionState =
+    | 'disconnected'
+    | 'connecting'
+    | 'connected'
+    | 'failed';
+
+// ============================================================================
+// Service Types
+// ============================================================================
+
+export interface RTCOfferPayload {
+    sdp: string;
+    type: RTCSdpType;
+}
+
+export interface RTCAnswerResponse {
+    sdp: string;
+    type: RTCSdpType;
+}
+
+export interface WebRTCConfig {
+    /** STUN/TURN server configurations */
+    iceServers: RTCIceServer[];
+    /** ICE gathering timeout in ms */
+    iceGatheringTimeout: number;
+}
+
+// ============================================================================
+// Hook State Types
+// ============================================================================
+
+export interface WebRTCAvatarState {
+    connectionState: WebRTCConnectionState;
+    remoteStream: MediaStream | null;
+    isSpeaking: boolean;
+    error: string | null;
+    messages: any[];
+}
+
+export interface WebRTCAvatarActions {
+    connect: () => Promise<void>;
+    disconnect: () => void;
+    sendImage?: (base64: string) => Promise<void>;
+    sendMessage?: (text: string) => Promise<void>;
+}
+
+export type UseWebRTCAvatarReturn = WebRTCAvatarState & WebRTCAvatarActions;
+
+// ============================================================================
+// Component Props & Ref
+// ============================================================================
+
+export interface WebRTCAvatarViewProps {
+    /** Width of the avatar view */
+    width?: number;
+    /** Height of the avatar view */
+    height?: number;
+    /** API endpoint URL */
+    apiUrl?: string;
+    /** Callback when connection state changes */
+    onConnectionChange?: (state: WebRTCConnectionState) => void;
+    /** Callback when speaking state changes */
+    onSpeakingChange?: (isSpeaking: boolean) => void;
+    /** Callback when messages change */
+    onMessagesChange?: (messages: any[]) => void;
+}
+
+/** Ref handle exposed by WebRTCAvatarView */
+export interface WebRTCAvatarViewRef {
+    connect: () => Promise<void>;
+    disconnect: () => void;
+    sendImage?: (base64: string) => Promise<void>;
+    sendMessage?: (text: string) => Promise<void>;
+    connectionState: WebRTCConnectionState;
+    isSupported: boolean;
+}

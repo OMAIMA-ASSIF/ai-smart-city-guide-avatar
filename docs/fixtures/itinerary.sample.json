@@ -1,0 +1,50 @@
+{
+  "itinerary_id": "it-001",
+  "summary": {"days": 1, "total_visit_min": 180, "total_travel_min": 26, "total_distance_km": 1.85},
+  "days": [
+    {
+      "day": 0,
+      "city_id": "marrakech",
+      "steps": [
+        {
+          "index": 0,
+          "poi": {"id": "koutoubia", "name": "Koutoubia Mosque", "lat": 31.6237, "lng": -7.9937, "category": "religion", "landmark_id": "koutoubia"},
+          "arrival": "09:00",
+          "departure": "10:00",
+          "visit_minutes": 60,
+          "leg_from_previous": null
+        },
+        {
+          "index": 1,
+          "poi": {"id": "jemaa-el-fna", "name": "Jemaa el-Fna", "lat": 31.6258, "lng": -7.9891, "category": "market", "landmark_id": "jemaa-el-fna"},
+          "arrival": "10:08",
+          "departure": "11:08",
+          "visit_minutes": 60,
+          "leg_from_previous": {"mode": "walk", "distance_m": 550, "duration_min": 8}
+        },
+        {
+          "index": 2,
+          "poi": {"id": "bahia-palace", "name": "Bahia Palace", "lat": 31.6216, "lng": -7.9831, "category": "architecture", "landmark_id": "bahia-palace"},
+          "arrival": "11:26",
+          "departure": "12:26",
+          "visit_minutes": 60,
+          "leg_from_previous": {"mode": "walk", "distance_m": 1300, "duration_min": 18}
+        }
+      ]
+    }
+  ],
+  "geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {"day": 0, "kind": "route"},
+        "geometry": {"type": "LineString", "coordinates": [[-7.9937, 31.6237], [-7.9891, 31.6258], [-7.9831, 31.6216]]}
+      },
+      {"type": "Feature", "properties": {"index": 0, "name": "Koutoubia Mosque"}, "geometry": {"type": "Point", "coordinates": [-7.9937, 31.6237]}},
+      {"type": "Feature", "properties": {"index": 1, "name": "Jemaa el-Fna"}, "geometry": {"type": "Point", "coordinates": [-7.9891, 31.6258]}},
+      {"type": "Feature", "properties": {"index": 2, "name": "Bahia Palace"}, "geometry": {"type": "Point", "coordinates": [-7.9831, 31.6216]}}
+    ]
+  },
+  "warnings": []
+}

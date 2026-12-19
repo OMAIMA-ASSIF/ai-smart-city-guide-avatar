@@ -1,0 +1,10 @@
+{
+  "itinerary_id": "it-001",
+  "day": 0,
+  "index": 1,
+  "poi_id": "jemaa-el-fna",
+  "lat": 31.6258,
+  "lng": -7.9891,
+  "gesture": "point",
+  "speech_id": "sp-001"
+}

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebRTC Voice Agent</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin-top: 50px;
+      }
+      #status {
+        font-size: 20px;
+        margin: 20px;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        margin: 10px;
+      }
+      #chat-container {
+        max-width: 600px;
+        margin: 30px auto;
+        text-align: left;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background: #f9f9f9;
+      }
+      .message {
+        margin: 15px 0;
+        padding: 10px;
+        border-radius: 5px;
+      }
+      .user-msg {
+        background: #e3f2fd;
+      }
+      .assistant-msg {
+        background: #f1f8e9;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>WebRTC Voice Agent</h1>
+    <p id="status">Disconnected</p>
+    <button id="connect-btn">Connect</button>
+
+    <!-- Image upload button -->
+    <input
+      type="file"
+      id="image-upload"
+      accept="image/*"
+      style="display: none"
+    />
+    <button id="upload-btn" disabled>📷 Upload Monument Photo</button>
+
+    <div
+      id="assistant-speaking"
+      style="display: none; color: green; font-weight: bold; margin: 20px"
+    >
+      Assistant is talking...
+    </div>
+
+    <!-- Chat history container -->
+    <div id="chat-container"></div>
+
+    <script>
+      const statusEl = document.getElementById("status");
+      const buttonEl = document.getElementById("connect-btn");
+      const assistantSpeakingEl = document.getElementById("assistant-speaking");
+      const uploadBtnEl = document.getElementById("upload-btn");
+      const imageUploadEl = document.getElementById("image-upload");
+      const chatContainerEl = document.getElementById("chat-container");
+
+      let connected = false;
+      let peerConnection = null;
+      let dataChannel = null;
+
+      const iceServers = [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun.l.google.com:5349" },
+        { urls: "stun:stun1.l.google.com:3478" },
+        { urls: "stun:stun1.l.google.com:5349" },
+        { urls: "stun:stun2.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:5349" },
+        { urls: "stun:stun3.l.google.com:3478" },
+        { urls: "stun:stun3.l.google.com:5349" },
+        { urls: "stun:stun4.l.google.com:19302" },
+        { urls: "stun:stun4.l.google.com:5349" },
+      ];
+
+      const waitForIceGatheringComplete = async (pc, timeoutMs = 2000) => {
+        if (pc.iceGatheringState === "complete") return;
+        console.log(
+          "Waiting for ICE gathering to complete. Current state:",
+          pc.iceGatheringState
+        );
+        return new Promise((resolve) => {
+          let timeoutId;
+          const checkState = () => {
+            console.log("icegatheringstatechange:", pc.iceGatheringState);
+            if (pc.iceGatheringState === "complete") {
+              cleanup();
+              resolve();
+            }
+          };
+          const onTimeout = () => {
+            console.warn(`ICE gathering timed out after ${timeoutMs} ms.`);
+            cleanup();
+            resolve();
+          };
+          const cleanup = () => {
+            pc.removeEventListener("icegatheringstatechange", checkState);
+            clearTimeout(timeoutId);
+          };
+          pc.addEventListener("icegatheringstatechange", checkState);
+          timeoutId = setTimeout(onTimeout, timeoutMs);
+          checkState();
+        });
+      };
+
+      const fileToBase64 = (file) => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      };
+
+      const createSmallWebRTCConnection = async (audioTrack) => {
+        const config = { iceServers };
+        const pc = new RTCPeerConnection(config);
+        addPeerConnectionEventListeners(pc);
+
+        // Create data channel for image uploads
+        dataChannel = pc.createDataChannel("images");
+
+        dataChannel.onopen = () => {
+          console.log("Data channel opened");
+          uploadBtnEl.disabled = false;
+        };
+
+        dataChannel.onclose = () => {
+          console.log("Data channel closed");
+          uploadBtnEl.disabled = true;
+        };
+
+        dataChannel.onerror = (error) => {
+          console.error("Data channel error:", error);
+        };
+
+        dataChannel.onmessage = (() => {
+          let sttBuffer = "";
+          let llmBuffer = "";
+          let currentUserEl = null;
+          let currentAssistantEl = null;
+
+          return (event) => {
+            try {
+              const data = JSON.parse(event.data);
+
+              switch (data.type) {
+                case "geocode_data":
+                  console.log("🗺️ Locations:", data.locations);
+                  break;
+
+                case "stt_final":
+                  // Accumulate STT chunks
+                  sttBuffer += data.text + " ";
+                  
+                  // Create or update user message element
+                  if (!currentUserEl) {
+                    currentUserEl = document.createElement("div");
+                    currentUserEl.className = "message user-msg";
+                    chatContainerEl.appendChild(currentUserEl);
+                  }
+                  currentUserEl.innerHTML = `<strong>👤 You:</strong> ${sttBuffer.trim()}`;
+                  break;
+
+                case "llm_chunk":
+                  // Accumulate LLM chunks
+                  llmBuffer += data.text;
+                  
+                  // Create or update assistant message element
+                  if (!currentAssistantEl) {
+                    currentAssistantEl = document.createElement("div");
+                    currentAssistantEl.className = "message assistant-msg";
+                    chatContainerEl.appendChild(currentAssistantEl);
+                  }
+                  currentAssistantEl.innerHTML = `<strong>🤖 Assistant:</strong> ${llmBuffer}`;
+                  
+                  // Auto-scroll to bottom
+                  chatContainerEl.scrollTop = chatContainerEl.scrollHeight;
+                  break;
+
+                case "llm_complete":
+                  // Finalize the current turn
+                  if (currentAssistantEl) {
+                    currentAssistantEl.innerHTML = `<strong>✅ Assistant:</strong> ${llmBuffer}`;
+                  }
+                  
+                  // Reset buffers and elements for next turn
+                  sttBuffer = "";
+                  llmBuffer = "";
+                  currentUserEl = null;
+                  currentAssistantEl = null;
+                  break;
+
+                default:
+                  console.log("📨 Unknown:", data);
+              }
+            } catch (error) {
+              console.error("❌ Parse error:", error);
+            }
+          };
+        })();
+
+        pc.ontrack = (e) => {
+          if (e.track.kind !== "audio") return;
+          const newAudio = document.createElement("audio");
+          newAudio.controls = true;
+          newAudio.autoplay = true;
+          newAudio.srcObject = e.streams[0];
+          newAudio.setAttribute("data-assistant-audio", "1");
+
+          newAudio.onplay = () => {
+            assistantSpeakingEl.style.display = "block";
+          };
+          const hideAndRemove = () => {
+            assistantSpeakingEl.style.display = "none";
+            if (newAudio.parentNode) {
+              newAudio.parentNode.removeChild(newAudio);
+            }
+          };
+          newAudio.onpause = newAudio.onended = hideAndRemove;
+
+          document.body.appendChild(newAudio);
+          console.log("Remote audio track received and added to page");
+        };
+
+        pc.addTransceiver(audioTrack, { direction: "sendrecv" });
+        pc.addTransceiver("video", { direction: "sendrecv" });
+        await pc.setLocalDescription(await pc.createOffer());
+        await waitForIceGatheringComplete(pc);
+        const offer = pc.localDescription;
+        const response = await fetch("http://localhost:3001/offer", {
+          body: JSON.stringify({ sdp: offer.sdp, type: offer.type }),
+          headers: { "Content-Type": "application/json" },
+          method: "POST",
+        });
+        const answer = await response.json();
+        await pc.setRemoteDescription(answer);
+        return pc;
+      };
+
+      const connect = async () => {
+        _onConnecting();
+        const audioStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+        });
+        peerConnection = await createSmallWebRTCConnection(
+          audioStream.getAudioTracks()[0]
+        );
+      };
+
+      const addPeerConnectionEventListeners = (pc) => {
+        pc.oniceconnectionstatechange = () => {
+          console.log("oniceconnectionstatechange", pc?.iceConnectionState);
+        };
+        pc.onconnectionstatechange = () => {
+          console.log("onconnectionstatechange", pc?.connectionState);
+          let connectionState = pc?.connectionState;
+          if (connectionState === "connected") {
+            _onConnected();
+          } else if (connectionState === "disconnected") {
+            _onDisconnected();
+          }
+        };
+        pc.onicecandidate = (event) => {
+          if (event.candidate) {
+            console.log("New ICE candidate:", event.candidate);
+          } else {
+            console.log("All ICE candidates have been sent.");
+          }
+        };
+      };
+
+      const _onConnecting = () => {
+        statusEl.textContent = "Connecting";
+        buttonEl.textContent = "Disconnect";
+        connected = true;
+      };
+
+      const _onConnected = () => {
+        statusEl.textContent = "Connected";
+        buttonEl.textContent = "Disconnect";
+        connected = true;
+      };
+
+      const _onDisconnected = () => {
+        statusEl.textContent = "Disconnected";
+        buttonEl.textContent = "Connect";
+        connected = false;
+        uploadBtnEl.disabled = true;
+      };
+
+      const disconnect = () => {
+        if (dataChannel) {
+          dataChannel.close();
+          dataChannel = null;
+        }
+        if (peerConnection) {
+          peerConnection.close();
+          peerConnection = null;
+        }
+        document
+          .querySelectorAll("audio[data-assistant-audio]")
+          .forEach((el) => el.parentNode && el.parentNode.removeChild(el));
+        assistantSpeakingEl.style.display = "none";
+        chatContainerEl.innerHTML = ""; // Clear chat on disconnect
+        _onDisconnected();
+      };
+
+      // Image upload handlers
+      uploadBtnEl.addEventListener("click", () => {
+        imageUploadEl.click();
+      });
+
+      imageUploadEl.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        console.log("📸 Uploading image:", file.name);
+
+        try {
+          const base64 = await fileToBase64(file);
+
+          // Chunk size: 16KB (safe for all browsers)
+          const CHUNK_SIZE = 16000;
+          const chunks = Math.ceil(base64.length / CHUNK_SIZE);
+
+          console.log(`Sending ${chunks} chunks...`);
+
+          // Send chunks
+          for (let i = 0; i < chunks; i++) {
+            const chunk = base64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+
+            dataChannel.send(
+              JSON.stringify({
+                type: "image_chunk",
+                chunk: chunk,
+                index: i,
+                total: chunks,
+              })
+            );
+          }
+
+          console.log("✅ Image sent");
+
+          // Reset input
+          imageUploadEl.value = "";
+        } catch (error) {
+          console.error("❌ Error uploading image:", error);
+        }
+      });
+
+      buttonEl.addEventListener("click", async () => {
+        if (!connected) {
+          await connect();
+        } else {
+          disconnect();
+        }
+      });
+    </script>
+  </body>
+</html>
