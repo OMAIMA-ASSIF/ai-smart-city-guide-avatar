@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (ruff + pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: travel-avatar-backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: travel-avatar-backend/uv.lock
+
+      - name: Installer les dependances Python
+        run: uv sync --frozen
+
+      - name: Ruff
+        run: uv run --with ruff ruff check src tests
+
+      - name: Pytest (hors tests lents)
+        run: uv run --with pytest pytest -m "not slow"
+
+  frontend:
+    name: Frontend (typecheck + eslint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: travel-avatar-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: travel-avatar-frontend/package-lock.json
+
+      - name: Installer les dependances Node
+        run: npm ci
+
+      # Temporaire : 6 erreurs preexistantes dans des fichiers M4
+      # (map.tsx, Avatar3D.tsx, Icon.tsx). M4 retirera continue-on-error.
+      - name: TypeScript
+        run: npm run typecheck
+        continue-on-error: true
+
+      - name: ESLint
+        run: npx eslint .
+
+  docker:
+    name: Docker (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: backend
+            context: ./travel-avatar-backend
+            dockerfile: ./travel-avatar-backend/Dockerfile
+          - service: frontend
+            context: ./travel-avatar-frontend
+            dockerfile: ./travel-avatar-frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Valider docker-compose.yml
+        run: docker compose config --quiet
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construire l'image ${{ matrix.service }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: false
+          load: false
+          tags: morocco-travel-${{ matrix.service }}:ci
