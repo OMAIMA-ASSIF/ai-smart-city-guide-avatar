@@ -1,0 +1,15 @@
+{
+  "user": {
+    "id": 1,
+    "email": "amina@example.com",
+    "name": "Amina",
+    "language": "fr",
+    "created_at": "2026-12-19T10:00:00Z"
+  },
+  "stats": {
+    "trips": 0,
+    "favorites": 0,
+    "itineraries": 0,
+    "landmarks_identified": 0
+  }
+}
