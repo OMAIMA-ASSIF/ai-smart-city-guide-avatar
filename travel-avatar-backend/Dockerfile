@@ -1,43 +1,58 @@
-# Use Python 3.12.3 slim image
-FROM python:3.12.3-slim
+# Image backend reproductible : Python 3.12, uv, utilisateur non root.
+FROM python:3.12-slim-bookworm
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
-    g++ \
-    libffi-dev \
-    libssl-dev \
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    PATH="/app/.venv/bin:${PATH}" \
+    HOME=/home/app \
+    HF_HOME=/app/data/.cache/huggingface \
+    TORCH_HOME=/app/data/.cache/torch \
+    XDG_CACHE_HOME=/app/data/.cache
+
+# Dependances systeme (OpenCV/OpenCLIP, compilation eventuelle, healthcheck).
+# Check-Date desactive : l'horloge de la VM Docker peut etre legerement en retard
+# sur les miroirs Debian ("Release file is not valid yet"). Les signatures GPG
+# des depots restent verifiees.
+RUN apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Check-Date=false update \
+    && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
     curl \
-    # OpenCV dependencies
-    libgl1-mesa-glx \
+    libffi-dev \
+    libgl1 \
     libglib2.0-0 \
-    libsm6 \
-    libxext6 \
-    libxrender-dev \
     libgomp1 \
+    libsm6 \
+    libssl-dev \
+    libxext6 \
+    libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Install uv
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+# Utilisateur non privilegie.
+RUN useradd --create-home --shell /usr/sbin/nologin app
 
-# Set working directory
+# Installer uv (version alignee avec le uv.lock du depot).
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /usr/local/bin/
+
 WORKDIR /app
 
-# Set environment variables
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
-
-# Copy dependency files first (for caching)
+# Installer d'abord les dependances pour beneficier du cache Docker.
 COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
 
-# Sync dependencies using uv (creates .venv)
-RUN uv sync --frozen --no-dev
+# Copier le code applicatif avec le bon proprietaire.
+COPY --chown=app:app . .
 
-# Copy application code
-COPY . .
+RUN chmod +x /app/scripts/entrypoint.sh \
+    && mkdir -p /app/data/.cache/torch /app/data/.cache/huggingface /app/fixtures \
+    && chown -R app:app /app/data /app/fixtures
 
-# Expose port
+USER app
+
 EXPOSE 3001
 
-# Run the application using uv's virtual environment
-CMD ["uv", "run", "python", "-m", "src.main"]
+ENTRYPOINT ["/app/scripts/entrypoint.sh"]
+CMD ["python", "-m", "src.main"]

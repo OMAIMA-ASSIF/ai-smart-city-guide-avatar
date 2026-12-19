@@ -1,0 +1,27 @@
+# Environnement local (ne jamais committer de secrets)
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Base SQLite locale
+travel-avatar-backend/data/*.db
+travel-avatar-backend/data/*.db-*

@@ -2,61 +2,38 @@
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
-.Python
-env/
-venv/
-ENV/
-.venv
-
-# uv
+.venv/
 .uv/
 
-# Git
+# Git / IDE / OS
 .git/
 .gitignore
 .gitattributes
-
-# Docker
-Dockerfile*
-docker-compose*.yml
-.dockerignore
-
-# Documentation
-README.md
-*.md
-docs/
-
-# IDE
-.vscode/
 .idea/
-*.swp
-*.swo
-*~
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# Logs
-*.log
-logs/
-
-# Environment
-.env
-.env.local
-.env.*.local
-
-# OS
+.vscode/
 .DS_Store
 Thumbs.db
 
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
 
+# Documentation / tests / evaluation
+README.md
+*.md
+docs/
+tests/
+evaluation/
 
-.venv
-__pycache__
+# Caches et logs
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.log
+
+# Environnement local (secrets)
 .env
-.pytest_cache
-.claude
+.env.*
+!.env.example
