@@ -40,8 +40,15 @@ COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /usr/local/bin/
 WORKDIR /app
 
 # Installer d'abord les dependances pour beneficier du cache Docker.
+# PyTorch est installe en version CPU-only : le conteneur n'a pas de GPU et les
+# libs CUDA NVIDIA (plusieurs Go) faisaient exploser l'espace disque du runner CI.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requirements.txt \
+    && grep -Ev '^(nvidia-|triton==)' /tmp/requirements.txt > /tmp/requirements-cpu.txt \
+    && uv venv /app/.venv --python 3.12 \
+    && uv pip install --python /app/.venv/bin/python --torch-backend cpu --no-cache \
+        -r /tmp/requirements-cpu.txt \
+    && rm -f /tmp/requirements.txt /tmp/requirements-cpu.txt
 
 # Copier le code applicatif avec le bon proprietaire.
 COPY --chown=app:app . .
