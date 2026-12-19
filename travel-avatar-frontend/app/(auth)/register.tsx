@@ -36,6 +36,9 @@ interface FieldErrors {
     confirmPassword?: string;
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD_LENGTH = 8;
+
 export default function RegisterScreen() {
     const { t } = useTranslation();
     const { isDesktop, isTablet } = useResponsive();
@@ -50,6 +53,9 @@ export default function RegisterScreen() {
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [touched, setTouched] = useState({ name: false, email: false, password: false, confirmPassword: false });
     const { register, error, clearError } = useAuth();
+    const errorMessage = error
+        ? t(`auth.errors.${error}`, { defaultValue: t('auth.errors.unknown') })
+        : null;
 
     const handleNameChange = (text: string) => {
         setName(text);
@@ -88,7 +94,7 @@ export default function RegisterScreen() {
         if (!email.trim()) {
             errors.email = t('common.fieldRequired');
             isValid = false;
-        } else if (!email.includes('@')) {
+        } else if (!EMAIL_REGEX.test(email.trim())) {
             errors.email = t('auth.invalidEmail');
             isValid = false;
         }
@@ -96,8 +102,8 @@ export default function RegisterScreen() {
         if (!password.trim()) {
             errors.password = t('common.fieldRequired');
             isValid = false;
-        } else if (password.length < 6) {
-            errors.password = t('auth.minChars', { count: 6 });
+        } else if (password.length < MIN_PASSWORD_LENGTH) {
+            errors.password = t('auth.minChars', { count: MIN_PASSWORD_LENGTH });
             isValid = false;
         }
 
@@ -116,7 +122,11 @@ export default function RegisterScreen() {
         setLocalLoading(true);
         clearError();
 
-        const result = await register({ name: name.trim(), email: email.trim(), password });
+        const result = await register({
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            password,
+        });
 
         setLocalLoading(false);
 
@@ -271,13 +281,13 @@ export default function RegisterScreen() {
                                 {fieldErrors.confirmPassword && <Text className="text-red-400 text-xs ml-1">{fieldErrors.confirmPassword}</Text>}
                             </View>
 
-                            {error && (
+                            {errorMessage && (
                                 <View
                                     className="border rounded-xl p-4 flex-row items-center justify-center"
                                     style={{ borderColor: 'rgba(239, 68, 68, 0.3)', backgroundColor: 'rgba(239, 68, 68, 0.1)' }}
                                 >
                                     <AlertCircle size={18} color={colors.status.error} />
-                                    <Text className="ml-2 text-sm text-center" style={{ color: colors.status.error }}>{error}</Text>
+                                    <Text className="ml-2 text-sm text-center" style={{ color: colors.status.error }}>{errorMessage}</Text>
                                 </View>
                             )}
 
@@ -520,13 +530,13 @@ export default function RegisterScreen() {
                                 {fieldErrors.confirmPassword && <Text className="text-red-400 text-xs ml-1">{fieldErrors.confirmPassword}</Text>}
                             </View>
 
-                            {error && (
+                            {errorMessage && (
                                 <View
                                     className="border rounded-xl p-4 flex-row items-center justify-center"
                                     style={{ borderColor: 'rgba(239, 68, 68, 0.3)', backgroundColor: 'rgba(239, 68, 68, 0.1)' }}
                                 >
                                     <AlertCircle size={18} color={colors.status.error} />
-                                    <Text className="ml-2 text-sm text-center" style={{ color: colors.status.error }}>{error}</Text>
+                                    <Text className="ml-2 text-sm text-center" style={{ color: colors.status.error }}>{errorMessage}</Text>
                                 </View>
                             )}
 

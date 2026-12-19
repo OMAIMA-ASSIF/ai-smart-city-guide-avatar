@@ -1,0 +1,63 @@
+{
+    "welcome": "Bienvenue",
+    "loginSubtitle": "Connectez-vous pour continuer",
+    "email": "Email",
+    "password": "Mot de passe",
+    "login": "Se connecter",
+    "loggingIn": "Connexion...",
+    "invalidEmail": "Email invalide",
+    "noAccount": "Pas encore de compte ?",
+    "register": "S'inscrire",
+    "secureLogin": "Connexion sécurisée",
+    "createAccount": "Créer un compte",
+    "registerSubtitle": "Rejoignez-nous dès maintenant",
+    "fullName": "Nom complet",
+    "confirmPassword": "Confirmer le mot de passe",
+    "minChars": "Minimum {{count}} caractères",
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "createMyAccount": "Créer mon compte",
+    "haveAccount": "Déjà un compte ?",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Politique de confidentialité",
+    "termsNotice": "En créant un compte, vous acceptez nos",
+    "and": "et notre",
+    "secureRegistration": "Inscription sécurisée",
+    "name": "Nom",
+    "namePlaceholder": "Votre nom",
+    "emailPlaceholder": "votre@email.com",
+    "passwordPlaceholder": "••••••••",
+    "confirmPlaceholder": "Confirmer le mot de passe",
+    "hasAccount": "Déjà un compte ?",
+    "features": {
+        "explorer": "Explorer",
+        "guide": "Guide IA",
+        "photos": "Photos"
+    },
+    "marketing": {
+        "title": "Commencez votre \naventure premium",
+        "subtitle": "Rejoignez notre communauté exclusive de voyageurs et découvrez le monde comme jamais auparavant avec notre guide IA avancé.",
+        "feature1": {
+            "title": "Planification Intelligente",
+            "desc": "Itinéraires personnalisés par IA"
+        },
+        "feature2": {
+            "title": "Navigation Immersive",
+            "desc": "Cartes interactives en temps réel"
+        },
+        "feature3": {
+            "title": "Souvenirs Partagés",
+            "desc": "Capturez et partagez vos moments"
+        }
+    },
+    "errors": {
+        "network": "Impossible de contacter le serveur. Vérifiez votre connexion et que le backend est démarré.",
+        "invalidCredentials": "Email ou mot de passe incorrect.",
+        "unauthorized": "Accès refusé. Veuillez vous reconnecter.",
+        "emailTaken": "Cet email est déjà utilisé.",
+        "validation": "Données invalides. Veuillez vérifier vos informations.",
+        "notFound": "Ressource introuvable.",
+        "rateLimited": "Trop de tentatives. Veuillez réessayer dans quelques instants.",
+        "server": "Une erreur serveur est survenue. Veuillez réessayer plus tard.",
+        "unknown": "Une erreur inattendue est survenue."
+    }
+}

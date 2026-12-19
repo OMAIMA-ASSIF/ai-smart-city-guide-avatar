@@ -34,6 +34,8 @@ interface FieldErrors {
     password?: string;
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function LoginScreen() {
     const { t } = useTranslation();
     const { isDesktop, isTablet } = useResponsive();
@@ -45,6 +47,9 @@ export default function LoginScreen() {
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [touched, setTouched] = useState({ email: false, password: false });
     const { login, error, clearError } = useAuth();
+    const errorMessage = error
+        ? t(`auth.errors.${error}`, { defaultValue: t('auth.errors.unknown') })
+        : null;
 
     const handleEmailChange = (text: string) => {
         setEmail(text);
@@ -71,7 +76,7 @@ export default function LoginScreen() {
         if (!email.trim()) {
             errors.email = t('common.fieldRequired');
             isValid = false;
-        } else if (!email.includes('@')) {
+        } else if (!EMAIL_REGEX.test(email.trim())) {
             errors.email = t('auth.invalidEmail');
             isValid = false;
         }
@@ -91,7 +96,7 @@ export default function LoginScreen() {
         setLocalLoading(true);
         clearError();
 
-        const result = await login({ email: email.trim(), password });
+        const result = await login({ email: email.trim().toLowerCase(), password });
 
         setLocalLoading(false);
 
@@ -256,14 +261,14 @@ export default function LoginScreen() {
                                 )}
                             </View>
 
-                            {error && (
+                            {errorMessage && (
                                 <View
                                     className="rounded-xl p-3 mb-4"
                                     style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.3)' }}
                                 >
                                     <View className="flex-row items-center justify-center">
                                         <AlertCircle size={16} color={colors.status.error} />
-                                        <Text style={{ color: colors.status.error }} className="text-center ml-2 text-sm">{error}</Text>
+                                        <Text style={{ color: colors.status.error }} className="text-center ml-2 text-sm">{errorMessage}</Text>
                                     </View>
                                 </View>
                             )}
@@ -446,14 +451,14 @@ export default function LoginScreen() {
                         </View>
 
                         {/* API Error Display */}
-                        {error && (
+                        {errorMessage && (
                             <View
                                 className="rounded-xl p-4 mb-4"
                                 style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.3)' }}
                             >
                                 <View className="flex-row items-center justify-center">
                                     <AlertCircle size={18} color={colors.status.error} />
-                                    <Text style={{ color: colors.status.error }} className="text-center ml-2">{error}</Text>
+                                    <Text style={{ color: colors.status.error }} className="text-center ml-2">{errorMessage}</Text>
                                 </View>
                             </View>
                         )}

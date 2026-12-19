@@ -8,11 +8,17 @@ import { initReactI18next } from 'react-i18next';
 
 import en from './locales/en.json';
 import fr from './locales/fr.json';
+import arAuth from './locales/ar.auth.json';
+import arProfile from './locales/ar.profile.json';
+import enAuth from './locales/en.auth.json';
+import enProfile from './locales/en.profile.json';
+import frAuth from './locales/fr.auth.json';
+import frProfile from './locales/fr.profile.json';
 
 // Get device language, fallback to French
 const getDeviceLanguage = (): string => {
     const deviceLocale = Localization.getLocales()[0]?.languageCode || 'fr';
-    if (['fr', 'en'].includes(deviceLocale)) {
+    if (['fr', 'en', 'ar'].includes(deviceLocale)) {
         return deviceLocale;
     }
     return 'fr';
@@ -20,8 +26,28 @@ const getDeviceLanguage = (): string => {
 
 i18n.use(initReactI18next).init({
     resources: {
-        fr: { translation: fr },
-        en: { translation: en },
+        fr: {
+            translation: {
+                ...fr,
+                auth: { ...fr.auth, ...frAuth },
+                profile: { ...fr.profile, ...frProfile },
+            },
+        },
+        en: {
+            translation: {
+                ...en,
+                auth: { ...en.auth, ...enAuth },
+                profile: { ...en.profile, ...enProfile },
+            },
+        },
+        // L'arabe complet (hors auth/profile) est ajoute par M4 ;
+        // les cles manquantes retombent sur le francais via fallbackLng.
+        ar: {
+            translation: {
+                auth: arAuth,
+                profile: arProfile,
+            },
+        },
     },
     lng: getDeviceLanguage(),
     fallbackLng: 'fr',
