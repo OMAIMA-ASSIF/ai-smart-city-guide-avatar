@@ -1,0 +1,15 @@
+{
+  "hi": 0.4503,
+  "lo": 0.3985,
+  "margin": 0.03,
+  "date": "2026-12-20",
+  "calibrated_on": "data/landmarks/eval/labels.csv",
+  "known_photos": 368,
+  "unknown_photos": 54,
+  "text_weight": 2.0,
+  "policy": {
+    "min_precision": 0.9,
+    "max_unknown_recognized": 0.05,
+    "max_known_rejected": 0.12
+  }
+}
