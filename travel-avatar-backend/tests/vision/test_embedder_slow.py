@@ -37,3 +37,16 @@ def test_a_reference_photo_finds_its_own_place(embedder):
     with Image.open(LANDMARKS_DIR / full.get("koutoubia").ref_images[0]) as im:
         best_id, best_score = index.search(embedder.embed_image(im), k=1)[0]
     assert best_id == "koutoubia" and best_score > 0.99
+
+
+def test_recognizer_end_to_end_with_the_real_model():
+    """Reconnaissance complete : une photo de reference est reconnue, une photo hors liste ne l'est jamais."""
+    from src.vision import build_recognizer
+
+    recognizer = build_recognizer(embedder=ClipEmbedder())
+    reference = (LANDMARKS_DIR / "refs" / "koutoubia").glob("*.jpg")
+    known = recognizer.identify(next(iter(reference)).read_bytes())
+    assert known.status == "recognized" and known.landmark.id == "koutoubia"
+
+    stranger = next((LANDMARKS_DIR / "eval" / "out_of_domain").glob("*.jpg"))
+    assert recognizer.identify(stranger.read_bytes()).status != "recognized"

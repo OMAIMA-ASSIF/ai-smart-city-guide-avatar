@@ -7,7 +7,7 @@
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 LandmarkType = Literal["monument", "city", "nature"]
 Status = Literal["recognized", "uncertain", "unknown"]
@@ -45,9 +45,17 @@ class LandmarkCandidate(BaseModel):
 
 
 class Thresholds(BaseModel):
-    hi: float
-    lo: float
-    margin: float
+    hi: float  # score minimal pour "recognized"
+    lo: float  # en dessous : "unknown"
+    margin: float  # ecart minimal avec le 2e lieu pour "recognized"
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.lo > self.hi:
+            raise ValueError("lo doit etre inferieur ou egal a hi")
+        if self.margin < 0:
+            raise ValueError("margin doit etre positif")
+        return self
 
 
 class RecognitionResult(BaseModel):
