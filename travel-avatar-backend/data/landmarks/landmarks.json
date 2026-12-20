@@ -1,0 +1,902 @@
+[
+  {
+    "id": "al-attarine-madrasa",
+    "name": {
+      "fr": "Médersa Al-Attarine",
+      "en": "Al-Attarine Madrasa",
+      "ar": "مدرسة العطارين"
+    },
+    "city_id": "fes",
+    "lat": 34.06514,
+    "lng": -4.97361,
+    "type": "monument",
+    "aliases": [
+      "Attarine Madrasa",
+      "Medersa el-Attarine"
+    ],
+    "ref_images": [
+      "refs/al-attarine-madrasa/02.jpg",
+      "refs/al-attarine-madrasa/03.jpg",
+      "refs/al-attarine-madrasa/04.jpg",
+      "refs/al-attarine-madrasa/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q4702240"
+  },
+  {
+    "id": "bab-boujloud",
+    "name": {
+      "fr": "Bab Boujloud",
+      "en": "Bab Boujloud",
+      "ar": "باب بوجلود"
+    },
+    "city_id": "fes",
+    "lat": 34.06169,
+    "lng": -4.98403,
+    "type": "monument",
+    "aliases": [
+      "Blue Gate",
+      "Porte Bleue"
+    ],
+    "ref_images": [
+      "refs/bab-boujloud/02.jpg",
+      "refs/bab-boujloud/03.jpg",
+      "refs/bab-boujloud/04.jpg",
+      "refs/bab-boujloud/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q2881543"
+  },
+  {
+    "id": "bahia-palace",
+    "name": {
+      "fr": "Palais de la Bahia",
+      "en": "Bahia Palace",
+      "ar": "قصر الباهية"
+    },
+    "city_id": "marrakech",
+    "lat": 31.62159,
+    "lng": -7.98223,
+    "type": "monument",
+    "aliases": [
+      "Palais Bahia"
+    ],
+    "ref_images": [
+      "refs/bahia-palace/02.jpg",
+      "refs/bahia-palace/03.jpg",
+      "refs/bahia-palace/04.jpg",
+      "refs/bahia-palace/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q2465115"
+  },
+  {
+    "id": "bou-inania-madrasa",
+    "name": {
+      "fr": "Médersa Bou Inania",
+      "en": "Bou Inania Madrasa",
+      "ar": "المدرسة البوعنانية"
+    },
+    "city_id": "fes",
+    "lat": 34.06221,
+    "lng": -4.98273,
+    "type": "monument",
+    "aliases": [
+      "Medersa Bou Inania"
+    ],
+    "ref_images": [
+      "refs/bou-inania-madrasa/02.jpg",
+      "refs/bou-inania-madrasa/03.jpg",
+      "refs/bou-inania-madrasa/04.jpg",
+      "refs/bou-inania-madrasa/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q29660"
+  },
+  {
+    "id": "chouara-tannery",
+    "name": {
+      "fr": "Tanneries Chouara",
+      "en": "Chouara Tannery",
+      "ar": "دباغة الشوارة"
+    },
+    "city_id": "fes",
+    "lat": 34.06609,
+    "lng": -4.97098,
+    "type": "monument",
+    "aliases": [
+      "Chouwara Tannery",
+      "Tanneries de Fès"
+    ],
+    "ref_images": [
+      "refs/chouara-tannery/02.jpg",
+      "refs/chouara-tannery/03.jpg",
+      "refs/chouara-tannery/04.jpg",
+      "refs/chouara-tannery/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q48815525"
+  },
+  {
+    "id": "el-badi-palace",
+    "name": {
+      "fr": "Palais El Badi",
+      "en": "El Badi Palace",
+      "ar": "قصر البديع"
+    },
+    "city_id": "marrakech",
+    "lat": 31.61833,
+    "lng": -7.98583,
+    "type": "monument",
+    "aliases": [
+      "Badi Palace"
+    ],
+    "ref_images": [
+      "refs/el-badi-palace/02.jpg",
+      "refs/el-badi-palace/03.jpg",
+      "refs/el-badi-palace/04.jpg",
+      "refs/el-badi-palace/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q1277747"
+  },
+  {
+    "id": "essaouira",
+    "name": {
+      "fr": "Essaouira",
+      "en": "Essaouira",
+      "ar": "الصويرة"
+    },
+    "city_id": "essaouira",
+    "lat": 31.5085,
+    "lng": -9.7595,
+    "type": "city",
+    "aliases": [
+      "Mogador"
+    ],
+    "ref_images": [
+      "refs/essaouira/02.jpg",
+      "refs/essaouira/03.jpg",
+      "refs/essaouira/04.jpg",
+      "refs/essaouira/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q216939"
+  },
+  {
+    "id": "hassan-ii-mosque",
+    "name": {
+      "fr": "Mosquée Hassan II",
+      "en": "Hassan II Mosque",
+      "ar": "مسجد الحسن الثاني"
+    },
+    "city_id": "casablanca",
+    "lat": 33.60734,
+    "lng": -7.63256,
+    "type": "monument",
+    "aliases": [
+      "Grande Mosquée Hassan II"
+    ],
+    "ref_images": [
+      "refs/hassan-ii-mosque/02.jpg",
+      "refs/hassan-ii-mosque/03.jpg",
+      "refs/hassan-ii-mosque/04.jpg",
+      "refs/hassan-ii-mosque/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q41346"
+  },
+  {
+    "id": "hassan-tower",
+    "name": {
+      "fr": "Tour Hassan",
+      "en": "Hassan Tower",
+      "ar": "صومعة حسان"
+    },
+    "city_id": "rabat",
+    "lat": 34.0241,
+    "lng": -6.82272,
+    "type": "monument",
+    "aliases": [
+      "Tour de Hassan"
+    ],
+    "ref_images": [
+      "refs/hassan-tower/02.jpg",
+      "refs/hassan-tower/03.jpg",
+      "refs/hassan-tower/04.jpg",
+      "refs/hassan-tower/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q579331"
+  },
+  {
+    "id": "jemaa-el-fnaa",
+    "name": {
+      "fr": "Place Jemaa el-Fna",
+      "en": "Jemaa el-Fnaa",
+      "ar": "ساحة جامع الفنا"
+    },
+    "city_id": "marrakech",
+    "lat": 31.62597,
+    "lng": -7.9891,
+    "type": "monument",
+    "aliases": [
+      "Djemaa el-Fna",
+      "Jemaa el-Fna"
+    ],
+    "ref_images": [
+      "refs/jemaa-el-fnaa/02.jpg",
+      "refs/jemaa-el-fnaa/03.jpg",
+      "refs/jemaa-el-fnaa/04.jpg",
+      "refs/jemaa-el-fnaa/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q258348"
+  },
+  {
+    "id": "kasbah-oudaya",
+    "name": {
+      "fr": "Kasbah des Oudayas",
+      "en": "Kasbah of the Udayas",
+      "ar": "قصبة الأوداية"
+    },
+    "city_id": "rabat",
+    "lat": 34.03056,
+    "lng": -6.83556,
+    "type": "monument",
+    "aliases": [
+      "Kasbah Oudaya",
+      "Oudayas"
+    ],
+    "ref_images": [
+      "refs/kasbah-oudaya/02.jpg",
+      "refs/kasbah-oudaya/03.jpg",
+      "refs/kasbah-oudaya/04.jpg",
+      "refs/kasbah-oudaya/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q2569036"
+  },
+  {
+    "id": "koutoubia",
+    "name": {
+      "fr": "Mosquée Koutoubia",
+      "en": "Koutoubia Mosque",
+      "ar": "مسجد الكتبية"
+    },
+    "city_id": "marrakech",
+    "lat": 31.62412,
+    "lng": -7.99354,
+    "type": "monument",
+    "aliases": [
+      "Koutoubia"
+    ],
+    "ref_images": [
+      "refs/koutoubia/02.jpg",
+      "refs/koutoubia/03.jpg",
+      "refs/koutoubia/04.jpg",
+      "refs/koutoubia/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q1137533"
+  },
+  {
+    "id": "madrasa-ben-youssef",
+    "name": {
+      "fr": "Médersa Ben Youssef",
+      "en": "Ben Youssef Madrasa",
+      "ar": "مدرسة ابن يوسف"
+    },
+    "city_id": "marrakech",
+    "lat": 31.632,
+    "lng": -7.986,
+    "type": "monument",
+    "aliases": [
+      "Medersa Ben Youssef"
+    ],
+    "ref_images": [
+      "refs/madrasa-ben-youssef/02.jpg",
+      "refs/madrasa-ben-youssef/03.jpg",
+      "refs/madrasa-ben-youssef/04.jpg",
+      "refs/madrasa-ben-youssef/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q1560540"
+  },
+  {
+    "id": "marinid-tombs",
+    "name": {
+      "fr": "Tombeaux Mérinides",
+      "en": "Marinid Tombs",
+      "ar": "المقابر المرينية"
+    },
+    "city_id": "fes",
+    "lat": 34.06977,
+    "lng": -4.97924,
+    "type": "monument",
+    "aliases": [
+      "Merenid Tombs"
+    ],
+    "ref_images": [
+      "refs/marinid-tombs/02.jpg",
+      "refs/marinid-tombs/03.jpg",
+      "refs/marinid-tombs/04.jpg",
+      "refs/marinid-tombs/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q9276395"
+  },
+  {
+    "id": "mausoleum-of-mohammed-v",
+    "name": {
+      "fr": "Mausolée Mohammed V",
+      "en": "Mausoleum of Mohammed V",
+      "ar": "ضريح محمد الخامس"
+    },
+    "city_id": "rabat",
+    "lat": 34.02261,
+    "lng": -6.82195,
+    "type": "monument",
+    "aliases": [
+      "Mausolée de Mohammed V"
+    ],
+    "ref_images": [
+      "refs/mausoleum-of-mohammed-v/02.jpg",
+      "refs/mausoleum-of-mohammed-v/03.jpg",
+      "refs/mausoleum-of-mohammed-v/04.jpg",
+      "refs/mausoleum-of-mohammed-v/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q219028"
+  },
+  {
+    "id": "meknes",
+    "name": {
+      "fr": "Meknès",
+      "en": "Meknes",
+      "ar": "مكناس"
+    },
+    "city_id": "meknes",
+    "lat": 33.8935,
+    "lng": -5.5473,
+    "type": "city",
+    "aliases": [
+      "Meknès"
+    ],
+    "ref_images": [
+      "refs/meknes/02.jpg",
+      "refs/meknes/03.jpg",
+      "refs/meknes/04.jpg",
+      "refs/meknes/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q178663"
+  },
+  {
+    "id": "ouzoud-waterfalls",
+    "name": {
+      "fr": "Cascades d'Ouzoud",
+      "en": "Ouzoud Waterfalls",
+      "ar": "شلالات أوزود"
+    },
+    "city_id": "azilal",
+    "lat": 32.01528,
+    "lng": -6.71889,
+    "type": "nature",
+    "aliases": [
+      "Cascades d'Ouzoud"
+    ],
+    "ref_images": [
+      "refs/ouzoud-waterfalls/02.jpg",
+      "refs/ouzoud-waterfalls/03.jpg",
+      "refs/ouzoud-waterfalls/04.jpg",
+      "refs/ouzoud-waterfalls/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q38212"
+  },
+  {
+    "id": "rabat",
+    "name": {
+      "fr": "Rabat",
+      "en": "Rabat",
+      "ar": "الرباط"
+    },
+    "city_id": "rabat",
+    "lat": 34.02111,
+    "lng": -6.84139,
+    "type": "city",
+    "aliases": [],
+    "ref_images": [
+      "refs/rabat/02.jpg",
+      "refs/rabat/03.jpg",
+      "refs/rabat/04.jpg",
+      "refs/rabat/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q3551"
+  },
+  {
+    "id": "taourirt-kasbah",
+    "name": {
+      "fr": "Kasbah de Taourirt",
+      "en": "Taourirt Kasbah",
+      "ar": "قصبة تاوريرت"
+    },
+    "city_id": "ouarzazate",
+    "lat": 30.92011,
+    "lng": -6.89943,
+    "type": "monument",
+    "aliases": [
+      "Kasbah Taourirt"
+    ],
+    "ref_images": [
+      "refs/taourirt-kasbah/02.jpg",
+      "refs/taourirt-kasbah/03.jpg",
+      "refs/taourirt-kasbah/04.jpg",
+      "refs/taourirt-kasbah/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q16593169"
+  },
+  {
+    "id": "al-qarawiyyin",
+    "name": {
+      "fr": "Université Al Quaraouiyine",
+      "en": "Al-Qarawiyyin",
+      "ar": "جامعة القرويين"
+    },
+    "city_id": "fes",
+    "lat": 34.06444,
+    "lng": -4.97333,
+    "type": "monument",
+    "aliases": [
+      "Al Quaraouiyine",
+      "University of al-Qarawiyyin"
+    ],
+    "ref_images": [
+      "refs/al-qarawiyyin/02.jpg",
+      "refs/al-qarawiyyin/03.jpg",
+      "refs/al-qarawiyyin/04.jpg",
+      "refs/al-qarawiyyin/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q378014"
+  },
+  {
+    "id": "fes-el-bali",
+    "name": {
+      "fr": "Fès el-Bali",
+      "en": "Fes el-Bali",
+      "ar": "فاس البالي"
+    },
+    "city_id": "fes",
+    "lat": 34.0625,
+    "lng": -4.9725,
+    "type": "city",
+    "aliases": [
+      "Médina de Fès",
+      "Fez medina"
+    ],
+    "ref_images": [
+      "refs/fes-el-bali/02.jpg",
+      "refs/fes-el-bali/03.jpg",
+      "refs/fes-el-bali/04.jpg",
+      "refs/fes-el-bali/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q29080943"
+  },
+  {
+    "id": "saadian-tombs",
+    "name": {
+      "fr": "Tombeaux saadiens",
+      "en": "Saadian Tombs",
+      "ar": "ضريح السعديين"
+    },
+    "city_id": "marrakech",
+    "lat": 31.61722,
+    "lng": -7.98861,
+    "type": "monument",
+    "aliases": [
+      "Tombeaux Saadiens"
+    ],
+    "ref_images": [
+      "refs/saadian-tombs/02.jpg",
+      "refs/saadian-tombs/03.jpg",
+      "refs/saadian-tombs/04.jpg",
+      "refs/saadian-tombs/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q2152745"
+  },
+  {
+    "id": "majorelle-garden",
+    "name": {
+      "fr": "Jardin Majorelle",
+      "en": "Majorelle Garden",
+      "ar": "حديقة ماجوريل"
+    },
+    "city_id": "marrakech",
+    "lat": 31.6415,
+    "lng": -8.0029,
+    "type": "monument",
+    "aliases": [
+      "Jardin Majorelle"
+    ],
+    "ref_images": [
+      "refs/majorelle-garden/02.jpg",
+      "refs/majorelle-garden/03.jpg",
+      "refs/majorelle-garden/04.jpg",
+      "refs/majorelle-garden/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q1395431"
+  },
+  {
+    "id": "menara-gardens",
+    "name": {
+      "fr": "Jardins de la Ménara",
+      "en": "Menara Gardens",
+      "ar": "حدائق المنارة"
+    },
+    "city_id": "marrakech",
+    "lat": 31.61411,
+    "lng": -8.01917,
+    "type": "monument",
+    "aliases": [
+      "Menara Pavilion",
+      "Jardins de la Menara"
+    ],
+    "ref_images": [
+      "refs/menara-gardens/02.jpg",
+      "refs/menara-gardens/03.jpg",
+      "refs/menara-gardens/04.jpg",
+      "refs/menara-gardens/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q1920259"
+  },
+  {
+    "id": "almoravid-koubba",
+    "name": {
+      "fr": "Koubba Almoravide",
+      "en": "Almoravid Koubba",
+      "ar": "قبة المرابطين"
+    },
+    "city_id": "marrakech",
+    "lat": 31.6315,
+    "lng": -7.9872,
+    "type": "monument",
+    "aliases": [
+      "Koubba Ba'adiyyin",
+      "Qubba Ba'adiyyin"
+    ],
+    "ref_images": [
+      "refs/almoravid-koubba/02.jpg",
+      "refs/almoravid-koubba/03.jpg",
+      "refs/almoravid-koubba/04.jpg",
+      "refs/almoravid-koubba/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q3412514"
+  },
+  {
+    "id": "bab-agnaou",
+    "name": {
+      "fr": "Bab Agnaou",
+      "en": "Bab Agnaou",
+      "ar": "باب أكناو"
+    },
+    "city_id": "marrakech",
+    "lat": 31.61761,
+    "lng": -7.99067,
+    "type": "monument",
+    "aliases": [],
+    "ref_images": [
+      "refs/bab-agnaou/02.jpg",
+      "refs/bab-agnaou/03.jpg",
+      "refs/bab-agnaou/04.jpg",
+      "refs/bab-agnaou/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q4837210"
+  },
+  {
+    "id": "dar-si-said-museum",
+    "name": {
+      "fr": "Musée Dar Si Said",
+      "en": "Dar Si Said Museum",
+      "ar": "متحف دار السي سعيد"
+    },
+    "city_id": "marrakech",
+    "lat": 31.62333,
+    "lng": -7.98361,
+    "type": "monument",
+    "aliases": [
+      "Musée Dar Si Said"
+    ],
+    "ref_images": [
+      "refs/dar-si-said-museum/02.jpg",
+      "refs/dar-si-said-museum/03.jpg",
+      "refs/dar-si-said-museum/04.jpg",
+      "refs/dar-si-said-museum/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q3329122"
+  },
+  {
+    "id": "kasbah-mosque",
+    "name": {
+      "fr": "Mosquée de la Kasbah",
+      "en": "Kasbah Mosque",
+      "ar": "مسجد المنصور"
+    },
+    "city_id": "marrakech",
+    "lat": 31.61761,
+    "lng": -7.98889,
+    "type": "monument",
+    "aliases": [
+      "Al-Mansour Mosque",
+      "Mosquée de la Kasbah"
+    ],
+    "ref_images": [
+      "refs/kasbah-mosque/02.jpg",
+      "refs/kasbah-mosque/03.jpg",
+      "refs/kasbah-mosque/04.jpg",
+      "refs/kasbah-mosque/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q1948938"
+  },
+  {
+    "id": "marrakech-museum",
+    "name": {
+      "fr": "Musée de Marrakech",
+      "en": "Marrakech Museum",
+      "ar": "متحف مراكش"
+    },
+    "city_id": "marrakech",
+    "lat": 31.63121,
+    "lng": -7.98677,
+    "type": "monument",
+    "aliases": [
+      "Dar Menebhi",
+      "Musée de Marrakech"
+    ],
+    "ref_images": [
+      "refs/marrakech-museum/02.jpg",
+      "refs/marrakech-museum/03.jpg",
+      "refs/marrakech-museum/04.jpg",
+      "refs/marrakech-museum/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q3090631"
+  },
+  {
+    "id": "bab-mansour",
+    "name": {
+      "fr": "Bab Mansour",
+      "en": "Bab Mansour",
+      "ar": "باب المنصور لعلج"
+    },
+    "city_id": "meknes",
+    "lat": 33.89261,
+    "lng": -5.56464,
+    "type": "monument",
+    "aliases": [
+      "Bab Mansour el-Aleuj"
+    ],
+    "ref_images": [
+      "refs/bab-mansour/02.jpg",
+      "refs/bab-mansour/03.jpg",
+      "refs/bab-mansour/04.jpg",
+      "refs/bab-mansour/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q2877688"
+  },
+  {
+    "id": "mausoleum-of-moulay-ismail",
+    "name": {
+      "fr": "Mausolée de Moulay Ismail",
+      "en": "Mausoleum of Moulay Ismail",
+      "ar": "ضريح المولى إسماعيل"
+    },
+    "city_id": "meknes",
+    "lat": 33.89082,
+    "lng": -5.56332,
+    "type": "monument",
+    "aliases": [
+      "Moulay Ismail Mausoleum"
+    ],
+    "ref_images": [
+      "refs/mausoleum-of-moulay-ismail/02.jpg",
+      "refs/mausoleum-of-moulay-ismail/03.jpg",
+      "refs/mausoleum-of-moulay-ismail/04.jpg",
+      "refs/mausoleum-of-moulay-ismail/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q3301845"
+  },
+  {
+    "id": "chellah",
+    "name": {
+      "fr": "Chellah",
+      "en": "Chellah",
+      "ar": "شالة"
+    },
+    "city_id": "rabat",
+    "lat": 34.00667,
+    "lng": -6.82028,
+    "type": "monument",
+    "aliases": [
+      "Chellah Necropolis",
+      "Sala Colonia"
+    ],
+    "ref_images": [
+      "refs/chellah/02.jpg",
+      "refs/chellah/03.jpg",
+      "refs/chellah/04.jpg",
+      "refs/chellah/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q2314811"
+  },
+  {
+    "id": "cherratine-madrasa",
+    "name": {
+      "fr": "Médersa Cherratine",
+      "en": "Cherratine Madrasa",
+      "ar": "مدرسة الشراطين"
+    },
+    "city_id": "fes",
+    "lat": 34.06403,
+    "lng": -4.97389,
+    "type": "monument",
+    "aliases": [
+      "Medersa Cherratine"
+    ],
+    "ref_images": [
+      "refs/cherratine-madrasa/02.jpg",
+      "refs/cherratine-madrasa/03.jpg",
+      "refs/cherratine-madrasa/04.jpg",
+      "refs/cherratine-madrasa/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q25391717"
+  },
+  {
+    "id": "ait-benhaddou",
+    "name": {
+      "fr": "Ksar d'Aït Benhaddou",
+      "en": "Aït Benhaddou",
+      "ar": "قصر أيت بن حدو"
+    },
+    "city_id": "ouarzazate",
+    "lat": 31.04515,
+    "lng": -7.13097,
+    "type": "monument",
+    "aliases": [
+      "Ksar Aït Benhaddou",
+      "Aït Ben Haddou"
+    ],
+    "ref_images": [
+      "refs/ait-benhaddou/02.jpg",
+      "refs/ait-benhaddou/03.jpg",
+      "refs/ait-benhaddou/04.jpg",
+      "refs/ait-benhaddou/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q309436"
+  },
+  {
+    "id": "volubilis",
+    "name": {
+      "fr": "Volubilis",
+      "en": "Volubilis",
+      "ar": "وليلي"
+    },
+    "city_id": "meknes",
+    "lat": 34.07347,
+    "lng": -5.55537,
+    "type": "monument",
+    "aliases": [
+      "Oualili"
+    ],
+    "ref_images": [
+      "refs/volubilis/02.jpg",
+      "refs/volubilis/03.jpg",
+      "refs/volubilis/04.jpg",
+      "refs/volubilis/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q391215"
+  },
+  {
+    "id": "bab-rouah",
+    "name": {
+      "fr": "Bab Rouah",
+      "en": "Bab Rouah",
+      "ar": "باب الرواح"
+    },
+    "city_id": "rabat",
+    "lat": 34.01283,
+    "lng": -6.83764,
+    "type": "monument",
+    "aliases": [
+      "Bab er-Rouah",
+      "Bab ar-Rwah",
+      "Gate of the Winds"
+    ],
+    "ref_images": [
+      "refs/bab-rouah/02.jpg",
+      "refs/bab-rouah/03.jpg",
+      "refs/bab-rouah/04.jpg",
+      "refs/bab-rouah/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q9163659"
+  },
+  {
+    "id": "chefchaouen",
+    "name": {
+      "fr": "Chefchaouen",
+      "en": "Chefchaouen",
+      "ar": "شفشاون"
+    },
+    "city_id": "chefchaouen",
+    "lat": 35.16877,
+    "lng": -5.26835,
+    "type": "city",
+    "aliases": [
+      "Chaouen",
+      "Blue City"
+    ],
+    "ref_images": [
+      "refs/chefchaouen/02.jpg",
+      "refs/chefchaouen/03.jpg",
+      "refs/chefchaouen/04.jpg",
+      "refs/chefchaouen/05.jpg"
+    ],
+    "poi_id": null,
+    "corpus_id": null,
+    "wikidata_id": "Q676778"
+  }
+]
