@@ -1,0 +1,107 @@
+# Images Wikimedia Commons ecartees apres relecture visuelle (une par ligne : titre Commons).
+# Le script fetch_landmark_images.py les ignore et choisit des remplacantes. '#' = commentaire.
+
+# refs/madrasa-ben-youssef/02.jpg : selfie d'une personne
+File:Luis Carlos Barragán Ben Youssef Madrasa 2023.jpg
+# refs/madrasa-ben-youssef/03.jpg : selfie d'une personne
+File:Luis Carlos Barragán Ben Youssef Madrasa 2023 (cropped).jpg
+# refs/meknes/02.jpg : gravure ancienne (pas une photo)
+File:Les monuments mauresques du Maroc 1921 (147187295).jpg
+# refs/meknes/03.jpg : gravure ancienne (pas une photo)
+File:Les monuments mauresques du Maroc 1921 (147187170).jpg
+# eval/in_domain/marinid-tombs/05.jpg : gravure ancienne
+File:TROTTER(1881) p165 TOMB OF SULTAN NEAR FEZ.jpg
+# eval/in_domain/ouzoud-waterfalls/04.jpg : collage de personnes qui mangent
+File:A Trip to The Most Beautiful Landscape in Morocco "CHALAT OZOUD" or OZOUD Cascade Down in AZILAL.jpg
+# eval/in_domain/essaouira/06.jpg : carte ancienne
+File:IMRAY(1884) p0513 MOGADOR HARBOUR.jpg
+# eval/in_domain/essaouira/08.jpg : tas de bois, pas un lieu reconnaissable
+File:Giant Jacks, Essaouira (5226633935).jpg
+# eval/in_domain/rabat/03.jpg : rayon de magasin
+File:Pastries in Medina Rabat 05.jpg
+# eval/in_domain/rabat/07.jpg : panneau stop
+File:Stop Sign Agdal-Ryad Rabat Nov25 A7CR 08909.jpg
+# eval/in_domain/al-qarawiyyin/10.jpg : plaque murale
+File:Sign outside Kairaouine Mosque.jpg
+# refs/bou-inania-madrasa/04.jpg : plaque murale
+File:المدرسة البوعنانية (70538).jpg
+# refs/bou-inania-madrasa/05.jpg : plaque murale
+File:المدرسة البوعنانية (57645).jpg
+# eval/in_domain/bou-inania-madrasa/01.jpg : panneau calligraphie en gros plan
+File:Panel de cerámica (52341035906).jpg
+# eval/in_domain/bou-inania-madrasa/02.jpg : porte en bois en gros plan
+File:Islamic geometric patterns.jpg
+# eval/in_domain/bou-inania-madrasa/04.jpg : panneau de bois en gros plan
+File:Islamic Art (4782241406).jpg
+# eval/in_domain/bou-inania-madrasa/07.jpg : panneau de bois en gros plan
+File:Bou inania IMG 2113.jpg
+
+# --- 2e relecture (nouveaux lieux) ---
+# eval/in_domain/saadian-tombs/01.jpg : page de livre scannee
+File:Les monuments mauresques du Maroc 1921 (147185273).jpg
+# eval/in_domain/saadian-tombs/02.jpg : planche de livre scannee
+File:Les monuments mauresques du Maroc 1921 (147185954).jpg
+# eval/in_domain/saadian-tombs/04.jpg : gravure
+File:Les monuments mauresques du Maroc 1921 (147185742).jpg
+# eval/in_domain/saadian-tombs/08.jpg : gravure
+File:Les monuments mauresques du Maroc 1921 (147185654).jpg
+# refs/majorelle-garden/02.jpg : poissons koi (pas le lieu)
+File:Hal - Koi díszpontyok - 3.jpg
+# refs/majorelle-garden/03.jpg : poissons koi (pas le lieu)
+File:Hal - Koi díszpontyok - 2.jpg
+# eval/in_domain/bab-agnaou/03.jpg : gravure
+File:Les monuments mauresques du Maroc 1921 (147185564).jpg
+# refs/dar-si-said-museum/03.jpg : bijoux de vitrine
+File:Museo Dar Si Said, Marrakech 08.JPG
+# refs/dar-si-said-museum/04.jpg : coffre sculpte (objet)
+File:Dar si said basin DSCF1593.jpg
+# refs/dar-si-said-museum/05.jpg : plafond en gros plan
+File:Dar si Said DSCF1681 (wiki).jpg
+# eval/in_domain/dar-si-said-museum/07.jpg : objets de vitrine
+File:Museo Dar Si Said, Marrakech 11.JPG
+# refs/kasbah-mosque/02.jpg : ruelle sans la mosquee
+File:Mešita Mulaje el Jazída a okolí, Marrákeš, 2025 (16).jpg
+# eval/in_domain/kasbah-mosque/08.jpg : gravure
+File:Les monuments mauresques du Maroc 1921 (147185576).jpg
+# refs/marrakech-museum/03.jpg : motif de carreaux
+File:Dar Mnebhi Palace - Musée de Marrakech (5038923992).jpg
+# eval/in_domain/marrakech-museum/02.jpg : motif de carreaux
+File:Dar Mnebhi Palace - Musée de Marrakech (5038308227).jpg
+# eval/in_domain/marrakech-museum/07.jpg : motif en gros plan
+File:Dar Mnebhi Palace - Musée de Marrakech (5038922898).jpg
+# refs/bab-mansour/02.jpg : zellige en gros plan
+File:Bab mansour DSCF5785.jpg
+# refs/bab-mansour/04.jpg : gravure
+File:Les monuments mauresques du Maroc 1921 (147187084).jpg
+# eval/in_domain/bab-mansour/01.jpg : zellige en gros plan
+File:Mekhnes bab Mansour Mosaique.jpg
+# eval/in_domain/bab-mansour/06.jpg : zellige en gros plan
+File:Meknes (2020) 13.jpg
+# eval/in_domain/bab-mansour/07.jpg : zellige en gros plan
+File:Bab mansour DSCF5809.jpg
+# eval/in_domain/bab-mansour/08.jpg : zellige en gros plan
+File:Bab mansour IMG 1143.jpg
+# refs/chellah/02.jpg : mur sans contexte
+File:Chellah (Sala Colonia) 7.jpg
+# refs/chellah/05.jpg : statue (objet)
+File:Base of a statue in Chellah (18119).jpg
+# refs/ait-benhaddou/03.jpg : mannequins en robes
+File:"Hervorragendes Beispiel marokkanischer Lehmbauarchitektur". 24.jpg
+# refs/bab-rouah/03.jpg : gravure
+File:Les monuments mauresques du Maroc 1921 (147186249).jpg
+
+# --- 3e relecture ---
+# eval/in_domain/saadian-tombs/10.jpg : gravure
+File:Les monuments mauresques du Maroc 1921 (147185679).jpg
+# eval/in_domain/bab-mansour/08.jpg : motif de zellige en gros plan
+File:Meknes (2020) 16.jpg
+# eval/in_domain/bab-mansour/10.jpg : motif en gros plan
+File:Bab Mansour2.JPG
+# eval/in_domain/chellah/09.jpg : fleurs en gros plan
+File:Flora of Chellah (23612).jpg
+# eval/in_domain/chellah/10.jpg : pierre en gros plan
+File:30590-Rabat (28107373262).jpg
+# eval/in_domain/marrakech-museum/10.jpg : panneau dore en gros plan
+File:Dar Mnebhi Palace - Musée de Marrakech (5038926162).jpg
+# eval/in_domain/dar-si-said-museum/07.jpg : treillis en gros plan
+File:Darsisaid 04.jpg
