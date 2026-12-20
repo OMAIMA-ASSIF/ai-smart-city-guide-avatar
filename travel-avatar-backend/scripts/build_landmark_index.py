@@ -23,18 +23,30 @@ from src.vision.index import DEFAULT_INDEX_PATH, LandmarkIndex, references_signa
 from src.vision.registry import DEFAULT_LANDMARKS_FILE, LANDMARKS_DIR, LandmarkRegistry  # noqa: E402
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--landmarks", default=str(DEFAULT_LANDMARKS_FILE), help="fichier landmarks.json")
+    ap.add_argument("--refs-dir", default=None,
+                    help="dossier des photos de reference (defaut : data/landmarks/refs) ; les chemins de "
+                         "landmarks.json sont lus a partir de son dossier parent")
+    ap.add_argument("--qdrant-url", default=None,
+                    help="accepte pour compatibilite avec scripts/entrypoint.sh, ignore : l'index est un fichier local")
     ap.add_argument("--out", default=str(DEFAULT_INDEX_PATH), help="fichier d'index a ecrire")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--pretrained", default=DEFAULT_PRETRAINED)
     ap.add_argument("--device", default=os.getenv("CLIP_DEVICE"), help="cpu ou cuda (defaut : automatique)")
     ap.add_argument("--rebuild", action="store_true", help="reconstruit meme si l'index est a jour")
-    args = ap.parse_args()
+    return ap
 
-    registry = LandmarkRegistry.from_file(args.landmarks)
-    signature = references_signature(registry, args.model, args.pretrained)
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+
+    if args.qdrant_url:
+        print(f"Note : --qdrant-url ({args.qdrant_url}) est ignore, l'index est enregistre dans un fichier local.")
+    base_dir = Path(args.refs_dir).resolve().parent if args.refs_dir else LANDMARKS_DIR
+    registry = LandmarkRegistry.from_file(args.landmarks, check_files=args.refs_dir is None)
+    signature = references_signature(registry, args.model, args.pretrained, base_dir)
     out = Path(args.out)
 
     if out.exists() and not args.rebuild:
@@ -47,7 +59,7 @@ def main() -> int:
     embedder = ClipEmbedder(args.model, args.pretrained, args.device)
     print(f"Chargement du modele {args.model} ({args.pretrained}) sur {embedder.device} ...", flush=True)
     start = time.time()
-    index = LandmarkIndex.build(registry, embedder, LANDMARKS_DIR, signature=signature)
+    index = LandmarkIndex.build(registry, embedder, base_dir, signature=signature)
     index.save(out)
     print(f"Index construit : {len(index)} vecteurs pour {len(index.place_ids)} lieux "
           f"en {time.time() - start:.0f} s ({out})")
