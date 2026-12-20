@@ -9,7 +9,7 @@ quand il n'est pas sûr. Il appartient au Membre 1 : les autres membres n'ont pa
 | # | Branche | Contenu | État |
 |---|---|---|---|
 | 1 | `feat/m1-registry` | Catalogue des lieux (`landmarks.json`), code de chargement et de vérification, photos de référence, jeu de test et jeu « hors liste » | fait |
-| 2 | `feat/m1-embedder-index` | Calcul des embeddings CLIP et index de recherche | à faire |
+| 2 | `feat/m1-embedder-index` | Calcul des embeddings CLIP et index de recherche | fait |
 | 3 | `feat/m1-recognizer` | Score, seuils et trois statuts (`recognized`, `uncertain`, `unknown`) | à faire |
 | 4 | `feat/m1-api-handler` | `POST /api/landmark/identify` et branchement sur le pipeline | à faire |
 | 5 | `feat/m1-extend-adapter` | Plus de lieux, adaptateur léger (optionnel) | à faire |
@@ -20,10 +20,25 @@ quand il n'est pas sûr. Il appartient au Membre 1 : les autres membres n'ont pa
 - `schemas.py` : formes de données (`Landmark`, `RecognitionResult`, ...).
 - `registry.py` : `load_landmarks()` et `LandmarkRegistry` lisent `data/landmarks/landmarks.json` et refusent
   les fichiers invalides (identifiant en double, image de référence absente, champ manquant).
+- `embedder.py` : `ClipEmbedder` transforme une image (ou un texte) en vecteur de 512 nombres de norme 1 avec
+  OpenCLIP (`CLIP_MODEL`, `CLIP_PRETRAINED`, par défaut ViT-B-32 / laion2b_s34b_b79k). Le modèle n'est chargé qu'au
+  premier usage.
+- `index.py` : `LandmarkIndex` garde un vecteur par photo de référence, cherche par similarité cosinus (meilleur
+  score par lieu) et se sauvegarde dans `data/landmarks/index/landmarks.npz` (ignoré par Git). Une signature
+  des photos et du modèle permet de savoir si l'index est périmé.
 - Les données (catalogue, photos, jeu de test) sont décrites dans `data/landmarks/README.md`.
 
-Ce qui n'existe **pas encore** : le modèle CLIP, la comparaison de photos, les seuils d'abstention, l'endpoint
+Ce qui n'existe **pas encore** : les seuils d'abstention et les trois statuts, l'endpoint
 `POST /api/landmark/identify` (le stub actuel de `src/api/landmark.py` renvoie des exemples fixes).
+
+## Construire l'index
+
+Depuis `travel-avatar-backend/` (le premier lancement télécharge les poids du modèle, environ 600 Mo) :
+
+```
+python scripts/build_landmark_index.py             # construit si absent ou périmé
+python scripts/build_landmark_index.py --rebuild   # force la reconstruction
+```
 
 ## Ce que les autres peuvent utiliser
 
