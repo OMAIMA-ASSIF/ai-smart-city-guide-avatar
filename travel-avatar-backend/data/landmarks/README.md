@@ -10,6 +10,8 @@ data/landmarks/
 │   ├── in_domain/<id>/     photos de TEST (10 par lieu, 8 pour hassan-ii-mosque)
 │   ├── out_of_domain/      54 photos hors liste : la bonne réponse est « unknown »
 │   └── labels.csv          réponses attendues : path, label, split
+├── thresholds.json         seuils hi / lo / margin calculés par evaluation/vision/run_eval.py --write-thresholds
+├── index/landmarks.npz     index des photos de référence (généré, ignoré par Git)
 ├── SOURCES.csv             source, auteur et licence de chaque image
 ├── LICENSES.md             version lisible de SOURCES.csv
 ├── commons_categories.json catégorie Wikimedia Commons utilisée pour chaque lieu
