@@ -12,7 +12,7 @@ quand il n'est pas sûr. Il appartient au Membre 1 : les autres membres n'ont pa
 | 2 | `feat/m1-embedder-index` | Calcul des embeddings CLIP et index de recherche | fait |
 | 3 | `feat/m1-recognizer` | Score, seuils calibrés, trois statuts (`recognized`, `uncertain`, `unknown`), script d'évaluation | fait |
 | 4 | `feat/m1-api-handler` | `POST /api/landmark/identify` et handler de photo du pipeline (le branchement dans `main.py` et le runner reste à faire par M5) | fait |
-| 5 | `feat/m1-extend-adapter` | Plus de lieux, adaptateur léger (optionnel) | à faire |
+| 5 | `feat/m1-adapter` | Adaptateur léger (optionnel) | essayé, non retenu (gain non démontrable, voir `evaluation/vision/README.md`) |
 | 6 | `docs/m1-final` | Résultats finaux et fiche de contribution | à faire |
 
 ## Ce qui existe aujourd'hui
@@ -157,7 +157,10 @@ Règle de l'équipe : chaque chiffre du rapport vient d'un script du dépôt, av
 | Ablation | photos seules 50,3 % / texte seul 42,9 % / mélange 54,9 % de Top-1 | `ablation.csv`, tableau dans `evaluation/vision/README.md` |
 
 À ajouter avant de les citer dans le rapport :
-- Les résultats avec davantage de photos de référence et avec l'adaptateur, si ces essais sont réalisés.
+- Les résultats avec davantage de photos de référence, si cet essai est réalisé.
+
+L'essai d'adaptateur linéaire (Top-1 de 54,9 % à 55,7 % seul, 57,6 % mélangé, non démontrable) est décrit dans
+`evaluation/vision/README.md`.
 
 ## Construire l'index
 

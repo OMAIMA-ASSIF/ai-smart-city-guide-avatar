@@ -59,9 +59,37 @@ Mêmes 368 photos de test et mêmes vecteurs CLIP ; seul le mélange des deux sc
 sur le texte seul). Entre les poids 1 et 4 l'écart reste de 1 à 2 points : le choix du poids 2 n'est pas critique.
 Le poids a été choisi sur ces mêmes photos de test, donc l'écart est un peu optimiste.
 
+## Essai d'un adaptateur linéaire (non retenu)
+
+On a essayé d'adapter CLIP (gelé) aux 37 lieux avec une sonde linéaire : une matrice de poids de 37 × 512, initialisée
+avec les prototypes actuels (moyenne des photos de référence et phrases de description), puis entraînée par
+entropie croisée sur les 148 photos de référence et 7 variantes de chacune (recadrage, miroir, couleurs), avec un terme
+qui la garde proche de son point de départ.
+
+Protocole : les réglages (régularisation, nombre d'itérations, part de la sonde dans le score) sont choisis sur une
+moitié des photos de test et mesurés sur l'autre, dans les deux sens (même coupe par hachage que pour les seuils).
+Aucune photo de test n'a servi à l'entraînement.
+
+| Variante (368 photos de lieux connus) | Top-1 | Photos gagnées / perdues |
+|---|---|---|
+| Système actuel | 54,9 % | |
+| Sonde seule | 55,7 % | 29 / 26 |
+| Sonde mélangée au score actuel | 57,6 % | 24 / 14 |
+
+Conclusion : entraînée sur les seules photos de référence, la sonde n'apporte pas de gain démontrable (+0,8 point seule,
++2,7 points mélangée, avec 38 photos qui changent de résultat : un tel écart arrive par hasard environ une fois sur sept).
+Elle ajouterait un fichier entraîné, du code et une nouvelle calibration des seuils, donc elle n'est pas intégrée.
+Les seuils n'ont pas été recalibrés pour cet essai : seul le classement a été mesuré.
+
+Ce qui améliorerait davantage, c'est le nombre de photos : en ajoutant à l'entraînement une moitié des photos de test
+(environ 5 photos de plus par lieu), le Top-1 sur l'autre moitié passe de 54,1 % à 63,5 %. Cette mesure vient d'une seule
+coupe avec des réglages choisis sans ces photos ; elle donne un ordre de grandeur, pas un chiffre à citer comme résultat.
+Pour la reproduire proprement, il faudrait de nouvelles photos de référence, distinctes des photos de test.
+
 ## Limites à garder en tête
 
-- Seulement 4 photos de référence par lieu ; plus de références devrait améliorer le Top-1.
+- Seulement 4 photos de référence par lieu ; plus de références devrait améliorer le Top-1 (voir l'essai d'adaptateur,
+  qui donne un ordre de grandeur).
 - Les photos de test viennent de Wikimedia Commons : elles contiennent aussi des intérieurs et des détails.
 - Les lieux de type `city` et les lieux qui se ressemblent (deux médersas, deux musées de Marrakech, deux portes)
   se confondent entre eux.
