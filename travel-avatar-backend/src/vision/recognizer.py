@@ -45,12 +45,21 @@ class LandmarkRecognizer:
         return np.stack(rows)
 
     # ------------------------------------------------------------------ scores
+    def component_scores(self, vector: np.ndarray) -> tuple[np.ndarray, np.ndarray | None]:
+        """Les deux scores avant melange, dans l'ordre de `place_ids` : (photos de reference, texte).
+
+        Le second vaut None si le texte est desactive (poids 0). Sert au melange et a l'ablation.
+        """
+        image_scores = dict(self.index.search(vector, k=len(self.place_ids)))
+        image = np.array([image_scores[p] for p in self.place_ids], dtype=np.float32)
+        text = None if self._text is None else (self._text @ vector).astype(np.float32)
+        return image, text
+
     def rank(self, vector: np.ndarray) -> list[tuple[str, float]]:
         """Tous les lieux, du meilleur au moins bon, avec leur score melange."""
-        image_scores = dict(self.index.search(vector, k=len(self.place_ids)))
-        s = np.array([image_scores[p] for p in self.place_ids], dtype=np.float32)
-        if self._text is not None:
-            s = (s + self.text_weight * (self._text @ vector)) / (1 + self.text_weight)
+        s, text = self.component_scores(vector)
+        if text is not None:
+            s = (s + self.text_weight * text) / (1 + self.text_weight)
         order = np.argsort(-s)
         return [(self.place_ids[i], float(s[i])) for i in order]
 

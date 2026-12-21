@@ -154,11 +154,9 @@ Règle de l'équipe : chaque chiffre du rapport vient d'un script du dépôt, av
 | Détection de l'inconnu | séparation connu / inconnu (AUROC 0,92) ; courbe couverture / risque | `risk_coverage.csv` et `.png` |
 | Latence | reconnaissance complète : médiane 226 ms, p95 244 ms (processeur, 30 photos) | `summary.json` |
 | Limites | 4 références par lieu ; photos de test avec détails et intérieurs ; lieux de type `city` ; seuils choisis sur les photos de test | `evaluation/vision/README.md` |
+| Ablation | photos seules 50,3 % / texte seul 42,9 % / mélange 54,9 % de Top-1 | `ablation.csv`, tableau dans `evaluation/vision/README.md` |
 
 À ajouter avant de les citer dans le rapport :
-- **Comparaison photos seules / texte seul / photos + texte** (mesurée pendant la mise au point : 50,3 % / 42,9 % /
-  54,9 % de Top-1). Ces chiffres ne sont pas encore produits par un script du dépôt : ajouter une option à
-  `run_eval.py` avant de les citer.
 - Les résultats avec davantage de photos de référence et avec l'adaptateur, si ces essais sont réalisés.
 
 ## Construire l'index
