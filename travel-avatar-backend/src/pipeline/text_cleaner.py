@@ -19,4 +19,4 @@ def clean_for_tts(text: str, lang: str = "fr") -> str:
     text = _EMPHASIS.sub("", text)
     text = _EMOJI.sub("", text)
     text = _SPACES.sub(" ", text)
-    return text.strip()
+    return text  # pas de strip() : en streaming, les espaces séparent les mots

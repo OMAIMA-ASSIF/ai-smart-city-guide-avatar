@@ -4,6 +4,7 @@
     from .retriever import KnowledgeRetriever
     from .store import KnowledgeStore
 
-    embedder = TextEmbedder(config.EMBEDDING_MODEL)
-    store = KnowledgeStore(config.QDRANT_URL, embedder.dim)
-    return KnowledgeRetriever(embedder, store, config.KNOWLEDGE_MIN_SCORE)
+    embedder = TextEmbedder(config.TEXT_EMBEDDING_MODEL or "intfloat/multilingual-e5-small")
+    url = config.QDRANT_URL or str(config.DATA_DIR / "qdrant_local")
+    store = KnowledgeStore(url, embedder.dim)
+    return KnowledgeRetriever(embedder, store, config.RETRIEVAL_MIN_SCORE)

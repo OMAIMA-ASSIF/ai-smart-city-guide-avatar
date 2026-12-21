@@ -23,6 +23,11 @@ class KnowledgeStore:
         self.client.create_collection(
             COLLECTION, vectors_config=VectorParams(size=self.dim, distance=Distance.COSINE))
 
+    def ensure(self):
+        """Crée la collection si elle n'existe pas encore."""
+        if not self.client.collection_exists(COLLECTION):
+            self.recreate()
+
     def count(self) -> int:
         return self.client.count(COLLECTION).count
 
