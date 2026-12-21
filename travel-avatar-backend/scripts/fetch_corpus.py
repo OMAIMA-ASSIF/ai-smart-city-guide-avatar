@@ -3,6 +3,7 @@
 Usage (depuis travel-avatar-backend/) :
     python scripts/fetch_corpus.py --langs fr en --limit 10
 """
+import time
 import argparse
 import csv
 import datetime as dt
@@ -17,7 +18,7 @@ BACKEND = Path(__file__).resolve().parent.parent
 RAW = BACKEND / "data" / "corpus" / "raw"
 SOURCES_CSV = BACKEND / "data" / "corpus" / "sources.csv"
 LANDMARKS_JSON = BACKEND / "data" / "landmarks" / "landmarks.json"
-HEADERS = {"User-Agent": "SmartCityGuideMorocco/1.0 (projet universitaire ENSET)"}
+HEADERS = {"User-Agent": "SmartCityGuideMorocco/1.0 (projet universitaire ENSET; contact: ton-email@exemple.com)"}
 LICENSE = "CC BY-SA 4.0"
 
 # Sections sans intérêt pour le guide (comparaison en minuscules)
@@ -45,10 +46,21 @@ CITIES = {
 
 
 def api(domain: str, params: dict) -> dict:
-    r = requests.get(f"https://{domain}/w/api.php", params={**params, "format": "json"},
-                     headers=HEADERS, timeout=30)
-    r.raise_for_status()
-    return r.json()
+    for attempt in range(6):
+        r = requests.get(f"https://{domain}/w/api.php", params={**params, "format": "json"},
+                         headers=HEADERS, timeout=30)
+        if r.status_code == 429:
+            try:
+                wait = int(r.headers.get("Retry-After", ""))
+            except ValueError:
+                wait = 10 * (attempt + 1)
+            print(f"  ... limite atteinte (429), pause de {wait}s")
+            time.sleep(wait)
+            continue
+        r.raise_for_status()
+        time.sleep(1)          # pause polie entre deux requêtes
+        return r.json()
+    raise RuntimeError("Trop de réponses 429, réessaie dans quelques minutes")
 
 
 def search_title(domain: str, query: str) -> str | None:
@@ -133,9 +145,11 @@ def rebuild_sources_csv():
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true", help="retélécharger même si le fichier existe")
     ap.add_argument("--langs", nargs="+", default=["fr", "en"])
     ap.add_argument("--limit", type=int, default=None, help="nombre max de lieux")
     ap.add_argument("--no-cities", action="store_true")
+    
     args = ap.parse_args()
 
     landmarks = list(load_landmarks().items())[: args.limit]
