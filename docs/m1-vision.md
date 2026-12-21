@@ -87,7 +87,7 @@ ne sont jamais reconnues à tort, au prix de beaucoup de photos connues classée
 |---|---|
 | Membre 5 | dans `main.py` : `app.state.recognizer = build_recognizer(config)` ; dans le runner : `router.on_image_ready = make_image_hook(...)`. Le code est dans `src/vision/README.md`. Corriger aussi `.gitattributes`, encodé en UTF-16, donc ignoré par Git. |
 | Membre 2 | remplacer les phrases parlées provisoires de `landmark_handler.py` par `spoken_messages.py` ; faire relire les phrases en arabe |
-| Membre 3 | confirmer les identifiants de ville `azilal`, `ouarzazate` et `chefchaouen` |
+| Membre 3 | utiliser les mêmes `city_id` que `data/landmarks/landmarks.json` (`marrakech`, `fes`, `rabat`, `meknes`, `casablanca`, `essaouira`, `chefchaouen`, `ouarzazate`, `azilal`) pour que ses lieux et les lieux reconnus se retrouvent ; demander à Membre 1 d'en ajouter si besoin |
 | Membre 4 | ne pas afficher `score` en pourcentage ; s'appuyer sur `status` |
 
 ## 7. Limites
