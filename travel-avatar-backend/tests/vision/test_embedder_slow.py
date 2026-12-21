@@ -50,3 +50,26 @@ def test_recognizer_end_to_end_with_the_real_model():
 
     stranger = next((LANDMARKS_DIR / "eval" / "out_of_domain").glob("*.jpg"))
     assert recognizer.identify(stranger.read_bytes()).status != "recognized"
+
+
+def test_identify_endpoint_with_the_real_recognizer():
+    """Une vraie photo envoyee a l'endpoint, reconnue par le vrai modele."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from src.api import landmark
+    from src.vision import build_recognizer
+
+    app = FastAPI()
+    app.include_router(landmark.router)
+    app.state.recognizer = build_recognizer(embedder=ClipEmbedder())
+    client = TestClient(app)
+
+    photo = next((LANDMARKS_DIR / "refs" / "bab-agnaou").glob("*.jpg")).read_bytes()
+    body = client.post("/api/landmark/identify?lang=fr", content=photo, headers={"content-type": "image/jpeg"}).json()
+    assert body["status"] == "recognized" and body["landmark"]["id"] == "bab-agnaou"
+    assert body["landmark"]["city"] == "Marrakech" and 0.4 < body["top_k"][0]["score"] < 1.0
+
+    stranger = next((LANDMARKS_DIR / "eval" / "out_of_domain").glob("*.jpg")).read_bytes()
+    other = client.post("/api/landmark/identify", content=stranger, headers={"content-type": "image/jpeg"}).json()
+    assert other["status"] != "recognized"

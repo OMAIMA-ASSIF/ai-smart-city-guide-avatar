@@ -11,7 +11,7 @@ quand il n'est pas sûr. Il appartient au Membre 1 : les autres membres n'ont pa
 | 1 | `feat/m1-registry` | Catalogue des lieux (`landmarks.json`), code de chargement et de vérification, photos de référence, jeu de test et jeu « hors liste » | fait |
 | 2 | `feat/m1-embedder-index` | Calcul des embeddings CLIP et index de recherche | fait |
 | 3 | `feat/m1-recognizer` | Score, seuils calibrés, trois statuts (`recognized`, `uncertain`, `unknown`), script d'évaluation | fait |
-| 4 | `feat/m1-api-handler` | `POST /api/landmark/identify` et branchement sur le pipeline | à faire |
+| 4 | `feat/m1-api-handler` | `POST /api/landmark/identify` et handler de photo du pipeline (le branchement dans `main.py` et le runner reste à faire par M5) | fait |
 | 5 | `feat/m1-extend-adapter` | Plus de lieux, adaptateur léger (optionnel) | à faire |
 | 6 | `docs/m1-final` | Résultats finaux et fiche de contribution | à faire |
 
@@ -35,8 +35,65 @@ quand il n'est pas sûr. Il appartient au Membre 1 : les autres membres n'ont pa
 - Les données (catalogue, photos, jeu de test) sont décrites dans `data/landmarks/README.md`, la mesure dans
   `evaluation/vision/README.md`.
 
-Ce qui n'existe **pas encore** : l'endpoint `POST /api/landmark/identify` et le branchement sur le pipeline
-(le stub actuel de `src/api/landmark.py` renvoie des exemples fixes).
+- `src/api/landmark.py` : l'API REST (voir ci-dessous).
+- `src/pipeline/landmark_handler.py` : le traitement d'une photo reçue pendant la conversation.
+
+Ce qui n'est **pas encore branché** : `main.py` ne crée pas `app.state.recognizer` et le runner n'a pas de crochet
+`on_image_ready` (fichiers de M5, voir « À brancher par le Membre 5 »). Tant que ce n'est pas fait, l'endpoint
+renvoie les exemples fixes de `docs/fixtures`, comme avant.
+
+## API REST
+
+`POST /api/landmark/identify` : une photo en entrée, un `LandmarkResult` (voir `docs/CONTRACTS.md`) en sortie.
+
+| Envoi | Détail |
+|---|---|
+| Image brute | corps = les octets de l'image, avec `Content-Type: image/jpeg`, `image/png` ou `image/webp` |
+| JSON | `{"image": "<base64 ou data URL>", "image_id": "..."}` avec `Content-Type: application/json` |
+| Paramètres | `lang` = `fr`, `en` ou `ar` (défaut `en`) : langue des noms ; `image_id` facultatif |
+
+Erreurs : **400** image illisible, requête vide ou JSON invalide ; **413** image de plus de 8 Mo ; **415** type refusé
+(le format réel est vérifié après décodage : JPEG, PNG ou WebP seulement).
+
+L'envoi « multipart » n'est pas pris en charge : il demanderait la dépendance `python-multipart`, absente de
+`uv.lock`. Exemple :
+
+```
+curl -X POST "http://localhost:3001/api/landmark/identify?lang=fr" -H "Content-Type: image/jpeg" --data-binary @photo.jpg
+```
+
+`GET /api/landmark` liste les lieux reconnaissables ; `GET /api/landmark/{id}` donne le détail d'un lieu.
+
+Sans reconnaisseur branché, ou avec `MOCK_MODULES=landmark`, l'endpoint renvoie les exemples de `docs/fixtures`
+(`?status=uncertain` ou `unknown` choisit l'exemple).
+
+## À brancher par le Membre 5
+
+Dans `src/main.py`, dans `lifespan`, après `init_db()` :
+
+```python
+from src.vision import build_recognizer
+app.state.recognizer = build_recognizer(config)   # la 1re fois : télécharge CLIP (~600 Mo), construit l'index (~20 s)
+```
+
+Dans le runner, pour que la photo envoyée pendant la conversation soit reconnue (à adapter : `task` est propre à
+chaque connexion) :
+
+```python
+from src.pipeline.landmark_handler import make_image_hook
+
+async def send(session, message, sentence):
+    if message is not None:                       # None si l'image était illisible
+        await task.queue_frame(OutputTransportMessageFrame(message=message))   # le client reçoit landmark_result
+    await task.queue_frames([TTSSpeakFrame(sentence)])                          # l'avatar commente
+
+router.on_image_ready = make_image_hook(recognizer, send)
+```
+
+Le handler enregistre aussi le résultat dans `session.landmark` : `session.landmark_hint()` (M2) s'en sert pour que
+l'IA parle du bon lieu, ou reste prudente si le statut est `uncertain` ou `unknown`.
+Les phrases dites par l'avatar sont **provisoires** (`_SPOKEN` dans `landmark_handler.py`) : M2 les remplacera par
+`spoken_messages.py`. Les phrases arabes sont à faire relire.
 
 ## Utiliser le reconnaisseur
 
