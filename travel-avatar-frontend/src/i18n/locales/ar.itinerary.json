@@ -1,0 +1,29 @@
+{
+  "interests": {
+    "history": "التاريخ",
+    "architecture": "العمارة",
+    "religion": "التراث الديني",
+    "nature": "الطبيعة",
+    "food": "فن الطبخ",
+    "crafts": "الصناعة التقليدية",
+    "markets": "الأسواق",
+    "art": "الفن",
+    "family": "أنشطة عائلية"
+  },
+  "pace": {
+    "relaxed": "هادئ",
+    "normal": "معتدل",
+    "fast": "سريع"
+  },
+  "accessibility": {
+    "step_free_only": "الأماكن التي يمكن الوصول إليها دون درج فقط",
+    "max_walk_km_per_day": "أقصى مسافة للمشي يوميًا (كم)",
+    "rest_breaks": "تخصيص وقت للاستراحة"
+  },
+  "warnings": {
+    "empty_day": "لا توجد زيارات في {{city}} تستوفي شروطك.",
+    "must_see_unavailable": "تعذرت جدولة زيارة {{place}}.",
+    "transfer": "يستغرق الانتقال من {{from}} إلى {{to}} نحو {{minutes}} دقيقة.",
+    "unknown_hours": "ساعات الزيارة في {{place}} غير معروفة."
+  }
+}
