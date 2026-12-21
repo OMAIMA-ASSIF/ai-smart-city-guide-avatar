@@ -1,0 +1,11 @@
+scenario,visits,empty_days,constraint_violations,interests_hit,interests_requested,missing_must_see,travel_min,naive_min,naive_violations,llm_min,llm_violations,median_ms
+rabat-history,2,0,,1,1,,120,120,,120,,0.253
+fes-short,1,0,,0,0,,0,0,,0,,0.396
+marrakech-relaxed,3,0,,0,0,,21,28,,28,,0.548
+fes-two-days,4,0,,0,0,,21,21,,21,,0.741
+step-free-only,0,1,,0,0,,0,0,,0,,0.312
+multi-city,7,1,,0,0,,317,338,,336,,1.18
+mixed-rail,3,1,,0,0,,181,188,,188,,0.634
+walking-limit,1,0,,0,0,,0,0,,0,,0.445
+rare-interest,1,0,,0,1,,0,0,,0,,0.152
+conflicting-request,4,0,,0,0,fes-borj-nord,22,40,,41,,0.518
