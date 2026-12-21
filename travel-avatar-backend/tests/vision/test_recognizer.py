@@ -120,6 +120,20 @@ def test_text_is_mixed_into_the_score(parts):
     assert mixed.top_k[0].score != plain  # le texte "rouge" est aussi proche, mais pas identique
 
 
+def test_component_scores_split_photos_and_text(parts):
+    vector = parts[2].embed_image(Image.fromarray(np.full((8, 8, 3), (210, 35, 25), dtype=np.uint8)))
+    no_text = _recognizer(parts, LOOSE, text_weight=0.0)
+    image, text = no_text.component_scores(vector)
+    assert text is None and image.shape == (len(no_text.place_ids),)
+
+    mixed = _recognizer(parts, LOOSE, text_weight=2.0)
+    image2, text2 = mixed.component_scores(vector)
+    assert np.allclose(image, image2) and text2.shape == image2.shape
+    best = max(mixed.rank(vector), key=lambda p: p[1])
+    expected = (image2 + 2.0 * text2) / 3.0
+    assert np.isclose(best[1], expected.max(), atol=1e-6)  # rank() combine bien ces deux scores
+
+
 def test_unreadable_image_raises_a_clear_error(parts):
     with pytest.raises(ValueError, match="image illisible"):
         _recognizer(parts, LOOSE).identify(b"ceci n'est pas une image")

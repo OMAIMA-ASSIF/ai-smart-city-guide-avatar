@@ -6,7 +6,7 @@ Usage (depuis travel-avatar-backend/) :
     python evaluation/vision/run_eval.py --write-thresholds   # ecrit aussi data/landmarks/thresholds.json
 
 Ecrit dans evaluation/vision/results/<date>/ : summary.json, per_place.csv, confusion.csv, predictions.csv,
-risk_coverage.csv (et risk_coverage.png si matplotlib est installe).
+ablation.csv, risk_coverage.csv (et risk_coverage.png si matplotlib est installe).
 """
 
 import argparse
@@ -41,15 +41,45 @@ def pct(x: float) -> str:
     return f"{100 * x:.1f}%"
 
 
-def compute_rankings(recognizer, rows: list[dict]) -> list[list[tuple[str, float]]]:
+def embed_rows(recognizer, rows: list[dict]) -> np.ndarray:
+    """Vecteur CLIP de chaque photo de test (une seule passe, reutilisee par toutes les mesures)."""
     out = []
     for i in range(0, len(rows), 16):
         images = []
         for r in rows[i:i + 16]:
             with Image.open(LANDMARKS_DIR / "eval" / r["path"]) as im:
                 images.append(im.convert("RGB"))
-        for v in recognizer.embedder.embed_images(images):
-            out.append(recognizer.rank(v))
+        out.extend(recognizer.embedder.embed_images(images))
+    return np.stack(out)
+
+
+ABLATION_WEIGHTS = (0.5, 1.0, 4.0)  # poids du texte essayes en plus de 0 (photos seules), du poids actuel et du texte seul
+
+
+def ablation(recognizer, vectors: np.ndarray, rows: list[dict]) -> list[dict]:
+    """Classement et separation connu / inconnu selon la part donnee au texte.
+
+    Les memes vecteurs servent a toutes les variantes : seul le melange change.
+    """
+    ids = recognizer.place_ids
+    comps = [recognizer.component_scores(v) for v in vectors]
+    image = np.stack([c[0] for c in comps])
+    text = np.stack([c[1] for c in comps])
+    known = np.array([r["split"] == "in_domain" for r in rows])
+    labels = np.array([ids.index(r["label"]) if k else -1 for r, k in zip(rows, known)])
+
+    current = recognizer.text_weight
+    variants = [("photos seules", 0.0), ("texte seul", None)]
+    variants += [(f"melange, poids du texte {w:g}", w) for w in sorted({*ABLATION_WEIGHTS, current})]
+    out = []
+    for name, w in variants:
+        scores = text if w is None else (image + w * text) / (1 + w)
+        order = np.argsort(-scores, axis=1)[:, :5]
+        hits = [(order[known, :k] == labels[known, None]).any(axis=1).mean() for k in (1, 3, 5)]
+        best = scores.max(axis=1)
+        out.append({"variant": name + (" (utilise)" if w == current else ""), "text_weight": w,
+                    "top1": float(hits[0]), "top3": float(hits[1]), "top5": float(hits[2]),
+                    "known_vs_unknown_auroc": auroc(best[known], best[~known])})
     return out
 
 
@@ -95,7 +125,8 @@ def main() -> int:
     print(f"{len(rows)} photos ({sum(r['split'] == 'in_domain' for r in rows)} de lieux connus, "
           f"{sum(r['split'] != 'in_domain' for r in rows)} hors liste) ; poids du texte : {recognizer.text_weight}")
     t0 = time.time()
-    rankings = compute_rankings(recognizer, rows)
+    vectors = embed_rows(recognizer, rows)
+    rankings = [recognizer.rank(v) for v in vectors]
     print(f"scores calcules en {time.time() - t0:.0f} s")
 
     ids = recognizer.place_ids
@@ -162,6 +193,15 @@ def main() -> int:
     except ImportError:
         pass
 
+    # ---- ablation : photos seules, texte seul, melange -------------------------------------------------
+    ablation_rows = ablation(recognizer, vectors, rows)
+    with (out_dir / "ablation.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["variant", "text_weight", "top1", "top3", "top5", "known_vs_unknown_auroc"])
+        for a in ablation_rows:
+            w.writerow([a["variant"], "" if a["text_weight"] is None else a["text_weight"], f"{a['top1']:.3f}",
+                        f"{a['top3']:.3f}", f"{a['top5']:.3f}", f"{a['known_vs_unknown_auroc']:.3f}"])
+
     # ---- seuils : verification sur deux moities, puis calibration finale ------------------------------
     policy = CalibrationPolicy()
     half = np.array([int(hashlib.md5(r["path"].encode()).hexdigest(), 16) % 2 == 0 for r in rows])
@@ -196,7 +236,8 @@ def main() -> int:
 
     summary = {
         "date": date.today().isoformat(), "photos": len(rows), "text_weight": recognizer.text_weight,
-        "ranking": ranking_metrics, "known_vs_unknown_auroc": detection_auroc, "top_confusions": top_confusions,
+        "ranking": ranking_metrics, "known_vs_unknown_auroc": detection_auroc, "ablation": ablation_rows,
+        "top_confusions": top_confusions,
         "held_out_half": {"thresholds": th_half.model_dump(), **held_out},
         "final_thresholds": th_final.model_dump(), "in_sample_with_final_thresholds": in_sample,
         "calibration": calib_info, "latency_ms": {"p50": float(np.percentile(times, 50)), "p95": float(np.percentile(times, 95)),
@@ -211,6 +252,11 @@ def main() -> int:
     print("lieux les moins bien reconnus : " + ", ".join(f"{k} {per_place[k][1]}/{per_place[k][0]}" for k in worst))
     print("confusions frequentes : " + "; ".join(f"{a}->{b} x{n}" for a, b, n in top_confusions[:5]))
     print(f"separation connu / inconnu (AUROC) : {detection_auroc:.3f}")
+    print("\nABLATION (memes photos, seul le melange change)")
+    print(f"  {'variante':<42} top-1  top-3  top-5  AUROC")
+    for a in ablation_rows:
+        print(f"  {a['variant']:<42} {pct(a['top1']):>5}  {pct(a['top3']):>5}  {pct(a['top5']):>5}  "
+              f"{a['known_vs_unknown_auroc']:.3f}")
 
     def show(title, th, t):
         print(f"\n{title} (hi={th.hi}, lo={th.lo}, margin={th.margin})")
