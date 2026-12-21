@@ -113,7 +113,7 @@ class Config:
         # M2 - connaissances et dialogue
         self.KNOWLEDGE_COLLECTION = os.getenv("KNOWLEDGE_COLLECTION", "knowledge")
         self.TEXT_EMBEDDING_MODEL = os.getenv("TEXT_EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
-        self.RETRIEVAL_MIN_SCORE = _float("RETRIEVAL_MIN_SCORE", 0.35)
+        self.RETRIEVAL_MIN_SCORE = _float("RETRIEVAL_MIN_SCORE", 0.869)
         self.LLM_TEMPERATURE = _float("LLM_TEMPERATURE", 0.3)
 
         # M3 - itineraire
