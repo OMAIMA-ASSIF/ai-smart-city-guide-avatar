@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-21",
+  "photos": 422,
+  "text_weight": 2.0,
+  "ranking": {
+    "top1": 0.5489130434782609,
+    "top3": 0.75,
+    "top5": 0.8125
+  },
+  "known_vs_unknown_auroc": 0.9197866344605475,
+  "ablation": [
+    {
+      "variant": "photos seules",
+      "text_weight": 0.0,
+      "top1": 0.5027173913043478,
+      "top3": 0.6820652173913043,
+      "top5": 0.7771739130434783,
+      "known_vs_unknown_auroc": 0.9060487117552335
+    },
+    {
+      "variant": "texte seul",
+      "text_weight": null,
+      "top1": 0.42934782608695654,
+      "top3": 0.6494565217391305,
+      "top5": 0.7880434782608695,
+      "known_vs_unknown_auroc": 0.9161131239935588
+    },
+    {
+      "variant": "melange, poids du texte 0.5",
+      "text_weight": 0.5,
+      "top1": 0.5217391304347826,
+      "top3": 0.7391304347826086,
+      "top5": 0.7989130434782609,
+      "known_vs_unknown_auroc": 0.9149053945249598
+    },
+    {
+      "variant": "melange, poids du texte 1",
+      "text_weight": 1.0,
+      "top1": 0.532608695652174,
+      "top3": 0.7581521739130435,
+      "top5": 0.8070652173913043,
+      "known_vs_unknown_auroc": 0.9187298711755234
+    },
+    {
+      "variant": "melange, poids du texte 2 (utilise)",
+      "text_weight": 2.0,
+      "top1": 0.5489130434782609,
+      "top3": 0.75,
+      "top5": 0.8125,
+      "known_vs_unknown_auroc": 0.9197866344605475
+    },
+    {
+      "variant": "melange, poids du texte 4",
+      "text_weight": 4.0,
+      "top1": 0.5353260869565217,
+      "top3": 0.7581521739130435,
+      "top5": 0.8233695652173914,
+      "known_vs_unknown_auroc": 0.919987922705314
+    }
+  ],
+  "top_confusions": [
+    [
+      "marrakech-museum",
+      "dar-si-said-museum",
+      6
+    ],
+    [
+      "kasbah-oudaya",
+      "rabat",
+      5
+    ],
+    [
+      "bou-inania-madrasa",
+      "al-attarine-madrasa",
+      4
+    ],
+    [
+      "chellah",
+      "el-badi-palace",
+      4
+    ],
+    [
+      "bab-boujloud",
+      "bab-mansour",
+      3
+    ],
+    [
+      "bab-rouah",
+      "bab-agnaou",
+      3
+    ],
+    [
+      "cherratine-madrasa",
+      "al-attarine-madrasa",
+      3
+    ],
+    [
+      "dar-si-said-museum",
+      "al-attarine-madrasa",
+      3
+    ],
+    [
+      "dar-si-said-museum",
+      "bahia-palace",
+      3
+    ],
+    [
+      "hassan-ii-mosque",
+      "bou-inania-madrasa",
+      3
+    ]
+  ],
+  "held_out_half": {
+    "thresholds": {
+      "hi": 0.4534,
+      "lo": 0.4054,
+      "margin": 0.03
+    },
+    "known_photos": 170,
+    "recognized": 0.2647058823529412,
+    "uncertain": 0.5705882352941176,
+    "unknown": 0.16470588235294117,
+    "precision_of_recognized": 1.0,
+    "uncertain_with_true_place_in_top3": 0.7422680412371134,
+    "unknown_photos": 23,
+    "unknown_photos_recognized": 0.0,
+    "unknown_photos_uncertain": 0.13043478260869565,
+    "unknown_photos_rejected": 0.8695652173913043
+  },
+  "final_thresholds": {
+    "hi": 0.4503,
+    "lo": 0.3985,
+    "margin": 0.03
+  },
+  "in_sample_with_final_thresholds": {
+    "known_photos": 368,
+    "recognized": 0.2391304347826087,
+    "uncertain": 0.6440217391304348,
+    "unknown": 0.11684782608695653,
+    "precision_of_recognized": 0.9772727272727273,
+    "uncertain_with_true_place_in_top3": 0.7341772151898734,
+    "unknown_photos": 54,
+    "unknown_photos_recognized": 0.0,
+    "unknown_photos_uncertain": 0.18518518518518517,
+    "unknown_photos_rejected": 0.8148148148148148
+  },
+  "calibration": {
+    "policy_reached": true,
+    "known_photos": 368,
+    "unknown_photos": 54,
+    "policy": {
+      "min_precision": 0.9,
+      "max_unknown_recognized": 0.05,
+      "max_known_rejected": 0.12
+    }
+  },
+  "latency_ms": {
+    "p50": 122.94889998156577,
+    "p95": 159.56432997772936,
+    "photos_timed": 30
+  }
+}
