@@ -1,11 +1,13 @@
 {
   "model": "openai/gpt-oss-120b",
-  "request_id": "chatcmpl-aa11d3cd-3a38-444f-b60a-2b01e310198c",
+  "request_id": "chatcmpl-4bc54a1a-73a2-49ff-afa6-088f62aa36a0",
   "orders": {
     "rabat-history": [
       [
-        "chellah",
-        "rabat-rabat-zoo"
+        "kasbah-oudaya",
+        "hassan-tower",
+        "mausoleum-of-mohammed-v",
+        "chellah"
       ]
     ],
     "fes-short": [
@@ -15,9 +17,12 @@
     ],
     "marrakech-relaxed": [
       [
-        "marrakech-museum",
+        "majorelle-garden",
+        "bahia-palace",
         "el-badi-palace",
-        "dar-si-said-museum"
+        "madrasa-ben-youssef",
+        "marrakech-maison-de-la-photographie",
+        "jemaa-el-fna"
       ]
     ],
     "fes-two-days": [
@@ -41,23 +46,37 @@
         "fes-nejjarine-museum",
         "fes-garden-jnan-sbil"
       ],
-      [],
       [
-        "chellah",
+        "kasbah-oudaya",
+        "hassan-tower",
+        "mausoleum-of-mohammed-v",
+        "chellah"
+      ],
+      [
+        "rabat-national-archaeological-museum",
         "rabat-rabat-zoo"
       ]
     ],
     "mixed-rail": [
       [
-        "dar-si-said-museum",
+        "marrakech-museum",
+        "saadian-tombs",
+        "majorelle-garden",
+        "bahia-palace",
         "el-badi-palace",
-        "marrakech-museum"
+        "madrasa-ben-youssef",
+        "marrakech-maison-de-la-photographie",
+        "jemaa-el-fna"
       ],
-      []
+      [
+        "casablanca-museum-of-moroccan-judaism",
+        "casablanca-villa-des-arts"
+      ]
     ],
     "walking-limit": [
       [
-        "el-badi-palace"
+        "majorelle-garden",
+        "marrakech-yves-saint-laurent-museum"
       ]
     ],
     "rare-interest": [
@@ -69,8 +88,8 @@
       [
         "al-attarine-madrasa",
         "bou-inania-madrasa",
-        "fes-nejjarine-museum",
-        "fes-garden-jnan-sbil"
+        "fes-garden-jnan-sbil",
+        "fes-nejjarine-museum"
       ]
     ]
   }
