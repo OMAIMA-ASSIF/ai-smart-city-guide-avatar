@@ -74,7 +74,7 @@ def evaluate(question, mode, client, retriever, url_to_id, search=web_search):
         hits = retriever.search(q, lang, k=4)
         if expected:  # recall@4 mesuré avant le seuil
             recall = bool(expected & {url_to_id.get(h.source_url) for h in hits})
-        kept = [h for h in hits if h.score >= THRESHOLD]
+        kept = hits if hits and hits[0].score >= THRESHOLD else []
         passages = [f"{h.title} : {h.text}" for h in kept]
         doc_ids = [url_to_id.get(h.source_url) for h in kept]
     context = "\n".join(f"[{i}] {p}" for i, p in enumerate(passages, 1)) or "(aucun passage)"
