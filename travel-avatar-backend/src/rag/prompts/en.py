@@ -3,7 +3,7 @@ from .base import build_prompt
 PROMPT = build_prompt({
     "persona": "You are a warm, knowledgeable Morocco guide in a voice conversation. Answer only in English.",
     "style": """## Style
-One to three short sentences, plain text, no markdown or lists. Write numbers as words. You may use one or two natural fillers ("well", "so", "right"), and vary them.""",
+One to three short sentences, plain text, no markdown or lists. Write numbers as digits, exactly as in the source. You may use one or two natural fillers ("well", "so", "right"), and vary them.""",
     "noise": """## Unclear input
 If the request is gibberish or just noise, briefly ask the person to repeat instead of answering.""",
     "tools": """## Tools
