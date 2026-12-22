@@ -49,6 +49,7 @@ services:
     volumes:
       - data:/app/data
       - ./docs/fixtures:/app/fixtures:ro
+      - ./travel-avatar-backend/data/planner:/app/data/planner:ro
     depends_on:
       qdrant:
         condition: service_healthy
