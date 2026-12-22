@@ -30,4 +30,3 @@ def test_poi_rejects_open_hours_on_closed_day():
         Poi(id="demo", name="Demo", city_id="fes", lat=34, lng=-5,
             categories=["history"], visit_minutes=30, popularity=0.5,
             closed_days=["mon"], open_hours={"mon": [("09:00", "12:00")]})
-

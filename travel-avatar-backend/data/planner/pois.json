@@ -6,7 +6,7 @@
     "lat": 33.5871,
     "lng": -7.63676,
     "categories": [
-      "museum"
+      "gallery"
     ],
     "tags": [
       "art"
@@ -34,15 +34,73 @@
     "lat": 33.59236,
     "lng": -7.6439,
     "categories": [
-      "museum"
+      "gallery"
     ],
     "tags": [
-      "art",
-      "history"
+      "art"
     ],
     "visit_minutes": 60,
-    "open_hours": {},
-    "closed_days": [],
+    "open_hours": {
+      "mon": [
+        [
+          "09:30",
+          "12:30"
+        ],
+        [
+          "14:30",
+          "19:30"
+        ]
+      ],
+      "tue": [
+        [
+          "09:30",
+          "12:30"
+        ],
+        [
+          "14:30",
+          "19:30"
+        ]
+      ],
+      "wed": [
+        [
+          "09:30",
+          "12:30"
+        ],
+        [
+          "14:30",
+          "19:30"
+        ]
+      ],
+      "thu": [
+        [
+          "09:30",
+          "12:30"
+        ],
+        [
+          "14:30",
+          "19:30"
+        ]
+      ],
+      "fri": [
+        [
+          "09:30",
+          "12:30"
+        ],
+        [
+          "14:30",
+          "19:30"
+        ]
+      ],
+      "sat": [
+        [
+          "09:30",
+          "12:30"
+        ]
+      ]
+    },
+    "closed_days": [
+      "sun"
+    ],
     "price_mad": null,
     "accessibility": {
       "step_free": null,
@@ -70,9 +128,43 @@
       "history"
     ],
     "visit_minutes": 60,
-    "open_hours": {},
-    "closed_days": [],
-    "price_mad": null,
+    "open_hours": {
+      "mon": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "tue": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "wed": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "thu": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "fri": [
+        [
+          "10:00",
+          "13:00"
+        ]
+      ]
+    },
+    "closed_days": [
+      "sat",
+      "sun"
+    ],
+    "price_mad": 50,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -185,9 +277,48 @@
       "history"
     ],
     "visit_minutes": 60,
-    "open_hours": {},
-    "closed_days": [],
-    "price_mad": null,
+    "open_hours": {
+      "tue": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ]
+    },
+    "closed_days": [
+      "mon"
+    ],
+    "price_mad": 0,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -216,7 +347,7 @@
     "visit_minutes": 30,
     "open_hours": {},
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 140,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -236,7 +367,7 @@
     "lat": 35.175011,
     "lng": -5.264496,
     "categories": [
-      "garden"
+      "museum"
     ],
     "tags": [
       "nature",
@@ -403,7 +534,7 @@
       ]
     },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 80,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1033,7 +1164,7 @@
     "visit_minutes": 30,
     "open_hours": {},
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 25,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1057,7 +1188,8 @@
     ],
     "tags": [
       "art",
-      "history"
+      "history",
+      "crafts"
     ],
     "visit_minutes": 60,
     "open_hours": {
@@ -1221,9 +1353,52 @@
       "architecture"
     ],
     "visit_minutes": 30,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 100,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1247,17 +1422,12 @@
     ],
     "tags": [
       "art",
-      "history"
+      "history",
+      "crafts"
     ],
     "visit_minutes": 60,
     "open_hours": {
       "mon": [
-        [
-          "10:00",
-          "18:00"
-        ]
-      ],
-      "tue": [
         [
           "10:00",
           "18:00"
@@ -1294,8 +1464,10 @@
         ]
       ]
     },
-    "closed_days": [],
-    "price_mad": null,
+    "closed_days": [
+      "tue"
+    ],
+    "price_mad": 50,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1368,7 +1540,7 @@
       ]
     },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 100,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1392,12 +1564,57 @@
       "square"
     ],
     "tags": [
-      "history"
+      "history",
+      "food",
+      "markets"
     ],
     "visit_minutes": 20,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "00:00",
+          "23:59"
+        ]
+      ],
+      "tue": [
+        [
+          "00:00",
+          "23:59"
+        ]
+      ],
+      "wed": [
+        [
+          "00:00",
+          "23:59"
+        ]
+      ],
+      "thu": [
+        [
+          "00:00",
+          "23:59"
+        ]
+      ],
+      "fri": [
+        [
+          "00:00",
+          "23:59"
+        ]
+      ],
+      "sat": [
+        [
+          "00:00",
+          "23:59"
+        ]
+      ],
+      "sun": [
+        [
+          "00:00",
+          "23:59"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 0,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1446,11 +1663,12 @@
     "lat": 31.62412,
     "lng": -7.99354,
     "categories": [
-      "monument"
+      "religious"
     ],
     "tags": [
-      "history",
-      "architecture"
+      "religion",
+      "architecture",
+      "history"
     ],
     "visit_minutes": 30,
     "open_hours": {},
@@ -1482,9 +1700,52 @@
       "architecture"
     ],
     "visit_minutes": 30,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "19:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "19:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "19:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "19:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "19:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "19:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "19:00"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 50,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1511,11 +1772,54 @@
       "family"
     ],
     "visit_minutes": 45,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "08:00",
+          "17:30"
+        ]
+      ],
+      "tue": [
+        [
+          "08:00",
+          "17:30"
+        ]
+      ],
+      "wed": [
+        [
+          "08:00",
+          "17:30"
+        ]
+      ],
+      "thu": [
+        [
+          "08:00",
+          "17:30"
+        ]
+      ],
+      "fri": [
+        [
+          "08:00",
+          "17:30"
+        ]
+      ],
+      "sat": [
+        [
+          "08:00",
+          "17:30"
+        ]
+      ],
+      "sun": [
+        [
+          "08:00",
+          "17:30"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 170,
     "accessibility": {
-      "step_free": null,
+      "step_free": true,
       "many_stairs": null,
       "uneven_terrain": null,
       "rest_spots": null
@@ -1562,16 +1866,59 @@
     "lat": 31.63206,
     "lng": -7.98442,
     "categories": [
-      "monument"
+      "museum"
     ],
     "tags": [
-      "history",
-      "architecture"
+      "art",
+      "history"
     ],
     "visit_minutes": 30,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:30",
+          "19:00"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": 80,
+    "price_mad": 100,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1672,8 +2019,47 @@
       "history"
     ],
     "visit_minutes": 60,
-    "open_hours": {},
-    "closed_days": [],
+    "open_hours": {
+      "mon": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "tue": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "sun": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ]
+    },
+    "closed_days": [
+      "wed"
+    ],
     "price_mad": null,
     "accessibility": {
       "step_free": null,
@@ -1701,9 +2087,52 @@
       "family"
     ],
     "visit_minutes": 45,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 0,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1730,9 +2159,80 @@
       "architecture"
     ],
     "visit_minutes": 30,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "11:45"
+        ],
+        [
+          "14:30",
+          "17:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "11:45"
+        ],
+        [
+          "14:30",
+          "17:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "11:45"
+        ],
+        [
+          "14:30",
+          "17:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "11:45"
+        ],
+        [
+          "14:30",
+          "17:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "11:45"
+        ],
+        [
+          "14:30",
+          "17:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "11:45"
+        ],
+        [
+          "14:30",
+          "17:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "11:45"
+        ],
+        [
+          "14:30",
+          "17:00"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 100,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1788,8 +2288,47 @@
       "architecture"
     ],
     "visit_minutes": 30,
-    "open_hours": {},
-    "closed_days": [],
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ]
+    },
+    "closed_days": [
+      "fri"
+    ],
     "price_mad": 0,
     "accessibility": {
       "step_free": null,
@@ -1843,7 +2382,8 @@
       "square"
     ],
     "tags": [
-      "history"
+      "history",
+      "food"
     ],
     "visit_minutes": 20,
     "open_hours": {},
@@ -1872,12 +2412,13 @@
     ],
     "tags": [
       "history",
-      "architecture"
+      "architecture",
+      "art"
     ],
     "visit_minutes": 30,
     "open_hours": {},
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 0,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -1907,44 +2448,44 @@
     "open_hours": {
       "mon": [
         [
-          "08:30",
-          "18:30"
+          "09:00",
+          "18:00"
         ]
       ],
       "tue": [
         [
-          "08:30",
-          "18:30"
+          "09:00",
+          "18:00"
         ]
       ],
       "wed": [
         [
-          "08:30",
-          "18:30"
+          "09:00",
+          "18:00"
         ]
       ],
       "thu": [
         [
-          "08:30",
-          "18:30"
+          "09:00",
+          "18:00"
         ]
       ],
       "fri": [
         [
-          "08:30",
-          "18:30"
+          "09:00",
+          "18:00"
         ]
       ],
       "sat": [
         [
-          "08:30",
-          "18:30"
+          "09:00",
+          "18:00"
         ]
       ],
       "sun": [
         [
-          "08:30",
-          "18:30"
+          "09:00",
+          "18:00"
         ]
       ]
     },
@@ -1977,9 +2518,52 @@
       "architecture"
     ],
     "visit_minutes": 30,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 0,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -2006,9 +2590,52 @@
       "architecture"
     ],
     "visit_minutes": 30,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 0,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -2035,9 +2662,52 @@
       "architecture"
     ],
     "visit_minutes": 30,
-    "open_hours": {},
+    "open_hours": {
+      "mon": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "tue": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "wed": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "08:15",
+          "17:45"
+        ]
+      ],
+      "sun": [
+        [
+          "08:15",
+          "17:45"
+        ]
+      ]
+    },
     "closed_days": [],
-    "price_mad": null,
+    "price_mad": 0,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -2064,9 +2734,48 @@
       "history"
     ],
     "visit_minutes": 60,
-    "open_hours": {},
-    "closed_days": [],
-    "price_mad": null,
+    "open_hours": {
+      "mon": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "wed": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "sun": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ]
+    },
+    "closed_days": [
+      "tue"
+    ],
+    "price_mad": 20,
     "accessibility": {
       "step_free": null,
       "many_stairs": null,
@@ -2090,7 +2799,8 @@
     ],
     "tags": [
       "architecture",
-      "crafts"
+      "crafts",
+      "markets"
     ],
     "visit_minutes": 60,
     "open_hours": {},
@@ -2115,54 +2825,54 @@
     "lat": 33.954779,
     "lng": -6.894207,
     "categories": [
-      "monument"
+      "zoo"
     ],
     "tags": [
-      "history",
-      "architecture"
+      "nature",
+      "family"
     ],
-    "visit_minutes": 30,
+    "visit_minutes": 120,
     "open_hours": {
       "mon": [
         [
           "10:00",
-          "17:30"
+          "16:30"
         ]
       ],
       "tue": [
         [
           "10:00",
-          "17:30"
+          "16:30"
         ]
       ],
       "wed": [
         [
           "10:00",
-          "17:30"
+          "16:30"
         ]
       ],
       "thu": [
         [
           "10:00",
-          "17:30"
+          "16:30"
         ]
       ],
       "fri": [
         [
           "10:00",
-          "17:30"
+          "16:30"
         ]
       ],
       "sat": [
         [
           "10:00",
-          "17:30"
+          "16:30"
         ]
       ],
       "sun": [
         [
           "10:00",
-          "17:30"
+          "16:30"
         ]
       ]
     },
@@ -2172,7 +2882,7 @@
       "step_free": null,
       "many_stairs": null,
       "uneven_terrain": null,
-      "rest_spots": null
+      "rest_spots": true
     },
     "popularity": 0.5,
     "landmark_id": null,
