@@ -1,43 +1,58 @@
 ﻿# Évaluation du planificateur M3
 
-Sur dix scénarios, le planificateur propose **26 visites sur 11 des 14 journées**. Les trois journées vides comptent dans les résultats. Les dix scénarios respectent les contraintes dures contrôlées, y compris celui où le planificateur s’abstient complètement.
+## Résultats du 22 décembre 2026
 
-## Comparaison des trajets
+Sur dix scénarios, M3 programme **43 visites sur 13 des 14 journées**. Le contrôle indépendant des horaires et des trajets ne détecte aucune violation des contraintes dures pour M3. Une journée reste vide, faute de candidat admissible dans le scénario d’accessibilité stricte.
 
-Durées estimées en minutes, transferts interurbains inclus. Pour chaque journée, les trois méthodes utilisent les mêmes lieux et le même point de départ. L’ordre naïf est l’ordre alphabétique des identifiants. Le LLM reçoit les identifiants triés, les noms, les coordonnées, les préférences et la date, sans outil de calcul ni indication de l’ordre choisi par le solveur.
+À lieux identiques pour chaque journée, M3 cumule **783 minutes de trajet**, contre 937 pour l’ordre alphabétique des identifiants et 925 pour l’ordre proposé par le LLM. La réduction est de **154 minutes (16,44 %)** face à l’ordre alphabétique et de **142 minutes (15,35 %)** face au LLM. Chaque pourcentage utilise le temps de la méthode comparée comme dénominateur.
 
-| Scénario | Visites | Jours vides | M3 | Naïf | LLM seul |
+## Résultats par scénario
+
+Les durées sont exprimées en minutes et incluent les transferts interurbains. Les chiffres en exposant signalent les ordres qui dépassent le budget de temps journalier.
+
+| Scénario | Visites | Jours vides | M3 | Alphabétique | LLM |
 |---|---:|---:|---:|---:|---:|
-| Rabat, histoire | 2 | 0 | 120 | 120 | 120 |
-| Fès, 30 minutes | 1 | 0 | 0 | 0 | 0 |
-| Marrakech, rythme détendu | 3 | 0 | 21 | 28 | 28 |
-| Fès, deux jours | 4 | 0 | 21 | 21 | 21 |
-| Accès sans marches obligatoire | 0 | 1 | 0 | 0 | 0 |
-| Fès et Rabat | 7 | 1 | 317 | 338 | 336 |
-| Marrakech et Casablanca, transport mixte | 3 | 1 | 181 | 188 | 188 |
-| Marche limitée à 500 m | 1 | 0 | 0 | 0 | 0 |
-| Chefchaouen, artisanat | 1 | 0 | 0 | 0 | 0 |
-| Fès, incontournable également exclu | 4 | 0 | 22 | 40 | 41 |
-| **Total** | **26** | **3** | **682** | **735** | **734** |
+| `rabat-history` | 4 | 0 | 46 | 67 | 46 |
+| `fes-short` | 1 | 0 | 0 | 0 | 0 |
+| `marrakech-relaxed` | 6 | 0 | 57 | 84¹ | 81¹ |
+| `fes-two-days` | 4 | 0 | 21 | 21 | 21 |
+| `step-free-only` | 0 | 1 | 0 | 0 | 0 |
+| `multi-city` | 11 | 0 | 360 | 402 | 379 |
+| `mixed-rail` | 10 | 0 | 275 | 321¹ | 355¹ |
+| `walking-limit` | 2 | 0 | 2 | 2 | 2 |
+| `rare-interest` | 1 | 0 | 0 | 0 | 0 |
+| `conflicting-request` | 4 | 0 | 22 | 40 | 41 |
+| **Total** | **43** | **1** | **783** | **937** | **925** |
 
-Le gain cumulé atteint **53 minutes face à l’ordre naïf (7,2 %)** et **52 minutes face au LLM seul (7,1 %)**. Quatre scénarios concentrent le gain. Sans point de départ fourni, la première visite ne comporte aucun trajet d’approche, ce qui explique les journées à une visite et zéro minute de déplacement. La comparaison isole l’ordonnancement. La sélection libre de lieux par l’ancien agent et la qualité de ses réponses orales restent hors de cette mesure.
+¹ Les deux ordres de référence dépassent le budget dans les scénarios Marrakech à rythme détendu et transport mixte. Les totaux ci-dessus incluent ces ordres pour mesurer leur coût. Sur les huit scénarios où les trois ordres respectent les contraintes contrôlées, les temps cumulés sont de **451 min pour M3, 532 min pour l’ordre alphabétique et 489 min pour le LLM**.
 
-## Contraintes, couverture et limites
+### Deux exemples
 
-Le script relit les journées et les horaires du catalogue. Il vérifie notamment les villes, l’unicité des visites, les exclusions, l’accès sans marches si exigé, les fenêtres d’ouverture, la durée adaptée au rythme, le temps nécessaire entre deux étapes, les pauses, le budget journalier et la limite de marche. Il recalcule aussi le total des trajets. **0 scénario sur 10 présente une violation détectée**. Les deux ordres de référence peuvent également être replanifiés dans les fenêtres de ces scénarios.
+- À Rabat, le planificateur propose quatre visites et couvre l’intérêt historique demandé. M3 et le LLM totalisent chacun 46 minutes de trajet, contre 67 pour l’ordre alphabétique.
+- Pour le trajet mixte Marrakech–Casablanca, les dix visites impliquent 275 minutes de déplacement avec M3. Les ordres alphabétique et LLM demandent respectivement 321 et 355 minutes et dépassent tous deux le budget journalier.
 
-Deux scénarios demandent explicitement un centre d’intérêt. L’histoire est couverte à Rabat. L’artisanat ne l’est pas à Chefchaouen, soit **1 intérêt couvert sur 2**. Le scénario strict sans marches produit zéro visite car le catalogue ne confirme l’accessibilité d’aucun candidat. L’unique incontournable explicitement demandé, Borj Nord, figure aussi dans les exclusions de ce scénario. Le planificateur applique l’exclusion et signale le conflit.
+## Méthode et limites
 
-## Reproduction
+Le moteur choisit les lieux de chaque journée. Les trois ordres utilisent les mêmes lieux, le même point de départ éventuel et la même matrice de coûts. Le LLM reçoit les préférences, la date, les identifiants triés, les noms et les coordonnées. Il ne reçoit ni le classement de M3 ni un outil de calcul. La comparaison porte uniquement sur l’ordonnancement. Elle ne mesure ni la sélection libre des lieux par un agent ni la qualité de la narration.
 
-Depuis `travel-avatar-backend`, avec les dépendances Python du projet :
+Le calcul utilise Haversine hors ligne, les poids par défaut et la matrice interurbaine du dépôt. Les durées sont des estimations. Sans point de départ fourni, le trajet jusqu’à la première visite ne compte pas. Le contrôle vérifie notamment la cohérence du planning, les fermetures, les exclusions, les pauses, la marche, les transferts et les budgets de temps.
+
+- **Intérêts.** Un intérêt sur les deux explicitement demandés est couvert. L’histoire à Rabat est satisfaite, l’artisanat à Chefchaouen ne l’est pas.
+- **Accessibilité.** Le scénario strict ne produit aucune visite. Une information inconnue ne suffit pas pour admettre un lieu sans marches. Ce résultat concerne les candidats du scénario.
+- **Conflit de préférences.** Le lieu `fes-borj-nord` est à la fois demandé et exclu. L’exclusion prévaut et le lieu figure dans `missing_must_see`.
+
+Le catalogue précédent donnait 26 visites et trois journées vides. Les lieux retenus ont changé avec le catalogue. L’écart entre les deux versions ne mesure donc pas à lui seul un changement de performance du solveur.
+
+## Reproduction hors ligne
+
+Depuis `travel-avatar-backend`, avec les dépendances du projet installées, exécuter la commande suivante.
 
 ```sh
 python evaluation/planner/run_eval.py --out evaluation/planner/results/replay
 ```
 
-Le départ est fixé au **mardi 22 décembre 2026**. Le calcul utilise Haversine hors ligne, les poids par défaut et la matrice interurbaine versionnée. Les distances et temps restent des estimations. Le script chronomètre sept appels à `plan()` par scénario après le chargement du catalogue. Les médianes de cette exécution vont de **0,152 à 1,180 ms** sur la machine de développement. Elles excluent les appels réseau et varient selon la machine.
+Le départ simulé est fixé au mardi 22 décembre 2026. Le script mesure sept appels à `plan()` par scénario après chargement du catalogue. Les médianes vont de 0,501 à 8,921 ms lors de la capture initiale et de 0,427 à 8,525 ms lors de la relecture hors ligne. Ces mesures excluent les appels réseau. Les deux exécutions produisent les mêmes valeurs pour toutes les colonnes du CSV sauf `median_ms`.
 
-La reproduction utilise les [ordres Groq enregistrés](../../travel-avatar-backend/evaluation/planner/llm_orders.json). Pour une nouvelle mesure du LLM, fournir une clé Groq et ajouter `--capture-llm --llm-orders nouveau-resultat.json`. Cette option envoie une requête groupée au modèle `openai/gpt-oss-120b`. Le script refuse une réponse qui change les arrêts ou les journées. Une nouvelle génération peut donner un autre classement.
+Le script relit les [ordres Groq enregistrés](../../travel-avatar-backend/evaluation/planner/llm_orders.json). Si les arrêts changent, une nouvelle capture est nécessaire pour comparer les mêmes lieux. Avec une clé Groq, ajouter `--capture-llm --llm-orders nouveau-resultat.json` à la commande pour interroger le modèle configuré `openai/gpt-oss-120b`. Une nouvelle génération peut produire un classement différent.
 
-[Scénarios d’entrée](../../travel-avatar-backend/evaluation/planner/scenarios.json) · [Résultats détaillés du 21 décembre](../../travel-avatar-backend/evaluation/planner/results/2026-12-21/scenarios.csv)
+[Scénarios d’entrée](../../travel-avatar-backend/evaluation/planner/scenarios.json) · [Résultats du 22 décembre](../../travel-avatar-backend/evaluation/planner/results/2026-12-22/scenarios.csv) · [Capture LLM du 22 décembre](../../travel-avatar-backend/evaluation/planner/results/2026-12-22/llm_orders.json) · [Ancienne évaluation du 21 décembre](../../travel-avatar-backend/evaluation/planner/results/2026-12-21/scenarios.csv)
