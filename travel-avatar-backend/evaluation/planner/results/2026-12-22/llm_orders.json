@@ -1,0 +1,96 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "request_id": "chatcmpl-4bc54a1a-73a2-49ff-afa6-088f62aa36a0",
+  "orders": {
+    "rabat-history": [
+      [
+        "kasbah-oudaya",
+        "hassan-tower",
+        "mausoleum-of-mohammed-v",
+        "chellah"
+      ]
+    ],
+    "fes-short": [
+      [
+        "al-attarine-madrasa"
+      ]
+    ],
+    "marrakech-relaxed": [
+      [
+        "majorelle-garden",
+        "bahia-palace",
+        "el-badi-palace",
+        "madrasa-ben-youssef",
+        "marrakech-maison-de-la-photographie",
+        "jemaa-el-fna"
+      ]
+    ],
+    "fes-two-days": [
+      [
+        "al-attarine-madrasa",
+        "bou-inania-madrasa",
+        "fes-borj-nord"
+      ],
+      [
+        "fes-garden-jnan-sbil"
+      ]
+    ],
+    "step-free-only": [
+      []
+    ],
+    "multi-city": [
+      [
+        "al-attarine-madrasa",
+        "bou-inania-madrasa",
+        "fes-borj-nord",
+        "fes-nejjarine-museum",
+        "fes-garden-jnan-sbil"
+      ],
+      [
+        "kasbah-oudaya",
+        "hassan-tower",
+        "mausoleum-of-mohammed-v",
+        "chellah"
+      ],
+      [
+        "rabat-national-archaeological-museum",
+        "rabat-rabat-zoo"
+      ]
+    ],
+    "mixed-rail": [
+      [
+        "marrakech-museum",
+        "saadian-tombs",
+        "majorelle-garden",
+        "bahia-palace",
+        "el-badi-palace",
+        "madrasa-ben-youssef",
+        "marrakech-maison-de-la-photographie",
+        "jemaa-el-fna"
+      ],
+      [
+        "casablanca-museum-of-moroccan-judaism",
+        "casablanca-villa-des-arts"
+      ]
+    ],
+    "walking-limit": [
+      [
+        "majorelle-garden",
+        "marrakech-yves-saint-laurent-museum"
+      ]
+    ],
+    "rare-interest": [
+      [
+        "chefchaouen-kasbah"
+      ]
+    ],
+    "conflicting-request": [
+      [
+        "al-attarine-madrasa",
+        "bou-inania-madrasa",
+        "fes-garden-jnan-sbil",
+        "fes-nejjarine-museum"
+      ]
+    ]
+  }
+}

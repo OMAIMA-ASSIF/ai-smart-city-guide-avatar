@@ -38,6 +38,11 @@ class FakeRecognizer:
                                  latency_ms=12)
 
 
+@pytest.fixture(autouse=True)
+def configure_mock_modules(monkeypatch):
+    monkeypatch.setenv("MOCK_MODULES", "")
+
+
 def _client(recognizer=None):
     app = FastAPI()
     app.include_router(landmark.router)
@@ -124,8 +129,11 @@ def test_invalid_language_is_400(client):
 
 
 # --------------------------------------------------------------------------------- mode simule
-def test_without_recognizer_the_fixture_is_returned():
+def test_without_recognizer_the_fixture_is_returned(monkeypatch):
+    monkeypatch.setenv("MOCK_MODULES", "landmark")
+
     client = _client()
+
     assert client.post("/api/landmark/identify").json()["status"] == "recognized"
     assert client.post("/api/landmark/identify?status=uncertain").json()["status"] == "uncertain"
     assert client.post("/api/landmark/identify?status=nope").status_code == 400

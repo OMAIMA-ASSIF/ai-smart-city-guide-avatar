@@ -1,0 +1,185 @@
+{
+  "units": {
+    "distance": "km",
+    "duration": "minutes"
+  },
+  "symmetric": true,
+  "basis": "Approximate planning scenarios via regional corridors; not measured routes or rail timetables. Transfers and waiting excluded.",
+  "connections": [
+    {
+      "origin": "marrakech",
+      "destination": "fes",
+      "mode": "road",
+      "distance_km": 548,
+      "duration_min": 405
+    },
+    {
+      "origin": "marrakech",
+      "destination": "fes",
+      "mode": "rail",
+      "distance_km": 578,
+      "duration_min": 410
+    },
+    {
+      "origin": "marrakech",
+      "destination": "rabat",
+      "mode": "road",
+      "distance_km": 333,
+      "duration_min": 240
+    },
+    {
+      "origin": "marrakech",
+      "destination": "rabat",
+      "mode": "rail",
+      "distance_km": 339,
+      "duration_min": 225
+    },
+    {
+      "origin": "marrakech",
+      "destination": "meknes",
+      "mode": "road",
+      "distance_km": 483,
+      "duration_min": 350
+    },
+    {
+      "origin": "marrakech",
+      "destination": "meknes",
+      "mode": "rail",
+      "distance_km": 522,
+      "duration_min": 370
+    },
+    {
+      "origin": "marrakech",
+      "destination": "casablanca",
+      "mode": "road",
+      "distance_km": 245,
+      "duration_min": 165
+    },
+    {
+      "origin": "marrakech",
+      "destination": "casablanca",
+      "mode": "rail",
+      "distance_km": 247,
+      "duration_min": 160
+    },
+    {
+      "origin": "marrakech",
+      "destination": "chefchaouen",
+      "mode": "road",
+      "distance_km": 583,
+      "duration_min": 480
+    },
+    {
+      "origin": "fes",
+      "destination": "rabat",
+      "mode": "road",
+      "distance_km": 215,
+      "duration_min": 165
+    },
+    {
+      "origin": "fes",
+      "destination": "rabat",
+      "mode": "rail",
+      "distance_km": 239,
+      "duration_min": 185
+    },
+    {
+      "origin": "fes",
+      "destination": "meknes",
+      "mode": "road",
+      "distance_km": 65,
+      "duration_min": 55
+    },
+    {
+      "origin": "fes",
+      "destination": "meknes",
+      "mode": "rail",
+      "distance_km": 56,
+      "duration_min": 40
+    },
+    {
+      "origin": "fes",
+      "destination": "casablanca",
+      "mode": "road",
+      "distance_km": 303,
+      "duration_min": 240
+    },
+    {
+      "origin": "fes",
+      "destination": "casablanca",
+      "mode": "rail",
+      "distance_km": 331,
+      "duration_min": 250
+    },
+    {
+      "origin": "fes",
+      "destination": "chefchaouen",
+      "mode": "road",
+      "distance_km": 200,
+      "duration_min": 225
+    },
+    {
+      "origin": "rabat",
+      "destination": "meknes",
+      "mode": "road",
+      "distance_km": 150,
+      "duration_min": 110
+    },
+    {
+      "origin": "rabat",
+      "destination": "meknes",
+      "mode": "rail",
+      "distance_km": 183,
+      "duration_min": 145
+    },
+    {
+      "origin": "rabat",
+      "destination": "casablanca",
+      "mode": "road",
+      "distance_km": 88,
+      "duration_min": 75
+    },
+    {
+      "origin": "rabat",
+      "destination": "casablanca",
+      "mode": "rail",
+      "distance_km": 92,
+      "duration_min": 65
+    },
+    {
+      "origin": "rabat",
+      "destination": "chefchaouen",
+      "mode": "road",
+      "distance_km": 250,
+      "duration_min": 240
+    },
+    {
+      "origin": "meknes",
+      "destination": "casablanca",
+      "mode": "road",
+      "distance_km": 238,
+      "duration_min": 185
+    },
+    {
+      "origin": "meknes",
+      "destination": "casablanca",
+      "mode": "rail",
+      "distance_km": 275,
+      "duration_min": 210
+    },
+    {
+      "origin": "meknes",
+      "destination": "chefchaouen",
+      "mode": "road",
+      "distance_km": 265,
+      "duration_min": 280
+    },
+    {
+      "origin": "casablanca",
+      "destination": "chefchaouen",
+      "mode": "road",
+      "distance_km": 338,
+      "duration_min": 315
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "interests": {
+    "history": "History",
+    "architecture": "Architecture",
+    "religion": "Religious heritage",
+    "nature": "Nature",
+    "food": "Food",
+    "crafts": "Crafts",
+    "markets": "Markets",
+    "art": "Art",
+    "family": "Family activities"
+  },
+  "pace": {
+    "relaxed": "Relaxed",
+    "normal": "Moderate",
+    "fast": "Brisk"
+  },
+  "accessibility": {
+    "step_free_only": "Only places with step-free access",
+    "max_walk_km_per_day": "Maximum walking distance per day (km)",
+    "rest_breaks": "Include rest breaks"
+  },
+  "warnings": {
+    "empty_day": "No visits in {{city}} meet your requirements.",
+    "must_see_unavailable": "A visit to {{place}} could not be scheduled.",
+    "transfer": "Travel from {{from}} to {{to}} takes about {{minutes}} min.",
+    "unknown_hours": "Opening hours for {{place}} are unknown."
+  }
+}

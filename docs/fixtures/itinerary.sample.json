@@ -16,7 +16,7 @@
         },
         {
           "index": 1,
-          "poi": {"id": "jemaa-el-fna", "name": "Jemaa el-Fna", "lat": 31.6258, "lng": -7.9891, "category": "market", "landmark_id": "jemaa-el-fna"},
+          "poi": {"id": "jemaa-el-fna", "name": "Jemaa el-Fna", "lat": 31.6258, "lng": -7.9891, "category": "market", "landmark_id": "jemaa-el-fnaa"},
           "arrival": "10:08",
           "departure": "11:08",
           "visit_minutes": 60,

@@ -1,0 +1,77 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "request_id": "chatcmpl-aa11d3cd-3a38-444f-b60a-2b01e310198c",
+  "orders": {
+    "rabat-history": [
+      [
+        "chellah",
+        "rabat-rabat-zoo"
+      ]
+    ],
+    "fes-short": [
+      [
+        "al-attarine-madrasa"
+      ]
+    ],
+    "marrakech-relaxed": [
+      [
+        "marrakech-museum",
+        "el-badi-palace",
+        "dar-si-said-museum"
+      ]
+    ],
+    "fes-two-days": [
+      [
+        "al-attarine-madrasa",
+        "bou-inania-madrasa",
+        "fes-borj-nord"
+      ],
+      [
+        "fes-garden-jnan-sbil"
+      ]
+    ],
+    "step-free-only": [
+      []
+    ],
+    "multi-city": [
+      [
+        "al-attarine-madrasa",
+        "bou-inania-madrasa",
+        "fes-borj-nord",
+        "fes-nejjarine-museum",
+        "fes-garden-jnan-sbil"
+      ],
+      [],
+      [
+        "chellah",
+        "rabat-rabat-zoo"
+      ]
+    ],
+    "mixed-rail": [
+      [
+        "dar-si-said-museum",
+        "el-badi-palace",
+        "marrakech-museum"
+      ],
+      []
+    ],
+    "walking-limit": [
+      [
+        "el-badi-palace"
+      ]
+    ],
+    "rare-interest": [
+      [
+        "chefchaouen-kasbah"
+      ]
+    ],
+    "conflicting-request": [
+      [
+        "al-attarine-madrasa",
+        "bou-inania-madrasa",
+        "fes-nejjarine-museum",
+        "fes-garden-jnan-sbil"
+      ]
+    ]
+  }
+}
