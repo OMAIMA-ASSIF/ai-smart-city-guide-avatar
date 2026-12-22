@@ -1,0 +1,2242 @@
+[
+  {
+    "id": "casablanca-galerie-shart",
+    "name": "Galerie Shart",
+    "city_id": "casablanca",
+    "lat": 33.5871,
+    "lng": -7.63676,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Casablanca"
+  },
+  {
+    "id": "casablanca-loft-art-gallery",
+    "name": "Loft Art Gallery",
+    "city_id": "casablanca",
+    "lat": 33.59236,
+    "lng": -7.6439,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art",
+      "history"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Casablanca"
+  },
+  {
+    "id": "casablanca-museum-of-moroccan-judaism",
+    "name": "Museum of Moroccan Judaism",
+    "city_id": "casablanca",
+    "lat": 33.552137,
+    "lng": -7.639021,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art",
+      "history"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Casablanca"
+  },
+  {
+    "id": "casablanca-old-medina",
+    "name": "Old Medina",
+    "city_id": "casablanca",
+    "lat": 33.60031,
+    "lng": -7.61953,
+    "categories": [
+      "quarter"
+    ],
+    "tags": [
+      "architecture",
+      "crafts"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Casablanca"
+  },
+  {
+    "id": "casablanca-shrine-sidi-abderrahman",
+    "name": "Shrine of Sidi Abderrahman",
+    "city_id": "casablanca",
+    "lat": 33.58242,
+    "lng": -7.70442,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Casablanca"
+  },
+  {
+    "id": "casablanca-the-corniche",
+    "name": "The Corniche",
+    "city_id": "casablanca",
+    "lat": 33.59472,
+    "lng": -7.67668,
+    "categories": [
+      "viewpoint"
+    ],
+    "tags": [
+      "nature"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Casablanca"
+  },
+  {
+    "id": "casablanca-villa-des-arts",
+    "name": "Villa des Arts",
+    "city_id": "casablanca",
+    "lat": 33.5862,
+    "lng": -7.6293,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art",
+      "history"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Casablanca"
+  },
+  {
+    "id": "hassan-ii-mosque",
+    "name": "Mosquée Hassan II",
+    "city_id": "casablanca",
+    "lat": 33.60734,
+    "lng": -7.63256,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "hassan-ii-mosque",
+    "corpus_id": "hassan-ii-mosque_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "chefchaouen-ecomuseum-of-talassemtane-national-park",
+    "name": "Ecomuseum of Talassemtane National Park",
+    "city_id": "chefchaouen",
+    "lat": 35.175011,
+    "lng": -5.264496,
+    "categories": [
+      "garden"
+    ],
+    "tags": [
+      "nature",
+      "family"
+    ],
+    "visit_minutes": 45,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": 0,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Chefchaouen",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Chefchaouen"
+  },
+  {
+    "id": "chefchaouen-el-haouta-square",
+    "name": "El Haouta square",
+    "city_id": "chefchaouen",
+    "lat": 35.168982,
+    "lng": -5.263642,
+    "categories": [
+      "square"
+    ],
+    "tags": [
+      "history"
+    ],
+    "visit_minutes": 20,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Chefchaouen"
+  },
+  {
+    "id": "chefchaouen-grand-mosque-of-chefchaouen",
+    "name": "Grand Mosque of Chefchaouen",
+    "city_id": "chefchaouen",
+    "lat": 35.1684,
+    "lng": -5.26236,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Chefchaouen"
+  },
+  {
+    "id": "chefchaouen-hill-of-the-hotel-atlas",
+    "name": "Hill of the Hotel Atlas",
+    "city_id": "chefchaouen",
+    "lat": 35.172469,
+    "lng": -5.2670451,
+    "categories": [
+      "viewpoint"
+    ],
+    "tags": [
+      "nature"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Chefchaouen"
+  },
+  {
+    "id": "chefchaouen-kasbah",
+    "name": "Kasbah",
+    "city_id": "chefchaouen",
+    "lat": 35.16854,
+    "lng": -5.26166,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Chefchaouen",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Chefchaouen"
+  },
+  {
+    "id": "chefchaouen-outae-hammam-square",
+    "name": "Outae Hammam square",
+    "city_id": "chefchaouen",
+    "lat": 35.1688,
+    "lng": -5.26241,
+    "categories": [
+      "square"
+    ],
+    "tags": [
+      "history"
+    ],
+    "visit_minutes": 20,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Chefchaouen"
+  },
+  {
+    "id": "chefchaouen-ras-el-ma",
+    "name": "Ras El Ma",
+    "city_id": "chefchaouen",
+    "lat": 35.17173,
+    "lng": -5.25627,
+    "categories": [
+      "viewpoint"
+    ],
+    "tags": [
+      "nature"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Chefchaouen"
+  },
+  {
+    "id": "chefchaouen-souiqah-quarter",
+    "name": "Souiqah quarter",
+    "city_id": "chefchaouen",
+    "lat": 35.16806,
+    "lng": -5.26338,
+    "categories": [
+      "quarter"
+    ],
+    "tags": [
+      "architecture",
+      "crafts"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Chefchaouen"
+  },
+  {
+    "id": "al-attarine-madrasa",
+    "name": "Médersa Al-Attarine",
+    "city_id": "fes",
+    "lat": 34.06514,
+    "lng": -4.97361,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {
+      "mon": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "tue": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "wed": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "sun": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": 50,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "al-attarine-madrasa",
+    "corpus_id": "al-attarine-madrasa_en_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "al-qarawiyyin",
+    "name": "Université Al Quaraouiyine",
+    "city_id": "fes",
+    "lat": 34.06444,
+    "lng": -4.97333,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "al-qarawiyyin",
+    "corpus_id": "al-qarawiyyin_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "bab-boujloud",
+    "name": "Bab Boujloud",
+    "city_id": "fes",
+    "lat": 34.06169,
+    "lng": -4.98403,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "bab-boujloud",
+    "corpus_id": "bab-boujloud_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "bou-inania-madrasa",
+    "name": "Médersa Bou Inania",
+    "city_id": "fes",
+    "lat": 34.06221,
+    "lng": -4.98273,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "18:00"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": 20,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "bou-inania-madrasa",
+    "corpus_id": "bou-inania-madrasa_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "cherratine-madrasa",
+    "name": "Médersa Cherratine",
+    "city_id": "fes",
+    "lat": 34.06403,
+    "lng": -4.97389,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": 20,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "cherratine-madrasa",
+    "corpus_id": "cherratine-madrasa_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "chouara-tannery",
+    "name": "Tanneries Chouara",
+    "city_id": "fes",
+    "lat": 34.06609,
+    "lng": -4.97098,
+    "categories": [
+      "market"
+    ],
+    "tags": [
+      "markets",
+      "crafts"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "chouara-tannery",
+    "corpus_id": "chouara-tannery_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "fes-andalusian-mosque",
+    "name": "Andalusian Mosque",
+    "city_id": "fes",
+    "lat": 34.06324,
+    "lng": -4.96817,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "fes-borj-nord",
+    "name": "Borj Nord",
+    "city_id": "fes",
+    "lat": 34.06721,
+    "lng": -4.98482,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {
+      "tue": [
+        [
+          "09:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "18:00"
+        ]
+      ]
+    },
+    "closed_days": [
+      "mon"
+    ],
+    "price_mad": 50,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "fes-borj-sud",
+    "name": "Borj Sud",
+    "city_id": "fes",
+    "lat": 34.05412,
+    "lng": -4.9703,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "fes-el-bali",
+    "name": "Fès el-Bali",
+    "city_id": "fes",
+    "lat": 34.0625,
+    "lng": -4.9725,
+    "categories": [
+      "quarter"
+    ],
+    "tags": [
+      "architecture",
+      "crafts"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "fes-el-bali",
+    "corpus_id": "fes-el-bali_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "fes-garden-jnan-sbil",
+    "name": "Garden Jnan Sbil",
+    "city_id": "fes",
+    "lat": 34.05866,
+    "lng": -4.98789,
+    "categories": [
+      "garden"
+    ],
+    "tags": [
+      "nature",
+      "family"
+    ],
+    "visit_minutes": 45,
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "20:00"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": 0,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Fez",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "fes-ibn-danan-synagogue",
+    "name": "Synagogue Ibn Danan",
+    "city_id": "fes",
+    "lat": 34.052,
+    "lng": -4.992,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "fes-nejjarine-museum",
+    "name": "Nejjarine Museum",
+    "city_id": "fes",
+    "lat": 34.06482,
+    "lng": -4.97591,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art",
+      "history"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {
+      "mon": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "tue": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "wed": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "thu": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "fri": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "sat": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ],
+      "sun": [
+        [
+          "10:00",
+          "17:00"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": 20,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Fez",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Fez"
+  },
+  {
+    "id": "marinid-tombs",
+    "name": "Tombeaux Mérinides",
+    "city_id": "fes",
+    "lat": 34.06977,
+    "lng": -4.97924,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "marinid-tombs",
+    "corpus_id": "marinid-tombs_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "almoravid-koubba",
+    "name": "Koubba Almoravide",
+    "city_id": "marrakech",
+    "lat": 31.6315,
+    "lng": -7.9872,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": 50,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "almoravid-koubba",
+    "corpus_id": "almoravid-koubba_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Marrakech"
+  },
+  {
+    "id": "bab-agnaou",
+    "name": "Bab Agnaou",
+    "city_id": "marrakech",
+    "lat": 31.61761,
+    "lng": -7.99067,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "bab-agnaou",
+    "corpus_id": "bab-agnaou_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "bahia-palace",
+    "name": "Palais de la Bahia",
+    "city_id": "marrakech",
+    "lat": 31.62159,
+    "lng": -7.98223,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "bahia-palace",
+    "corpus_id": "bahia-palace_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "dar-si-said-museum",
+    "name": "Musée Dar Si Said",
+    "city_id": "marrakech",
+    "lat": 31.62333,
+    "lng": -7.98361,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art",
+      "history"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {
+      "mon": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "tue": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "wed": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "thu": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "fri": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "sat": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ],
+      "sun": [
+        [
+          "10:00",
+          "18:00"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "dar-si-said-museum",
+    "corpus_id": "dar-si-said-museum_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Marrakech"
+  },
+  {
+    "id": "el-badi-palace",
+    "name": "Palais El Badi",
+    "city_id": "marrakech",
+    "lat": 31.61833,
+    "lng": -7.98583,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "el-badi-palace",
+    "corpus_id": "el-badi-palace_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Marrakech"
+  },
+  {
+    "id": "jemaa-el-fna",
+    "name": "Place Jemaa el-Fna",
+    "city_id": "marrakech",
+    "lat": 31.62597,
+    "lng": -7.9891,
+    "categories": [
+      "square"
+    ],
+    "tags": [
+      "history"
+    ],
+    "visit_minutes": 20,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "jemaa-el-fnaa",
+    "corpus_id": "jemaa-el-fnaa_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "kasbah-mosque",
+    "name": "Mosquée de la Kasbah",
+    "city_id": "marrakech",
+    "lat": 31.61761,
+    "lng": -7.98889,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "kasbah-mosque",
+    "corpus_id": "kasbah-mosque_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "koutoubia",
+    "name": "Mosquée Koutoubia",
+    "city_id": "marrakech",
+    "lat": 31.62412,
+    "lng": -7.99354,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "koutoubia",
+    "corpus_id": "koutoubia_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "madrasa-ben-youssef",
+    "name": "Médersa Ben Youssef",
+    "city_id": "marrakech",
+    "lat": 31.632,
+    "lng": -7.986,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "madrasa-ben-youssef",
+    "corpus_id": "madrasa-ben-youssef_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "majorelle-garden",
+    "name": "Jardin Majorelle",
+    "city_id": "marrakech",
+    "lat": 31.6415,
+    "lng": -8.0029,
+    "categories": [
+      "garden"
+    ],
+    "tags": [
+      "nature",
+      "family"
+    ],
+    "visit_minutes": 45,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "majorelle-garden",
+    "corpus_id": "majorelle-garden_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "marrakech-agdal-gardens",
+    "name": "Agdal Gardens",
+    "city_id": "marrakech",
+    "lat": 31.606111,
+    "lng": -7.979722,
+    "categories": [
+      "garden"
+    ],
+    "tags": [
+      "nature",
+      "family"
+    ],
+    "visit_minutes": 45,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Marrakech"
+  },
+  {
+    "id": "marrakech-maison-de-la-photographie",
+    "name": "Maison de la Photographie",
+    "city_id": "marrakech",
+    "lat": 31.63206,
+    "lng": -7.98442,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": 80,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Marrakech",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Marrakech"
+  },
+  {
+    "id": "marrakech-museum",
+    "name": "Musée de Marrakech",
+    "city_id": "marrakech",
+    "lat": 31.63121,
+    "lng": -7.98677,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art",
+      "history"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {
+      "mon": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "tue": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "wed": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "thu": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "fri": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "sat": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ],
+      "sun": [
+        [
+          "09:00",
+          "18:30"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": 50,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "marrakech-museum",
+    "corpus_id": "marrakech-museum_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Marrakech"
+  },
+  {
+    "id": "marrakech-yves-saint-laurent-museum",
+    "name": "Yves Saint Laurent Museum",
+    "city_id": "marrakech",
+    "lat": 31.6425,
+    "lng": -8.0032,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art",
+      "history"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Marrakech"
+  },
+  {
+    "id": "menara-gardens",
+    "name": "Jardins de la Ménara",
+    "city_id": "marrakech",
+    "lat": 31.61411,
+    "lng": -8.01917,
+    "categories": [
+      "garden"
+    ],
+    "tags": [
+      "nature",
+      "family"
+    ],
+    "visit_minutes": 45,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "menara-gardens",
+    "corpus_id": "menara-gardens_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "saadian-tombs",
+    "name": "Tombeaux saadiens",
+    "city_id": "marrakech",
+    "lat": 31.61722,
+    "lng": -7.98861,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "saadian-tombs",
+    "corpus_id": "saadian-tombs_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "bab-mansour",
+    "name": "Bab Mansour",
+    "city_id": "meknes",
+    "lat": 33.89261,
+    "lng": -5.56464,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "bab-mansour",
+    "corpus_id": "bab-mansour_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "mausoleum-of-moulay-ismail",
+    "name": "Mausolée de Moulay Ismail",
+    "city_id": "meknes",
+    "lat": 33.89082,
+    "lng": -5.56332,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": 0,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "mausoleum-of-moulay-ismail",
+    "corpus_id": "mausoleum-of-moulay-ismail_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Meknes"
+  },
+  {
+    "id": "meknes-agdal-basin",
+    "name": "Agdal Basin",
+    "city_id": "meknes",
+    "lat": 33.88165,
+    "lng": -5.56013,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Meknes"
+  },
+  {
+    "id": "meknes-lahdim-square",
+    "name": "Lahdim Square",
+    "city_id": "meknes",
+    "lat": 33.893189,
+    "lng": -5.565512,
+    "categories": [
+      "square"
+    ],
+    "tags": [
+      "history"
+    ],
+    "visit_minutes": 20,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Meknes"
+  },
+  {
+    "id": "bab-rouah",
+    "name": "Bab Rouah",
+    "city_id": "rabat",
+    "lat": 34.01283,
+    "lng": -6.83764,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "bab-rouah",
+    "corpus_id": "bab-rouah_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "chellah",
+    "name": "Chellah",
+    "city_id": "rabat",
+    "lat": 34.00667,
+    "lng": -6.82028,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {
+      "mon": [
+        [
+          "08:30",
+          "18:30"
+        ]
+      ],
+      "tue": [
+        [
+          "08:30",
+          "18:30"
+        ]
+      ],
+      "wed": [
+        [
+          "08:30",
+          "18:30"
+        ]
+      ],
+      "thu": [
+        [
+          "08:30",
+          "18:30"
+        ]
+      ],
+      "fri": [
+        [
+          "08:30",
+          "18:30"
+        ]
+      ],
+      "sat": [
+        [
+          "08:30",
+          "18:30"
+        ]
+      ],
+      "sun": [
+        [
+          "08:30",
+          "18:30"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": 70,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "chellah",
+    "corpus_id": "chellah_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Rabat"
+  },
+  {
+    "id": "hassan-tower",
+    "name": "Tour Hassan",
+    "city_id": "rabat",
+    "lat": 34.0241,
+    "lng": -6.82272,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "hassan-tower",
+    "corpus_id": "hassan-tower_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "kasbah-oudaya",
+    "name": "Kasbah des Oudayas",
+    "city_id": "rabat",
+    "lat": 34.03056,
+    "lng": -6.83556,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "kasbah-oudaya",
+    "corpus_id": "kasbah-oudaya_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "mausoleum-of-mohammed-v",
+    "name": "Mausolée Mohammed V",
+    "city_id": "rabat",
+    "lat": 34.02261,
+    "lng": -6.82195,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": "mausoleum-of-mohammed-v",
+    "corpus_id": "mausoleum-of-mohammed-v_fr_wikipedia",
+    "best_time": null,
+    "source": "data/landmarks/landmarks.json"
+  },
+  {
+    "id": "rabat-national-archaeological-museum",
+    "name": "National Archaeological Museum",
+    "city_id": "rabat",
+    "lat": 34.0137874,
+    "lng": -6.8314952,
+    "categories": [
+      "museum"
+    ],
+    "tags": [
+      "art",
+      "history"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Rabat"
+  },
+  {
+    "id": "rabat-old-medina",
+    "name": "Old Medina",
+    "city_id": "rabat",
+    "lat": 34.02617,
+    "lng": -6.83625,
+    "categories": [
+      "quarter"
+    ],
+    "tags": [
+      "architecture",
+      "crafts"
+    ],
+    "visit_minutes": 60,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Rabat"
+  },
+  {
+    "id": "rabat-rabat-zoo",
+    "name": "Rabat Zoo",
+    "city_id": "rabat",
+    "lat": 33.954779,
+    "lng": -6.894207,
+    "categories": [
+      "monument"
+    ],
+    "tags": [
+      "history",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {
+      "mon": [
+        [
+          "10:00",
+          "17:30"
+        ]
+      ],
+      "tue": [
+        [
+          "10:00",
+          "17:30"
+        ]
+      ],
+      "wed": [
+        [
+          "10:00",
+          "17:30"
+        ]
+      ],
+      "thu": [
+        [
+          "10:00",
+          "17:30"
+        ]
+      ],
+      "fri": [
+        [
+          "10:00",
+          "17:30"
+        ]
+      ],
+      "sat": [
+        [
+          "10:00",
+          "17:30"
+        ]
+      ],
+      "sun": [
+        [
+          "10:00",
+          "17:30"
+        ]
+      ]
+    },
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Rabat",
+    "visitor_info_source": "https://en.wikivoyage.org/wiki/Rabat"
+  },
+  {
+    "id": "rabat-st-peter-s-cathedral",
+    "name": "St. Peter's Cathedral",
+    "city_id": "rabat",
+    "lat": 34.017778,
+    "lng": -6.831389,
+    "categories": [
+      "religious"
+    ],
+    "tags": [
+      "religion",
+      "architecture"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Rabat"
+  },
+  {
+    "id": "rabat-the-beach",
+    "name": "The Beach",
+    "city_id": "rabat",
+    "lat": 34.0335,
+    "lng": -6.8375,
+    "categories": [
+      "beach"
+    ],
+    "tags": [
+      "nature",
+      "family"
+    ],
+    "visit_minutes": 30,
+    "open_hours": {},
+    "closed_days": [],
+    "price_mad": null,
+    "accessibility": {
+      "step_free": null,
+      "many_stairs": null,
+      "uneven_terrain": null,
+      "rest_spots": null
+    },
+    "popularity": 0.5,
+    "landmark_id": null,
+    "corpus_id": null,
+    "best_time": null,
+    "source": "https://en.wikivoyage.org/wiki/Rabat"
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "id": "marrakech",
+    "name": {
+      "en": "Marrakech",
+      "fr": "Marrakech",
+      "ar": "مراكش"
+    },
+    "center": {
+      "lat": 31.63,
+      "lng": -7.99
+    },
+    "bbox": [
+      -8.17,
+      31.51,
+      -7.81,
+      31.75
+    ],
+    "default_transport": "walk"
+  },
+  {
+    "id": "fes",
+    "name": {
+      "en": "Fez",
+      "fr": "Fès",
+      "ar": "فاس"
+    },
+    "center": {
+      "lat": 34.05,
+      "lng": -4.98
+    },
+    "bbox": [
+      -5.16,
+      33.93,
+      -4.8,
+      34.17
+    ],
+    "default_transport": "walk"
+  },
+  {
+    "id": "rabat",
+    "name": {
+      "en": "Rabat",
+      "fr": "Rabat",
+      "ar": "الرباط"
+    },
+    "center": {
+      "lat": 34.02,
+      "lng": -6.84
+    },
+    "bbox": [
+      -7.02,
+      33.9,
+      -6.66,
+      34.14
+    ],
+    "default_transport": "walk"
+  },
+  {
+    "id": "meknes",
+    "name": {
+      "en": "Meknes",
+      "fr": "Meknès",
+      "ar": "مكناس"
+    },
+    "center": {
+      "lat": 33.89,
+      "lng": -5.55
+    },
+    "bbox": [
+      -5.73,
+      33.77,
+      -5.37,
+      34.01
+    ],
+    "default_transport": "walk"
+  },
+  {
+    "id": "casablanca",
+    "name": {
+      "en": "Casablanca",
+      "fr": "Casablanca",
+      "ar": "الدار البيضاء"
+    },
+    "center": {
+      "lat": 33.59,
+      "lng": -7.6
+    },
+    "bbox": [
+      -7.78,
+      33.47,
+      -7.42,
+      33.71
+    ],
+    "default_transport": "walk"
+  },
+  {
+    "id": "chefchaouen",
+    "name": {
+      "en": "Chefchaouen",
+      "fr": "Chefchaouen",
+      "ar": "شفشاون"
+    },
+    "center": {
+      "lat": 35.17,
+      "lng": -5.26
+    },
+    "bbox": [
+      -5.44,
+      35.05,
+      -5.08,
+      35.29
+    ],
+    "default_transport": "walk"
+  }
+]
