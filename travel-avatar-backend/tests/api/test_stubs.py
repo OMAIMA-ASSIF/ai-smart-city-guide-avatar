@@ -1,3 +1,14 @@
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def configure_mock_modules(monkeypatch):
+    monkeypatch.setenv(
+        "MOCK_MODULES",
+        "landmark,knowledge,itinerary"
+    )
+
+
 def test_landmark_identify_default_and_statuses(client):
     assert client.post("/api/landmark/identify").json()["status"] == "recognized"
     assert client.post("/api/landmark/identify?status=uncertain").json()["status"] == "uncertain"
@@ -17,6 +28,10 @@ def test_itinerary_endpoints(client):
     assert client.get("/api/route").json()["type"] == "FeatureCollection"
 
 
-def test_unmocked_module_returns_501(client, monkeypatch):
+def test_unmocked_planner_unavailable_returns_503(client, monkeypatch):
     monkeypatch.setenv("MOCK_MODULES", "")
-    assert client.post("/api/itinerary", json={}).status_code == 501
+
+    response = client.post("/api/itinerary", json={})
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Service 'planner' indisponible"
