@@ -31,6 +31,7 @@ from pipecat.services.heygen.client import ServiceType
 from pipecat.transports.base_transport import BaseTransport
 
 from src.knowledge.lang import LANG_PROFILES
+from src.observability.latency import LatencyObserver
 from src.pipeline.itinerary_narrator import ItineraryNarrator
 from src.pipeline.landmark_handler import make_image_hook
 from src.pipeline.messages import MessageType, StepDone, make_message
@@ -281,6 +282,7 @@ class BotRunner:
         lang = language if language in LANG_PROFILES else "en"
         session = sessions.get_or_create(sid, language=lang, participant_id=participant_id)
         narrator: Optional[ItineraryNarrator] = None
+        latency_observer: Optional[LatencyObserver] = None
 
         async with aiohttp.ClientSession() as http_session:
             try:
@@ -294,6 +296,12 @@ class BotRunner:
                 )
                 narrator = self._make_narrator(session)
                 self._narrators[session.session_id] = narrator
+                latency_observer = LatencyObserver(
+                    session_id=session.session_id,
+                    session=session,
+                    language=session.language,
+                    participant_id=participant_id,
+                )
 
                 services = self._create_pipeline_services(
                     transport, session, tts_service, heygen_service, narrator
@@ -315,6 +323,7 @@ class BotRunner:
                         _PlaybackObserver(
                             lambda: self._on_bot_stopped_speaking(session.session_id)
                         ),
+                        latency_observer,
                     ],
                 )
                 self._tasks[session.session_id] = task
@@ -328,6 +337,11 @@ class BotRunner:
                 logger.error(f"Error running bot: {exc}")
                 raise
             finally:
+                if latency_observer is not None:
+                    try:
+                        await latency_observer.aclose()
+                    except Exception as exc:
+                        logger.warning(f"Latency observer close failed: {exc}")
                 closing = narrator or self._narrators.pop(session.session_id, None)
                 if closing is not None:
                     try:

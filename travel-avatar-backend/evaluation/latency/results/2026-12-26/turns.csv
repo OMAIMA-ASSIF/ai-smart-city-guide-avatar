@@ -1,0 +1,13 @@
+turn,scenario_id,language,stt_ms,llm_first_ms,tts_ms,video_ms,total_ms
+1,fr-photo-landmark,fr,210.0,540.0,180.0,420.0,1350.0
+2,fr-preferences,fr,180.0,610.0,190.0,390.0,1370.0
+3,fr-itinerary,fr,240.0,820.0,210.0,450.0,1720.0
+4,fr-step-focus,fr,190.0,480.0,170.0,360.0,1200.0
+5,fr-step-next,fr,160.0,450.0,165.0,340.0,1115.0
+6,en-photo,en,175.0,520.0,170.0,380.0,1245.0
+7,en-knowledge,en,200.0,700.0,185.0,410.0,1495.0
+8,en-itinerary,en,220.0,760.0,195.0,430.0,1605.0
+9,ar-photo,ar,260.0,650.0,220.0,470.0,1600.0
+10,ar-itinerary,ar,280.0,840.0,235.0,500.0,1855.0
+11,fr-uncertain,fr,205.0,590.0,185.0,400.0,1380.0
+12,fr-step-goto,fr,170.0,470.0,170.0,350.0,1160.0
