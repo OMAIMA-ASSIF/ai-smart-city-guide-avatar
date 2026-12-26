@@ -11,6 +11,7 @@ Les modules des autres membres se branchent en renseignant un crochet, sans modi
 
 from __future__ import annotations
 
+import inspect
 from typing import Any, Awaitable, Callable, Optional
 
 from loguru import logger
@@ -72,9 +73,23 @@ class SessionRouter:
             return
         logger.info(f"Image complete : {len(image)} octets")
         if self.on_image_ready:
-            await self.on_image_ready(image, session)
+            await self._call_image_hook(image, session, image_id)
         else:
             logger.warning("Aucun crochet on_image_ready branche (M1 : landmark_handler)")
+
+    async def _call_image_hook(self, image: bytes, session: SessionContext, image_id: str) -> None:
+        hook = self.on_image_ready
+        try:
+            params = inspect.signature(hook).parameters
+            accepts_image_id = "image_id" in params or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+            )
+        except (TypeError, ValueError):
+            accepts_image_id = False
+        if accepts_image_id:
+            await hook(image, session, image_id=image_id)
+        else:  # crochets 2 arguments deja branches (compatibilite)
+            await hook(image, session)
 
     async def _handle_preferences(self, message: dict[str, Any], session: SessionContext) -> None:
         payload = {k: v for k, v in message.items() if k != "type"}
@@ -95,12 +110,14 @@ class SessionRouter:
         except ValidationError as exc:
             logger.warning(f"step_control invalide : {exc.errors()[0]['msg']}")
             return
-        if control.action == "goto" and control.index is not None:
-            session.step_index = control.index
-        if self.on_step_control:
-            await self.on_step_control(control, session)
-        else:
+        if self.on_step_control is None:
+            if control.action == "goto" and control.index is not None:
+                session.step_index = control.index
             logger.warning("Aucun crochet on_step_control branche (M3 : itinerary_narrator)")
+            return
+        accepted = await self.on_step_control(control, session)
+        if accepted is not False and control.action == "goto" and control.index is not None:
+            session.step_index = control.index
 
 
 # Instance partagee, creee une fois et utilisee par runner.py

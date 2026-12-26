@@ -116,10 +116,11 @@ class BotRunner:
             lang = session.language if session.language in LANG_PROFILES else "en"
             await task.queue_frame(TTSSpeakFrame(clean_for_tts(sentence, lang).strip()))
 
-    async def _handle_step_control(self, control, session: SessionContext) -> None:
+    async def _handle_step_control(self, control, session: SessionContext) -> bool:
         narrator = self._narrators.get(session.session_id)
-        if narrator is not None:
-            await narrator.handle_control(control.action, control.index)
+        if narrator is None:
+            return False
+        return bool(await narrator.handle_control(control.action, control.index))
 
     async def _on_bot_stopped_speaking(self, session_id: str) -> None:
         narrator = self._narrators.get(session_id)

@@ -109,10 +109,10 @@ Send = Callable[[SessionContext, Optional[dict[str, Any]], str], Awaitable[None]
 
 
 def make_image_hook(recognizer, send: Send):
-    """Cree le crochet `router.on_image_ready` : async (image_bytes, session)."""
+    """Cree le crochet `router.on_image_ready` : async (image_bytes, session[, image_id])."""
 
-    async def hook(image_bytes: bytes, session: SessionContext) -> None:
-        message, sentence = await handle_image(image_bytes, session, recognizer)
+    async def hook(image_bytes: bytes, session: SessionContext, image_id: str | None = None) -> None:
+        message, sentence = await handle_image(image_bytes, session, recognizer, image_id=image_id)
         await send(session, message, sentence)
 
     return hook
