@@ -168,3 +168,69 @@ def list_favorites(db: Session, user_id: int) -> list[str]:
             .order_by(Favorite.created_at.desc())
         ).all()
     )
+
+
+def get_session_log(db: Session, session_id: str) -> SessionLog | None:
+    """Dernier journal de session pour un identifiant de session WebRTC."""
+    return db.scalar(
+        select(SessionLog)
+        .where(SessionLog.session_id == session_id)
+        .order_by(SessionLog.id.desc())
+    )
+
+
+def append_session_latency(
+    db: Session,
+    *,
+    session_id: str,
+    record: dict[str, Any],
+    language: str = "en",
+    user_id: int | None = None,
+    landmark_id: str | None = None,
+    itinerary_id: str | None = None,
+) -> SessionLog:
+    """Ajoute une mesure de latence de tour au SessionLog de la session."""
+    session_log = get_session_log(db, session_id)
+    if session_log is None:
+        safe_user_id = user_id if user_id is not None and db.get(User, user_id) else None
+        session_log = SessionLog(
+            session_id=session_id,
+            user_id=safe_user_id,
+            language=language,
+            landmark_id=landmark_id,
+            itinerary_id=itinerary_id,
+            latency_json="[]",
+        )
+        db.add(session_log)
+    else:
+        if session_log.user_id is None and user_id is not None and db.get(User, user_id):
+            session_log.user_id = user_id
+        if language:
+            session_log.language = language
+        if landmark_id:
+            session_log.landmark_id = landmark_id
+        if itinerary_id:
+            session_log.itinerary_id = itinerary_id
+    try:
+        entries = json.loads(session_log.latency_json or "[]")
+    except json.JSONDecodeError:
+        entries = []
+    if not isinstance(entries, list):
+        entries = []
+    entries.append(record)
+    session_log.latency_json = json.dumps(entries, ensure_ascii=False)
+    db.commit()
+    db.refresh(session_log)
+    return session_log
+
+
+def list_session_latencies(db: Session, session_id: str) -> list[dict[str, Any]]:
+    """Relecture des latences par tour enregistrees pour une session."""
+    session_log = get_session_log(db, session_id)
+    if session_log is None:
+        return []
+    try:
+        entries = json.loads(session_log.latency_json or "[]")
+    except json.JSONDecodeError:
+        return []
+    return entries if isinstance(entries, list) else []

@@ -62,10 +62,16 @@ class SessionLog(Base):
     __tablename__ = "session_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    # Une session WebRTC anonyme n'a pas forcement de compte : user_id reste nullable.
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    session_id: Mapped[str | None] = mapped_column(String(80), index=True, nullable=True)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     language: Mapped[str] = mapped_column(String(8), default="fr", nullable=False)
     landmark_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
     itinerary_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    # Liste JSON des latences par tour (stt_ms, llm_first_ms, tts_ms, video_ms).
+    latency_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
 
-    user: Mapped[User] = relationship(back_populates="session_logs")
+    user: Mapped["User | None"] = relationship(back_populates="session_logs")

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "fr-photo-landmark",
+    "language": "fr",
+    "question": "Voici la photo de la Koutoubia.",
+    "reply": "La Koutoubia est la grande mosquee de Marrakech.",
+    "stage_ms": {"stt": 210, "llm_first": 540, "tts": 180, "video": 420}
+  },
+  {
+    "id": "fr-preferences",
+    "language": "fr",
+    "question": "Je veux une journee a Marrakech, plutot histoire.",
+    "reply": "Tres bien, je prepare une journee consacree a l'histoire.",
+    "stage_ms": {"stt": 180, "llm_first": 610, "tts": 190, "video": 390}
+  },
+  {
+    "id": "fr-itinerary",
+    "language": "fr",
+    "question": "Prepare mon itineraire pour demain matin.",
+    "reply": "Voici votre itineraire : Koutoubia, palais de la Bahia, Bab Agnaou.",
+    "stage_ms": {"stt": 240, "llm_first": 820, "tts": 210, "video": 450}
+  },
+  {
+    "id": "fr-step-focus",
+    "language": "fr",
+    "question": "Parle-moi de la premiere etape.",
+    "reply": "Premiere etape : la Koutoubia, ouverte de 9 heures a 18 heures.",
+    "stage_ms": {"stt": 190, "llm_first": 480, "tts": 170, "video": 360}
+  },
+  {
+    "id": "fr-step-next",
+    "language": "fr",
+    "question": "Etape suivante.",
+    "reply": "Deuxieme etape : le palais de la Bahia et ses jardins.",
+    "stage_ms": {"stt": 160, "llm_first": 450, "tts": 165, "video": 340}
+  },
+  {
+    "id": "en-photo",
+    "language": "en",
+    "question": "Here is a photo of the landmark.",
+    "reply": "This is the Koutoubia mosque in Marrakech.",
+    "stage_ms": {"stt": 175, "llm_first": 520, "tts": 170, "video": 380}
+  },
+  {
+    "id": "en-knowledge",
+    "language": "en",
+    "question": "When was the Koutoubia built?",
+    "reply": "The Koutoubia minaret was completed in the twelfth century.",
+    "stage_ms": {"stt": 200, "llm_first": 700, "tts": 185, "video": 410}
+  },
+  {
+    "id": "en-itinerary",
+    "language": "en",
+    "question": "Plan one day in Marrakech.",
+    "reply": "Here is a one-day itinerary starting at the Koutoubia.",
+    "stage_ms": {"stt": 220, "llm_first": 760, "tts": 195, "video": 430}
+  },
+  {
+    "id": "ar-photo",
+    "language": "ar",
+    "question": "هذه صورة للقبة.",
+    "reply": "هذه صورة لمسجد الكتبية في مراكش.",
+    "stage_ms": {"stt": 260, "llm_first": 650, "tts": 220, "video": 470}
+  },
+  {
+    "id": "ar-itinerary",
+    "language": "ar",
+    "question": "أعد لي برنامج يوم في مراكش.",
+    "reply": "إليك برنامج يوم يبدأ من الكتبية.",
+    "stage_ms": {"stt": 280, "llm_first": 840, "tts": 235, "video": 500}
+  },
+  {
+    "id": "fr-uncertain",
+    "language": "fr",
+    "question": "Tu reconnais ce monument ?",
+    "reply": "La photo est proche de plusieurs monuments, pouvez-vous preciser ?",
+    "stage_ms": {"stt": 205, "llm_first": 590, "tts": 185, "video": 400}
+  },
+  {
+    "id": "fr-step-goto",
+    "language": "fr",
+    "question": "Va directement a la troisieme etape.",
+    "reply": "Troisieme etape : Bab Agnaou, la porte monumentale.",
+    "stage_ms": {"stt": 170, "llm_first": 470, "tts": 170, "video": 350}
+  }
+]
