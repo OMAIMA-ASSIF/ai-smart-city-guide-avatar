@@ -1,22 +1,31 @@
+"""Pont entre Pipecat et l'agent LangGraph (M5 / integration)."""
+
+from __future__ import annotations
+
 import os
-import re
-from typing import Any, Dict, Optional
-import json
+from types import SimpleNamespace
+from typing import Any, Awaitable, Callable, Optional
 
 from langchain_core.callbacks import BaseCallbackHandler
-from langchain_core.messages import HumanMessage, AIMessageChunk
+from langchain_core.messages import AIMessageChunk, HumanMessage, ToolMessage
 from langgraph.graph import StateGraph
 from loguru import logger
 from pipecat.frames.frames import (
     Frame,
     LLMFullResponseEndFrame,
     LLMFullResponseStartFrame,
-    TextFrame,
     OutputTransportMessageFrame,
+    TextFrame,
 )
 from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContextFrame
-
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
+
+from src.pipeline import tool_events
+from src.pipeline.itinerary_narrator import voice_control
+from src.pipeline.messages import LandmarkResult, MessageType
+from src.pipeline.spoken_messages import get_message
+from src.pipeline.text_cleaner import clean_for_tts
+from src.rag.prompts import format_landmark_hint
 
 # Optional langfuse import
 try:
@@ -24,15 +33,27 @@ try:
 except ImportError:
     LangfuseCallbackHandler = None
 
-ERROR_MESSAGES = {
-    "en": "Sorry, I encountered an error. Could you please rephrase your question?",
-    "fr": "Désolé, j'ai rencontré une erreur. Pourriez-vous reformuler votre question?",
-}
+ItineraryCallback = Callable[[dict[str, Any]], Awaitable[None]]
+ControlCallback = Callable[[str, Optional[int]], Awaitable[bool]]
+
+
+def _content_text(content: Any) -> str:
+    """Texte d'un AIMessageChunk (chaine ou liste de blocs de contenu)."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts: list[str] = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict) and block.get("type") == "text":
+                parts.append(str(block.get("text", "")))
+        return "".join(parts)
+    return "" if content is None else str(content)
+
 
 class LanggraphProcessor(FrameProcessor):
-    """
-    A frame processor that integrates LangGraph with Pipecat for voice assistant functionality.
-    """
+    """A frame processor that integrates LangGraph with Pipecat."""
 
     def __init__(
         self,
@@ -40,17 +61,20 @@ class LanggraphProcessor(FrameProcessor):
         *,
         language: str = "en",
         lead_id: Optional[str] = None,
-        image_context: dict = None,
+        image_context: dict | None = None,
+        session=None,
+        on_itinerary: Optional[ItineraryCallback] = None,
+        on_voice_control: Optional[ControlCallback] = None,
         **kwargs,
     ):
         super().__init__(**kwargs)
         self._graph = graph
-        self._participant_id: Optional[str] = lead_id
+        self._session = session
+        self._participant_id: str = lead_id or getattr(session, "session_id", None) or "default"
         self._language = language
-        if image_context is None:
-            self._image_context = {}
-        else:
-            self._image_context = image_context
+        self._image_context = {} if image_context is None else image_context
+        self._on_itinerary = on_itinerary
+        self._on_voice_control = on_voice_control
         self._callbacks: list[BaseCallbackHandler] = self._setup_callbacks()
 
     def _setup_callbacks(self) -> list[BaseCallbackHandler]:
@@ -61,21 +85,26 @@ class LanggraphProcessor(FrameProcessor):
         return callbacks
 
     def can_generate_metrics(self) -> bool:
-        """Check if this processor can generate metrics."""
         return True
 
-    def _clean_content(self, content: str) -> str:
-        """Clean and post-process content before sending as TextFrame."""
-        if not isinstance(content, str):
-            content = str(content)
+    def _current_language(self) -> str:
+        return getattr(self._session, "language", None) or self._language
 
-        # Remove special characters and markdown formatting
-        clean_content = re.sub(
-            r'["&\$*#`_~>\+\^\[\]\{\}\|\\/]',
-            "",
-            content,
-        )
-        return clean_content
+    def _hint_text(self) -> str:
+        """Ligne d'indice de reconnaissance ajoutee a la question (M2 : hints.py)."""
+        if self._session is None or not getattr(self._session, "landmark", None):
+            return ""
+        raw = self._session.landmark
+        try:
+            contract = raw if isinstance(raw, LandmarkResult) else LandmarkResult.model_validate(raw)
+            lang = getattr(self._session, "language", self._language) or self._language
+            return format_landmark_hint(SimpleNamespace(landmark=contract), lang)
+        except Exception as exc:
+            logger.debug(f"Indice de reconnaissance indisponible : {exc}")
+            try:
+                return self._session.landmark_hint() or ""
+            except Exception:
+                return ""
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         """Process incoming frames and route to appropriate handlers."""
@@ -83,7 +112,7 @@ class LanggraphProcessor(FrameProcessor):
         try:
             if isinstance(frame, OpenAILLMContextFrame):
                 logger.debug(f"Processing LLM messages frame: {frame}")
-                text = frame.context.messages[-1]["content"]
+                text = _content_text(frame.context.messages[-1].get("content", ""))
                 logger.debug(f"Langgraph processing: {text}")
                 await self._process_text_input(text.strip())
             else:
@@ -99,125 +128,99 @@ class LanggraphProcessor(FrameProcessor):
 
         logger.info(f"Processing text: '{text}'")
 
-        # CHECK FOR IMAGE CONTEXT
-        img_ctx = self._image_context.get(self._participant_id)
-        if img_ctx:
-            logger.info("🖼️ IMAGE CONTEXT FOUND!")
-            logger.info(f"   Monument: {img_ctx['monument_name']}")
-        else:
-            logger.info("📭 No image context")
+        if self._on_voice_control:
+            command = voice_control(text)
+            if command:
+                action, index = command
+                try:
+                    if await self._on_voice_control(action, index):
+                        logger.info(f"Voice control handled: {action} {index}")
+                        return
+                except Exception as exc:
+                    logger.warning(f"Voice control failed: {exc}")
 
         await self.push_frame(LLMFullResponseStartFrame())
         await self.start_ttfb_metrics()
         await self.start_processing_metrics()
-
+        pending_itinerary = None
         try:
-            await self._handle_conversation(text, img_ctx)
+            pending_itinerary = await self._handle_conversation(text)
         except Exception as e:
             logger.exception(f"Error in text processing: {e}")
             await self._send_error_message()
         finally:
             await self.stop_processing_metrics()
             await self.push_frame(LLMFullResponseEndFrame())
-            # Signal completion
-            await self.push_frame(
-                OutputTransportMessageFrame(message={"type": "llm_complete"})
-            )
+            await self.push_frame(OutputTransportMessageFrame(message={"type": MessageType.LLM_COMPLETE}))
+            if pending_itinerary and self._on_itinerary:
+                try:
+                    await self._on_itinerary(pending_itinerary)
+                except Exception as exc:
+                    logger.warning(f"Itinerary narration start failed: {exc}")
 
-    async def _handle_conversation(
-        self, query: str, image_ctx: Optional[Dict] = None
-    ) -> None:
+    async def _handle_conversation(self, query: str) -> Optional[dict[str, Any]]:
         """Handle conversation with the agent."""
+        thread_id = getattr(self._session, "session_id", None) or self._participant_id
         config = {
-            "configurable": {"thread_id": self._participant_id},
+            "configurable": {"thread_id": thread_id},
             "callbacks": self._callbacks,
         }
 
         message_content = query
-        if image_ctx:
-            message_content = f"""Image of: {image_ctx["monument_name"]}
+        hint = self._hint_text()
+        if hint:
+            message_content = f"{query}\n\n{hint}"
+        elif self._session is None:
+            img_ctx = self._image_context.pop(self._participant_id, None)
+            if img_ctx:
+                name = img_ctx.get("monument_name") if isinstance(img_ctx, dict) else None
+                if name:
+                    message_content = f"Image of: {name}\n\nUser question: {query}"
 
-User question: {query}"""
-            logger.info("💬 Enhanced with image context")
-
-        # Prepare state update
         state_update = {"messages": [HumanMessage(content=message_content)]}
-
-        # Remove it after use
-        removed = self._image_context.pop(self._participant_id, None)
-        if removed:
-            logger.info("🗑️ Image context removed")
-        # Stream response
-        await self._stream_response(state_update, config)
+        return await self._stream_response(state_update, config)
 
     async def _stream_response(
-        self, state_update: Dict[str, Any], config: Dict[str, Any]
-    ) -> None:
-        """Stream agent response chunk by chunk using messages mode."""
+        self, state_update: dict[str, Any], config: dict[str, Any]
+    ) -> Optional[dict[str, Any]]:
+        """Stream agent response and tool events to client / TTS."""
         ttfb_stopped = False
-
+        pending_itinerary = None
         try:
             stream = self._graph.astream(state_update, config, stream_mode="messages")
-
             async for chunk, metadata in stream:
-                # Check if this is the geocode_locations node
-                if metadata.get("langgraph_node") == "tools":
-                    try:
-                        result = json.loads(chunk.content)
+                if isinstance(chunk, ToolMessage) and chunk.name:
+                    payload = chunk.artifact if chunk.artifact is not None else chunk.content
+                    for message in tool_events.dispatch(chunk.name, payload):
+                        await self.push_frame(OutputTransportMessageFrame(message=message))
+                        if message.get("type") == MessageType.ITINERARY_DATA:
+                            pending_itinerary = message
+                    continue
 
-                        # Normalize to list (single object or list)
-                        locations = result if isinstance(result, list) else [result]
-                        # Validate each location
-                        expected_keys = {"lat", "lng", "name", "desc"}
-                        valid_locations = [
-                            loc
-                            for loc in locations
-                            if isinstance(loc, dict)
-                            and expected_keys.issubset(loc.keys())
-                        ]
-
-                        if valid_locations:
-                            await self.push_frame(
-                                OutputTransportMessageFrame(
-                                    message={
-                                        "type": "geocode_data",
-                                        "locations": valid_locations,
-                                    }
-                                )
-                            )
-                            logger.success("🗺️ Sent GEOCODE Locations")
-
-                    except (json.JSONDecodeError, AttributeError) as e:
-                        logger.error(f"❌ Failed to parse geocode: {e}")
-
-                # Process AI message chunks
-                if isinstance(chunk, AIMessageChunk) and chunk.content:
+                if isinstance(chunk, AIMessageChunk):
+                    content = _content_text(chunk.content)
+                    if not content:
+                        continue
                     if not ttfb_stopped:
                         await self.stop_ttfb_metrics()
                         ttfb_stopped = True
-
-                    clean_content = self._clean_content(chunk.content)
+                    clean_content = clean_for_tts(content, self._current_language())
                     if clean_content:
-                        # Send to TTS
                         await self.push_frame(TextFrame(clean_content))
-                        # Send to client in parallel
                         await self.push_frame(
                             OutputTransportMessageFrame(
-                                message={
-                                    "type": "llm_chunk",
-                                    "text": clean_content,
-                                }
+                                message={"type": MessageType.LLM_CHUNK, "text": clean_content}
                             )
                         )
-
         except Exception as e:
             logger.error(f"Error in streaming: {e}")
             raise
+        return pending_itinerary
 
     async def _send_error_message(self) -> None:
         """Send an error message in the user's language."""
         try:
-            error_msg = ERROR_MESSAGES.get(self._language, ERROR_MESSAGES["en"])
+            error_msg = get_message(self._current_language(), "error")
             await self.push_frame(TextFrame(error_msg))
         except Exception as e:
             logger.error(f"Failed to send error message: {e}")
