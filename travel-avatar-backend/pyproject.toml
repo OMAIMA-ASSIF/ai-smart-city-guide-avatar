@@ -41,7 +41,14 @@ knowledge = [
     "sentence-transformers>=5.7.0",
 ]
 planner = []
-platform = ["sqlalchemy>=2.0", "pyjwt>=2.9", "bcrypt>=4.2"]
+platform = [
+    "sqlalchemy>=2.0",
+    "pyjwt>=2.9",
+    "bcrypt>=4.2",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+    # langgraph-prebuilt 1.0.9+ importe ExecutionInfo, absent de langgraph 1.0.x
+    "langgraph-prebuilt>=1.0.8,<1.0.9",
+]
 
 [tool.uv]
 default-groups = ["dev", "vision", "knowledge", "planner", "platform"]

@@ -2,12 +2,7 @@
 
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
-from pipecat.services.groq.stt import GroqSTTService
 from pipecat.services.groq.tts import GroqTTSService
-from pipecat.transcriptions.language import Language
-from pipecat.services.heygen.video import HeyGenVideoService
-from pipecat.services.heygen.client import ServiceType
-from pipecat.services.heygen.api_interactive_avatar import NewSessionRequest
 from pipecat.transports.base_transport import TransportParams, BaseTransport
 from pipecat.transports.smallwebrtc.transport import SmallWebRTCTransport
 from pipecat.transports.smallwebrtc.connection import SmallWebRTCConnection
@@ -18,14 +13,23 @@ from pipecat.processors.aggregators.llm_response import (
     LLMUserAggregatorParams,
 )
 from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContext
-from pipecat.services.simli.video import SimliVideoService
-from pipecat.services.tavus.video import TavusVideoService
+from pipecat.services.heygen.client import ServiceType
 
 import os
 from src.config import config
+from src.knowledge.lang import LANG_PROFILES
 from .langgraph_processor import LanggraphProcessor
 from src.rag.graph import create_workflow_graph
-# from pipecat.processors.frameworks.langchain import LangchainProcessor
+
+# Voix Cartesia par langue ; les profils M2 peuvent en fournir une explicite.
+VOICE_IDS = {
+    "en": "e07c00bc-4134-4eae-9ea4-1a55fb45746b",
+    "fr": "a8a1eb38-5f15-4c1d-8722-7ac0f329727d",
+}
+
+
+def _language_profile(language: str):
+    return LANG_PROFILES.get(language) or LANG_PROFILES["en"]
 
 
 class ServiceFactory:
@@ -35,15 +39,7 @@ class ServiceFactory:
     def create_webrtc_transport(
         webrtc_connection: SmallWebRTCConnection,
     ) -> SmallWebRTCTransport:
-        """
-        Create and return a SmallWebRTCTransport instance with VAD configuration.
-
-        Args:
-            webrtc_connection: WebRTC connection instance
-
-        Returns:
-            Configured SmallWebRTCTransport instance
-        """
+        """Create and return a SmallWebRTCTransport instance with VAD configuration."""
         return SmallWebRTCTransport(
             webrtc_connection=webrtc_connection,
             params=TransportParams(
@@ -52,68 +48,42 @@ class ServiceFactory:
                 video_out_enabled=True,
                 vad_analyzer=SileroVADAnalyzer(
                     params=VADParams(
-                        confidence=0.85,
-                        min_volume=0.75,
-                        start_secs=0.25,
-                        stop_secs=0.9,
+                        confidence=getattr(config, "VAD_CONFIDENCE", 0.85),
+                        min_volume=getattr(config, "VAD_MIN_VOLUME", 0.75),
+                        start_secs=getattr(config, "VAD_START_SECS", 0.25),
+                        stop_secs=getattr(config, "VAD_STOP_SECS", 0.9),
                     )
                 ),
             ),
         )
 
     @staticmethod
-    def create_stt_service(language: str = "en") -> GroqSTTService:
-        """
-        Create STT service for English.
-
-        Args:
-            language: Language code (only 'en' supported)
-
-        Returns:
-            Configured GroqSTTService instance
-        """
-        # return GroqSTTService(
-        #     api_key=config.GROQ_API_KEY,
-        #     language=Language.EN,
-        # )
-
+    def create_stt_service(language: str = "en"):
+        """Create STT service for the requested language (profile M2)."""
+        profile = _language_profile(language)
         return CartesiaSTTService(
-            api_key=os.getenv("CARTESIA_API_KEY"),
+            api_key=os.getenv("CARTESIA_API_KEY") or config.CARTESIA_API_KEY,
             live_options=CartesiaLiveOptions(
                 model="ink-whisper",
-                language=language,
+                language=profile.stt_language,
             ),
         )
 
     @staticmethod
-    def create_tts_service(language: str = "en") -> GroqTTSService:
-        """
-        Create TTS service for English.
-
-        Args:
-            language: Language code (only 'en' supported)
-
-        Returns:
-            Configured GroqTTSService instance
-        """
-        # return GroqTTSService(
-        #     api_key=config.GROQ_API_KEY,
-        #     voice_id="Celeste-PlayAI",
-        #     model_name="playai-tts",
-        #     params=GroqTTSService.InputParams(
-        #         language=Language.EN,
-        #         speed=1.0,
-        #     ),
-        # )
-        voice_ids = {
-            "en": "e07c00bc-4134-4eae-9ea4-1a55fb45746b",  # Your current English voice
-            "fr": "a8a1eb38-5f15-4c1d-8722-7ac0f329727d",  # Get from Cartesia dashboard
-        }
+    def create_tts_service(language: str = "en"):
+        """Create TTS service and voice for the requested language (profile M2)."""
+        profile = _language_profile(language)
+        voice_id = (
+            profile.voice_id
+            or os.getenv(f"CARTESIA_VOICE_{profile.code.upper()}")
+            or VOICE_IDS.get(profile.code)
+            or VOICE_IDS["en"]
+        )
         return CartesiaTTSService(
-            api_key=os.getenv("CARTESIA_API_KEY"),
-            voice_id=voice_ids.get(language, voice_ids["en"]),
+            api_key=os.getenv("CARTESIA_API_KEY") or config.CARTESIA_API_KEY,
+            voice_id=voice_id,
             model="sonic-3",
-            params=CartesiaTTSService.InputParams(language=language, speed="slow"),
+            params=CartesiaTTSService.InputParams(language=profile.tts_language, speed="slow"),
         )
 
     @staticmethod
@@ -121,19 +91,14 @@ class ServiceFactory:
         language: str = "en",
         participant_id: str = "default",
         image_context: dict = None,
+        *,
+        session=None,
+        checkpointer=None,
+        on_itinerary=None,
+        on_voice_control=None,
     ) -> LanggraphProcessor:
-        """
-        Create LLM processor with LangGraph agent.
-
-        Args:
-            session_id: Optional session ID
-            language: Language code (only 'en' supported)
-            participant_id: Participant ID for tracking
-
-        Returns:
-            Configured LanggraphProcessor instance
-        """
-        graph = create_workflow_graph(language=language)
+        """Create LLM processor with the LangGraph agent and persistent checkpointer."""
+        graph = create_workflow_graph(language=language, checkpointer=checkpointer)
         if image_context is None:
             image_context = {}
         return LanggraphProcessor(
@@ -141,42 +106,26 @@ class ServiceFactory:
             language=language,
             lead_id=participant_id,
             image_context=image_context,
+            session=session,
+            on_itinerary=on_itinerary,
+            on_voice_control=on_voice_control,
         )
 
     @staticmethod
     def get_output_service(transport: BaseTransport):
-        """
-        Get output service from transport.
-
-        Args:
-            transport: Base transport instance
-
-        Returns:
-            Transport output service
-        """
+        """Get output service from transport."""
         return transport.output()
 
     @staticmethod
-    def create_heygen_service(service_type: ServiceType, session) -> HeyGenVideoService:
-        # return HeyGenVideoService(
-        #     api_key=config.HEYGEN_LIVE_AVATAR_API_KEY,
-        #     session=session,
-        #     service_type=service_type,
-        #     session_request=NewSessionRequest(
-        #         avatar_id="Katya_Chair_Sitting_public", quality="high"
-        #     ),
-        # )
-    
+    def create_heygen_service(service_type: ServiceType, session):
+        # Avatar video Tavus (le service HeyGen reste disponible dans la base).
+        from pipecat.services.tavus.video import TavusVideoService  # import tardif (daily-python)
+
         return TavusVideoService(
-            api_key=os.getenv("TAVUS_API_KEY"),
+            api_key=os.getenv("TAVUS_API_KEY") or config.TAVUS_API_KEY,
             replica_id="r7bc3db0d581",
             session=session,
         )
-
-        # return SimliVideoService(
-        #     api_key=os.getenv("SIMLI_API_KEY"),
-        #     face_id="cace3ef7-a4c4-425d-a8cf-a5358eb0c427",
-        # )
 
     @staticmethod
     def create_user_aggregator() -> tuple:
