@@ -120,7 +120,7 @@ export default function Avatar3D({
     const [error, setError] = useState<string | null>(null);
 
     // Refs for Three.js objects (need manual cleanup)
-    const requestRef = useRef<number>();
+    const requestRef = useRef<number | undefined>(undefined);
     const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
     const sceneRef = useRef<THREE.Scene | null>(null);
     const avatarRef = useRef<THREE.Group | null>(null);
