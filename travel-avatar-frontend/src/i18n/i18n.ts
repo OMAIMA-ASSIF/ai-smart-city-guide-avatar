@@ -9,10 +9,13 @@ import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 import arAuth from './locales/ar.auth.json';
+import arItinerary from './locales/ar.itinerary.json';
 import arProfile from './locales/ar.profile.json';
 import enAuth from './locales/en.auth.json';
+import enItinerary from './locales/en.itinerary.json';
 import enProfile from './locales/en.profile.json';
 import frAuth from './locales/fr.auth.json';
+import frItinerary from './locales/fr.itinerary.json';
 import frProfile from './locales/fr.profile.json';
 
 // Get device language, fallback to French
@@ -30,6 +33,7 @@ i18n.use(initReactI18next).init({
             translation: {
                 ...fr,
                 auth: { ...fr.auth, ...frAuth },
+                itinerary: frItinerary,
                 profile: { ...fr.profile, ...frProfile },
             },
         },
@@ -37,6 +41,7 @@ i18n.use(initReactI18next).init({
             translation: {
                 ...en,
                 auth: { ...en.auth, ...enAuth },
+                itinerary: enItinerary,
                 profile: { ...en.profile, ...enProfile },
             },
         },
@@ -45,6 +50,7 @@ i18n.use(initReactI18next).init({
         ar: {
             translation: {
                 auth: arAuth,
+                itinerary: arItinerary,
                 profile: arProfile,
             },
         },
