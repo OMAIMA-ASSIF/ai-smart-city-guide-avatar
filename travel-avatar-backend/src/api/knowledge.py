@@ -1,6 +1,6 @@
 """Endpoints du corpus (M2) : recherche de passages sources et bibliographie.
 
-En mode demo, seules les requetes correspondant au titre d'une fixture la retournent.
+En mode demo, la bibliographie utilise une fixture et la recherche s'abstient.
 """
 
 import csv
@@ -29,9 +29,7 @@ async def search(
     k: int = Query(4, ge=1, le=10),
 ):
     if "knowledge" in mocked_modules():
-        fixture = load_fixture("sources.sample")
-        items = [item for item in fixture["items"] if item["title"].casefold() == q.strip().casefold()]
-        return {**fixture, "items": items} if items else {"items": []}
+        return {"items": []}
     retriever = get_retriever(request)
     destinations = destinations_in(q)
     filters = {"landmark_id": landmark_id, "k": k}

@@ -178,12 +178,8 @@ class LanggraphProcessor(FrameProcessor):
                 self._session.destination_ids = explicit
         destinations = getattr(self._session, "destination_ids", self._destination_ids)
         hint = self._hint_text()
-        if destinations and hint:
-            landmark = self._session.landmark
-            place = landmark.get("landmark") if isinstance(landmark, dict) else getattr(landmark, "landmark", None)
-            city = place.get("city") if isinstance(place, dict) else getattr(place, "city", None)
-            if (city or explicit) and not set(destinations_in(city or "")).intersection(destinations):
-                hint = ""
+        if destinations and hint and not set(destinations_in(hint)).intersection(destinations):
+            hint = ""
         if hint:
             message_content = f"{query}\n\n{hint}"
         elif self._session is None:
