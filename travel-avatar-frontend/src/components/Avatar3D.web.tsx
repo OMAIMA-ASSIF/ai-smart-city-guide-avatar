@@ -10,6 +10,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Avatar3DProps } from '../types/avatar';
 import { createAvatarController } from '../utils/avatarAnimation';
 import { loadAvatarBuffer } from '../utils/avatarAsset';
+import { getActiveSpeechLevel } from '../utils/speechChannel';
 import {
     addAvatarLights,
     createAvatarRig,
@@ -122,6 +123,8 @@ export default function Avatar3D({
             const dt = (now - last) / 1000;
             last = now;
             if (rig && renderer) {
+                const level = getActiveSpeechLevel();
+                controllerRef.current.setSpeechLevel(level > 0 ? level : null);
                 rig.apply(controllerRef.current.update(dt));
             }
             renderer?.render(scene, camera);
