@@ -14,8 +14,9 @@ import type { AvatarInteractionState } from '../stores/guideStore';
  *   +X  = viewer's right  = avatar's LEFT side
  *   -X  = viewer's left   = avatar's RIGHT side
  *   +Y  = up
- * The bundled avatar rests in a T-pose, so the "relaxed" arms-down posture is
- * itself an offset layered over the rest transform.
+ * The bundled avatar rests in an A-pose (arms already ~30.6 deg from vertical),
+ * so small negative Z offsets on the left arm (+X) bring it down beside the body,
+ * positive Z raises it outward/upward, and negative X swings it forward (+Z).
  */
 
 export const AVATAR_BONES = [
@@ -181,26 +182,26 @@ const RIGHT_ARM: ArmBones = {
 
 /** Relaxed arms-down posture (avatar LEFT arm, +X side). Right arm is mirrored. */
 const RELAXED_ARM = {
-    shoulder: { x: 0, y: 0, z: -0.06 },
-    arm: { x: 0.04, y: -0.05, z: -1.2 },
-    forearm: { x: 0, y: -0.28, z: -0.04 },
-    hand: { x: 0, y: -0.12, z: -0.05 },
+    shoulder: { x: 0, y: 0, z: -0.04 },
+    arm: { x: -0.05, y: 0, z: -0.28 },
+    forearm: { x: -0.12, y: 0, z: 0.06 },
+    hand: { x: 0, y: 0, z: 0.05 },
 };
 
-/** Pointing pose (avatar LEFT arm): extended toward the side, slightly forward and down. */
+/** Pointing pose (avatar LEFT arm): extended outward toward the map and slightly forward. */
 const POINT_ARM = {
-    shoulder: { x: 0, y: 0, z: -0.02 },
-    arm: { x: 0, y: -0.34, z: -0.28 },
-    forearm: { x: 0, y: -0.04, z: -0.02 },
-    hand: { x: 0, y: 0, z: 0 },
+    shoulder: { x: 0, y: 0, z: 0.04 },
+    arm: { x: -0.25, y: 0, z: 0.92 },
+    forearm: { x: -0.1, y: 0, z: 0.15 },
+    hand: { x: 0, y: 0, z: 0.08 },
 };
 
-/** Greeting wave pose, written for the LEFT arm convention and mirrored onto the avatar's RIGHT arm. */
+/** Greeting wave pose (written for LEFT arm convention, mirrored onto avatar's RIGHT arm). */
 const WAVE_ARM = {
-    shoulder: { x: 0, y: 0, z: 0.1 },
-    arm: { x: 0, y: -0.42, z: 0.62 },
-    forearm: { x: 0, y: 0, z: 0.95 },
-    hand: { x: 0, y: 0, z: 0 },
+    shoulder: { x: 0, y: 0, z: 0.08 },
+    arm: { x: -0.22, y: 0, z: 1.15 },
+    forearm: { x: -0.25, y: 0, z: 1.25 },
+    hand: { x: 0, y: 0, z: 0.1 },
 };
 
 // ---------------------------------------------------------------------------
@@ -468,9 +469,9 @@ export class AvatarAnimationController {
         const pulse = this.pulse * weight;
 
         this.blendArm(pose, arm, POINT_ARM, useRightArm, weight);
-        // Emphasis: arm lifts a touch and the forearm straightens on each trigger.
-        add(pose, arm.arm, 0, 0, (useRightArm ? 1 : -1) * 0.1, pulse);
-        add(pose, arm.forearm, 0, (useRightArm ? 1 : -1) * 0.06, 0, pulse);
+        // Emphasis: arm lifts a touch and the forearm extends on each trigger.
+        add(pose, arm.arm, -0.04, 0, (useRightArm ? -1 : 1) * 0.1, pulse);
+        add(pose, arm.forearm, 0, 0, (useRightArm ? -1 : 1) * 0.05, pulse);
 
         add(pose, 'Head', -0.02 + 0.03 * pulse, 0.3 * this.side, 0, weight);
         add(pose, 'Neck', 0, 0.14 * this.side, 0, weight);

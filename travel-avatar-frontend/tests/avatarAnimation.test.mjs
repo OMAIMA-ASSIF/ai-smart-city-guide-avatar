@@ -85,9 +85,9 @@ describe('AvatarAnimationController — gestures and interruption', () => {
         const snap = c.getDebugSnapshot();
         assert.equal(snap.activeGesture, null);
         assert.ok(snap.interactionWeights.idle > 0.9);
-        // Left arm lowered about -1.2 rad, right mirrored to +1.2
-        assert.ok(frame.pose.LeftArm.z < -1.0);
-        assert.ok(frame.pose.RightArm.z > 1.0);
+        // A-pose avatar: relaxed arms tuck slightly inward (-Z on left, +Z on right)
+        assert.ok(frame.pose.LeftArm.z < -0.15 && frame.pose.LeftArm.z > -0.5);
+        assert.ok(frame.pose.RightArm.z > 0.15 && frame.pose.RightArm.z < 0.5);
     });
 
     it('wave raises the right arm, then returns to idle on its own', () => {
@@ -108,17 +108,17 @@ describe('AvatarAnimationController — gestures and interruption', () => {
         run(right, 0.2);
         right.trigger('point', 'p1');
         const fr = run(right, 1.2);
-        // Map on viewer's right => avatar's LEFT arm extends (z near -0.28, not -1.2)
-        assert.ok(fr.pose.LeftArm.z > -0.5);
-        assert.ok(fr.pose.RightArm.z > 1.0);
+        // Map on viewer's right => avatar's LEFT arm raises (+Z > 0.5), RIGHT stays relaxed (+Z > 0.15)
+        assert.ok(fr.pose.LeftArm.z > 0.5);
+        assert.ok(fr.pose.RightArm.z > 0.15 && fr.pose.RightArm.z < 0.5);
         assert.ok(fr.pose.Head.y > 0.2, 'head yaws toward +X side');
 
         const left = new anim.AvatarAnimationController({ mapSide: 'left' });
         run(left, 0.2);
         left.trigger('point', 'p1');
         const fl = run(left, 1.2);
-        assert.ok(fl.pose.RightArm.z < 0.5, 'avatar right arm extends for map on viewer left');
-        assert.ok(fl.pose.LeftArm.z < -1.0);
+        assert.ok(fl.pose.RightArm.z < -0.5, 'avatar right arm extends for map on viewer left');
+        assert.ok(fl.pose.LeftArm.z < -0.15 && fl.pose.LeftArm.z > -0.5);
         assert.ok(fl.pose.Head.y < -0.2);
     });
 
@@ -135,8 +135,8 @@ describe('AvatarAnimationController — gestures and interruption', () => {
             maxStep = Math.max(maxStep, maxPoseDelta(previous, next));
             previous = next;
         }
-        // The wave's own 2 Hz forearm sway peaks near 0.07 rad/frame at 60 fps; a pop would be far larger.
-        assert.ok(maxStep < 0.09, `no visual pop between frames (max ${maxStep.toFixed(4)} rad)`);
+        // The wave's own 2 Hz forearm sway peaks near 0.08 rad/frame at 60 fps; a pop would be far larger.
+        assert.ok(maxStep < 0.12, `no visual pop between frames (max ${maxStep.toFixed(4)} rad)`);
         const snap = c.getDebugSnapshot();
         assert.equal(snap.activeGesture, 'point');
         assert.ok(snap.gestureWeights.point > 0.9);
@@ -277,9 +277,10 @@ describe('avatarRig — rest transforms are preserved', () => {
         const rig = rigMod.createAvatarRig(root);
         const c = new anim.AvatarAnimationController();
         c.trigger('wave', 'w');
-        for (let i = 0; i < 600; i++) rig.apply(c.update(1 / 60));
-        // Pose is clearly different from rest now
+        for (let i = 0; i < 60; i++) rig.apply(c.update(1 / 60));
+        // Pose is clearly different from rest while waving
         assert.ok(bones.RightArm.quaternion.angleTo(rest.RightArm) > 0.3);
+        for (let i = 0; i < 540; i++) rig.apply(c.update(1 / 60));
         // A zero frame must reproduce the rest transform exactly
         const zero = { pose: {}, morphs: { mouthOpen: 0, mouthSmile: 0 } };
         for (const name of anim.AVATAR_BONES) zero.pose[name] = { x: 0, y: 0, z: 0 };
