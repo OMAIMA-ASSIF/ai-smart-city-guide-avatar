@@ -21,7 +21,6 @@ from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContextFr
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
 from src.knowledge.destination import active_destinations, destinations_in
-from src.observability.agent_timing import AgentTiming
 from src.pipeline import tool_events
 from src.pipeline.itinerary_narrator import voice_control
 from src.pipeline.messages import LandmarkResult, MessageType
@@ -164,10 +163,9 @@ class LanggraphProcessor(FrameProcessor):
     async def _handle_conversation(self, query: str) -> Optional[dict[str, Any]]:
         """Handle conversation with the agent."""
         thread_id = getattr(self._session, "session_id", None) or self._participant_id
-        timing = AgentTiming(thread_id)
         config = {
             "configurable": {"thread_id": thread_id},
-            "callbacks": [*self._callbacks, timing],
+            "callbacks": self._callbacks,
         }
 
         message_content = query
@@ -198,14 +196,10 @@ class LanggraphProcessor(FrameProcessor):
             )
         state_update = {"messages": [HumanMessage(content=message_content)]}
         token = active_destinations.set(destinations)
-        status = "incomplete"
         try:
-            result = await self._stream_response(state_update, config)
-            status = "complete"
-            return result
+            return await self._stream_response(state_update, config)
         finally:
             active_destinations.reset(token)
-            timing.finish_turn(status)
 
     async def _stream_response(
         self, state_update: dict[str, Any], config: dict[str, Any]

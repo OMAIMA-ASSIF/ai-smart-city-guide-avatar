@@ -30,15 +30,12 @@ from uuid import uuid4
 from loguru import logger
 from pipecat.frames.frames import (
     AggregatedTextFrame,
-    BotStoppedSpeakingFrame,
     CancelFrame,
     EndFrame,
     Frame,
     InterimTranscriptionFrame,
-    LLMFullResponseEndFrame,
     LLMFullResponseStartFrame,
     LLMTextFrame,
-    MetricsFrame,
     OutputImageRawFrame,
     TTSSpeakFrame,
     TTSTextFrame,
@@ -48,7 +45,6 @@ from pipecat.frames.frames import (
     UserStoppedSpeakingFrame,
     VADUserStoppedSpeakingFrame,
 )
-from pipecat.metrics.metrics import TTFBMetricsData
 from pipecat.observers.base_observer import BaseObserver, FramePushed
 from pipecat.processors.frame_processor import FrameDirection
 
@@ -68,11 +64,6 @@ class TurnLatency:
     video_ms: Optional[float] = None
     total_ms: Optional[float] = None
     recorded_at: str = ""
-    transcript_to_backend_ms: Optional[float] = None
-    backend_response_ms: Optional[float] = None
-    cartesia_first_chunk_ms: Optional[float] = None
-    first_server_audio_ms: Optional[float] = None
-    server_playback_complete_ms: Optional[float] = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -216,10 +207,6 @@ class LatencyObserver(BaseObserver):
         self._llm_first_ns: Optional[int] = None
         self._tts_ns: Optional[int] = None
         self._video_ns: Optional[int] = None
-        self._backend_start_ns: Optional[int] = None
-        self._backend_end_ns: Optional[int] = None
-        self._playback_end_ns: Optional[int] = None
-        self._cartesia_ms: Optional[float] = None
 
         self._seen_frames: set[int] = set()
         self._frame_history: deque[int] = deque(maxlen=1000)
@@ -243,19 +230,6 @@ class LatencyObserver(BaseObserver):
             await self._on_user_stopped(data.timestamp)
         elif isinstance(frame, TranscriptionFrame):
             self._on_transcription(data.timestamp, frame.text)
-        elif isinstance(frame, LLMFullResponseStartFrame) and self._transcript_ns is not None:
-            self._backend_start_ns = data.timestamp
-        elif isinstance(frame, LLMFullResponseEndFrame) and self._backend_start_ns is not None:
-            self._backend_end_ns = data.timestamp
-        elif isinstance(frame, MetricsFrame) and self._llm_first_ns is not None:
-            for metric in frame.data:
-                if (self._cartesia_ms is None and isinstance(metric, TTFBMetricsData)
-                        and metric.processor.startswith("CartesiaTTSService")):
-                    self._cartesia_ms = round(metric.value * 1000, 2)
-        elif isinstance(frame, BotStoppedSpeakingFrame) and self._tts_ns is not None:
-            if self._backend_end_ns is not None:
-                self._playback_end_ns = data.timestamp
-                await self._finalize_current_turn()
         elif self._is_llm_text(frame):
             self._on_llm_text(data.timestamp, frame.text)
         elif isinstance(frame, TTSAudioRawFrame):
@@ -365,16 +339,9 @@ class LatencyObserver(BaseObserver):
             video_ms=video_ms,
             total_ms=round(sum(value for value in stages if value is not None), 2),
             recorded_at=datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-            transcript_to_backend_ms=self._delta_ms(self._transcript_ns, self._backend_start_ns),
-            backend_response_ms=self._delta_ms(self._backend_start_ns, self._backend_end_ns),
-            cartesia_first_chunk_ms=self._cartesia_ms,
-            first_server_audio_ms=self._delta_ms(self._user_stop_ns, self._tts_ns),
-            server_playback_complete_ms=self._delta_ms(self._user_stop_ns, self._playback_end_ns),
         )
         self._reset_turn()
         self.turns.append(turn)
-        record = {"session_id": self.session_id, **turn.to_dict()}
-        logger.bind(voice_latency=record).info("voice_turn {}", record)
 
         if self._on_turn is not None:
             try:
@@ -385,9 +352,9 @@ class LatencyObserver(BaseObserver):
                 logger.warning(f"Callback de latence en erreur : {exc}")
 
         if self._persist:
+            record = {"session_id": self.session_id, **turn.to_dict()}
             try:
-                await asyncio.to_thread(
-                    record_turn_latency,
+                record_turn_latency(
                     record,
                     session_id=self.session_id,
                     language=language,
@@ -399,6 +366,7 @@ class LatencyObserver(BaseObserver):
                 logger.warning(f"Latence non enregistree dans SessionLog : {exc}")
 
         if self._langsmith_client is not None:
+            record = {"session_id": self.session_id, **turn.to_dict()}
             task = asyncio.create_task(
                 asyncio.to_thread(
                     record_langsmith_turn,
@@ -426,10 +394,6 @@ class LatencyObserver(BaseObserver):
         self._llm_first_ns = None
         self._tts_ns = None
         self._video_ns = None
-        self._backend_start_ns = None
-        self._backend_end_ns = None
-        self._playback_end_ns = None
-        self._cartesia_ms = None
 
     def _metadata(self) -> tuple[str, Optional[str], Optional[str], Optional[int]]:
         session = self._session
