@@ -3,10 +3,16 @@ import {
     ChevronRight,
     Radio,
     RotateCcw,
+    Square,
+    Volume2,
+    VolumeX,
 } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { ttsService } from '../services/ttsService';
 import { useGuideStore } from '../stores/guideStore';
+import type { Language } from '../types/messages';
 import {
     computeNavigationTargets,
     flattenItinerarySteps,
@@ -18,11 +24,31 @@ export interface TourControlBarProps {
 }
 
 export default function TourControlBar({ inspectedStepIndex = null }: TourControlBarProps) {
+    const { i18n } = useTranslation();
     const itinerary = useGuideStore((s) => s.itinerary);
     const activeStep = useGuideStore((s) => s.activeStep);
     const isWebRTCConnected = useGuideStore((s) => s.isWebRTCConnected);
     const sendStepControlAction = useGuideStore((s) => s.sendStepControlAction);
+    const isMuted = useGuideStore((s) => s.isMuted);
+    const setMuted = useGuideStore((s) => s.setMuted);
     const [controlError, setControlError] = useState<string | null>(null);
+    const [previewSpeaking, setPreviewSpeaking] = useState(false);
+
+    const liveControlsReady = isWebRTCConnected && Boolean(sendStepControlAction);
+
+    // Stop fallback preview speech when switching steps, connecting live WebRTC, or unmounting
+    useEffect(() => {
+        if (liveControlsReady) {
+            ttsService.stop();
+            setPreviewSpeaking(false);
+        }
+    }, [liveControlsReady]);
+
+    useEffect(() => {
+        return () => {
+            ttsService.stop();
+        };
+    }, []);
 
     if (!itinerary) return null;
 
@@ -30,7 +56,6 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
     if (steps.length === 0) return null;
 
     const nav = computeNavigationTargets(itinerary, activeStep);
-    const liveControlsReady = isWebRTCConnected && Boolean(sendStepControlAction);
 
     const displayedIndex =
         nav.currentIndex !== null
@@ -50,6 +75,49 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
         const ok = await sendStepControlAction(action);
         if (!ok) {
             setControlError('Could not send command to the active voice session.');
+        }
+    };
+
+    const handleToggleMute = () => {
+        const nextMuted = !isMuted;
+        setMuted(nextMuted);
+        ttsService.setMuted(nextMuted);
+        if (nextMuted) {
+            setPreviewSpeaking(false);
+        }
+    };
+
+    const handlePreviewListen = () => {
+        if (!displayedItem || liveControlsReady) return;
+        if (previewSpeaking) {
+            ttsService.stop();
+            setPreviewSpeaking(false);
+            return;
+        }
+        const lang: Language =
+            i18n.language === 'en' || i18n.language === 'ar' || i18n.language === 'fr'
+                ? i18n.language
+                : 'fr';
+        const step = displayedItem.step;
+        const summary =
+            lang === 'fr'
+                ? `Étape ${step.index + 1} : ${step.poi.name}. De ${step.arrival} à ${step.departure}, durée ${step.visit_minutes} minutes.`
+                : lang === 'ar'
+                    ? `المحطة ${step.index + 1}: ${step.poi.name}. من ${step.arrival} إلى ${step.departure}، المدة ${step.visit_minutes} دقيقة.`
+                    : `Stop ${step.index + 1}: ${step.poi.name}. From ${step.arrival} to ${step.departure}, ${step.visit_minutes} minutes.`;
+
+        const started = ttsService.speak(summary, {
+            lang,
+            onStart: () => setPreviewSpeaking(true),
+            onEnd: () => setPreviewSpeaking(false),
+            onError: () => setPreviewSpeaking(false),
+        });
+        if (!started && isMuted) {
+            setControlError('Audio is muted. Unmute to hear local preview narration.');
+        } else if (!started && !ttsService.isSupported()) {
+            setControlError('Browser speech synthesis is unavailable on this device.');
+        } else {
+            setControlError(null);
         }
     };
 
@@ -103,8 +171,56 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
                     </Text>
                 </View>
 
-                {/* Navigation buttons */}
+                {/* Navigation & Audio controls */}
                 <View className="flex-row items-center gap-2">
+                    <TouchableOpacity
+                        onPress={handleToggleMute}
+                        activeOpacity={0.8}
+                        className="p-2 rounded-xl border border-white/10"
+                        style={{
+                            backgroundColor: isMuted
+                                ? 'rgba(239, 68, 68, 0.16)'
+                                : 'rgba(30, 41, 59, 0.9)',
+                            borderColor: isMuted
+                                ? 'rgba(239, 68, 68, 0.35)'
+                                : 'rgba(255, 255, 255, 0.1)',
+                        }}
+                    >
+                        {isMuted ? (
+                            <VolumeX size={15} color="#f87171" />
+                        ) : (
+                            <Volume2 size={15} color="#e2e8f0" />
+                        )}
+                    </TouchableOpacity>
+
+                    {!liveControlsReady && displayedItem && ttsService.isSupported() && (
+                        <TouchableOpacity
+                            onPress={handlePreviewListen}
+                            activeOpacity={0.8}
+                            className="px-2.5 py-2 rounded-xl border flex-row items-center"
+                            style={{
+                                backgroundColor: previewSpeaking
+                                    ? 'rgba(239, 68, 68, 0.18)'
+                                    : 'rgba(14, 165, 233, 0.16)',
+                                borderColor: previewSpeaking
+                                    ? 'rgba(239, 68, 68, 0.4)'
+                                    : 'rgba(56, 189, 248, 0.35)',
+                            }}
+                        >
+                            {previewSpeaking ? (
+                                <Square size={12} color="#f87171" />
+                            ) : (
+                                <Volume2 size={13} color="#38bdf8" />
+                            )}
+                            <Text
+                                className="text-xs font-semibold ml-1"
+                                style={{ color: previewSpeaking ? '#fca5a5' : '#bae6fd' }}
+                            >
+                                {previewSpeaking ? 'Stop' : 'Listen'}
+                            </Text>
+                        </TouchableOpacity>
+                    )}
+
                     <TouchableOpacity
                         onPress={() => void handleControl('previous')}
                         disabled={!canPrev}
@@ -159,7 +275,7 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
 
             {!liveControlsReady && (
                 <Text className="text-slate-400 text-[11px] mt-2">
-                    Live voice controls require an active WebRTC session on Home. Click any stop on the map or list to preview it locally.
+                    Live voice controls require an active WebRTC session on Home. Click any stop to preview locally{ttsService.isSupported() ? ' or tap Listen for browser voice preview' : ''}.
                 </Text>
             )}
             {controlError && (

@@ -8,6 +8,7 @@ import {
     type AvatarDebugSnapshot,
     type MapSide,
 } from '../utils/avatarAnimation';
+import { subscribeSpeakingActivity } from '../utils/speechChannel';
 
 export interface GuideAvatarProps {
     width?: number | `${number}%`;
@@ -60,13 +61,25 @@ export default function GuideAvatar({
         controllerRef.current.trigger(avatarGesture, avatarGestureEventId);
     }, [avatarGesture, avatarGestureEventId]);
 
-    // Development-only diagnostic hook for automated visual checks (never alters normal UI)
+    // Sync speaking onset/offset transitions from speechChannel (never per audio frame)
+    useEffect(() => {
+        return subscribeSpeakingActivity((active) => {
+            const store = useGuideStore.getState();
+            store.setAudioSpeaking(active);
+            if (active && store.avatarInteractionState === 'idle') {
+                store.setAvatarInteractionState('speaking');
+            } else if (!active && store.avatarInteractionState === 'speaking') {
+                store.setAvatarInteractionState('idle');
+            }
+        });
+    }, []);
+
+    // Development-only diagnostic hook (never activated by query param alone in production)
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        const enabled =
-            (typeof __DEV__ !== 'undefined' && __DEV__) ||
-            window.location.search.includes('avatarDebug=1');
-        if (!enabled) return;
+        const devBuild = typeof __DEV__ !== 'undefined' && __DEV__;
+        const explicitlyEnabled = process.env.EXPO_PUBLIC_ENABLE_AVATAR_DEBUG === 'true';
+        if (!devBuild && !explicitlyEnabled) return;
 
         const handle: AvatarDebugHandle = {
             trigger: (gesture, eventId = null) => controllerRef.current.trigger(gesture, eventId),

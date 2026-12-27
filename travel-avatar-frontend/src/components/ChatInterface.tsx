@@ -8,6 +8,7 @@ import {
     MapPin,
     MessageSquare,
     Mic,
+    Volume2,
     X,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef } from 'react';
@@ -18,7 +19,10 @@ import {
     TouchableOpacity,
     View
 } from 'react-native';
+import { ttsService } from '../services/ttsService';
+import { useGuideStore } from '../stores/guideStore';
 import { useThemeColors } from '../stores/themeStore';
+import type { Language } from '../types/messages';
 
 interface Message {
     id: string;
@@ -195,7 +199,23 @@ function MessageBubble({
     colors: any;
     isDark: boolean;
 }) {
+    const { i18n } = useTranslation();
+    const isWebRTCConnected = useGuideStore((s) => s.isWebRTCConnected);
     const isUser = message.role === 'user';
+    const cleanText = message.content.replace(
+        /^👤 You: |^🤖 AI GUIDE: |^✅ AI GUIDE: |^🤖 Assistant: |^✅ Assistant: /,
+        ''
+    );
+    const canReplayLocal =
+        !isUser && message.isComplete !== false && !isWebRTCConnected && ttsService.isSupported();
+
+    const handleReplay = () => {
+        const lang: Language =
+            i18n.language === 'en' || i18n.language === 'ar' || i18n.language === 'fr'
+                ? i18n.language
+                : 'fr';
+        ttsService.speak(cleanText, { lang });
+    };
 
     return (
         <View
@@ -215,7 +235,7 @@ function MessageBubble({
                 elevation: 2,
             }}
         >
-            <View className="flex-row items-center mb-2 opacity-80">
+            <View className="flex-row items-center justify-between mb-2 opacity-80">
                 <Text
                     style={{
                         color: isUser ? 'rgba(255,255,255,0.9)' : colors.accent.primary,
@@ -226,6 +246,11 @@ function MessageBubble({
                 >
                     {isUser ? 'YOU' : 'AI GUIDE'}
                 </Text>
+                {canReplayLocal && (
+                    <TouchableOpacity onPress={handleReplay} activeOpacity={0.7} className="p-1">
+                        <Volume2 size={14} color={colors.accent.primary} />
+                    </TouchableOpacity>
+                )}
             </View>
 
             <Text
@@ -235,7 +260,7 @@ function MessageBubble({
                 }}
                 className="text-[15px]"
             >
-                {message.content.replace(/^👤 You: |^🤖 AI GUIDE: |^✅ AI GUIDE: |^🤖 Assistant: |^✅ Assistant: /, '')}
+                {cleanText}
             </Text>
 
             {/* Location Cards */}

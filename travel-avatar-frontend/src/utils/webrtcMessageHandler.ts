@@ -81,7 +81,8 @@ export function dispatchServerMessage(raw: unknown, store: GuideState): Dispatch
         }
 
         case MessageType.LlmComplete: {
-            if (store.avatarInteractionState !== 'guiding') {
+            // Do not treat llm_complete as proof audio playback finished.
+            if (store.avatarInteractionState !== 'guiding' && !store.isAudioSpeaking) {
                 store.setAvatarInteractionState('idle');
             }
             return { handled: true, type: raw.type };
