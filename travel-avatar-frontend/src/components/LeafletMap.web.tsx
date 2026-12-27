@@ -99,7 +99,9 @@ export default function UniversalMap({
     const stepMarkersRef = useRef<Map<number, LeafletMarker>>(new Map());
     const lastFittedItineraryIdRef = useRef<string | null>(null);
     const lastLandmarkIdRef = useRef<string | null>(null);
+    const tileErrorCountRef = useRef(0);
     const [isLoaded, setIsLoaded] = useState(false);
+    const [tileError, setTileError] = useState(false);
 
     const fitAllActiveBounds = useCallback(() => {
         const map = mapInstanceRef.current;
@@ -147,12 +149,23 @@ export default function UniversalMap({
                 attributionControl: false,
             }).setView(MOROCCO_CENTER, MOROCCO_ZOOM);
 
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution:
-                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-                subdomains: 'abcd',
+                    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
                 maxZoom: 19,
-            }).addTo(map);
+                crossOrigin: true,
+            });
+            tiles.on('tileerror', () => {
+                tileErrorCountRef.current += 1;
+                if (tileErrorCountRef.current >= 2) {
+                    setTileError(true);
+                }
+            });
+            tiles.on('tileload', () => {
+                tileErrorCountRef.current = 0;
+                setTileError(false);
+            });
+            tiles.addTo(map);
 
             L.control.zoom({ position: 'bottomright' }).addTo(map);
             L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
@@ -423,6 +436,27 @@ export default function UniversalMap({
                     backgroundColor: '#0f172a',
                 }}
             />
+            {isLoaded && tileError && (
+                <View
+                    style={{
+                        position: 'absolute',
+                        top: 14,
+                        left: 14,
+                        zIndex: 600,
+                        backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                        borderColor: 'rgba(245, 158, 11, 0.45)',
+                        borderWidth: 1,
+                        borderRadius: 12,
+                        paddingHorizontal: 12,
+                        paddingVertical: 7,
+                        maxWidth: 260,
+                    }}
+                >
+                    <Text style={{ color: '#fde68a', fontSize: 11, fontWeight: '600' }}>
+                        {i18n.t('map.tileLoadError', 'Map tiles temporarily unavailable.')}
+                    </Text>
+                </View>
+            )}
             {isLoaded && (
                 <TouchableOpacity
                     onPress={fitAllActiveBounds}
@@ -712,7 +746,7 @@ function createPopupContent(dest: MapDestination) {
                     <div style="font-family: system-ui, -apple-system, sans-serif; font-size: 12px; color: #94a3b8;">${escapeHtml(dest.desc || '')}</div>
                 </div>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=${dest.lat},${dest.lng}"
+            <a href="https://www.openstreetmap.org/?mlat=${dest.lat}&mlon=${dest.lng}#map=15/${dest.lat}/${dest.lng}"
                target="_blank"
                rel="noopener noreferrer"
                style="
@@ -728,7 +762,7 @@ function createPopupContent(dest: MapDestination) {
                 text-decoration: none;
                 margin-top: 8px;
             ">
-                Open in Google Maps ↗
+                ${escapeHtml(i18n.t('map.openInOsm', 'Open in OpenStreetMap ↗'))}
             </a>
         </div>
     `;
