@@ -48,6 +48,21 @@ const DEFAULT_BCP47: Record<Language, string> = {
     ar: 'ar-SA',
 };
 
+const MASCULINE_VOICE_RE =
+    /\b(male|masculine|homme|paul|henri|thomas|alain|remy|rémy|claude|nicolas|antoine|david|mark|george|daniel|guy|andrew|brian|alex|james|ryan|christopher|naayf|hamed|shakir|maged|tarik|tariq|majed|malek)\b/i;
+
+const FEMININE_VOICE_RE =
+    /\b(female|feminine|femme|woman|hortense|denise|julie|eloise|celine|virginie|zira|samantha|sara|sarah|aria|jenny|sonia|libby|hazel|susan|salma|zariyah|laila|mariam|hoda)\b/i;
+
+function pickPreferredVoice(candidates: SpeechVoiceLike[]): SpeechVoiceLike | null {
+    if (candidates.length === 0) return null;
+    const masculine = candidates.find((v) => MASCULINE_VOICE_RE.test(v.name));
+    if (masculine) return masculine;
+    const nonFeminine = candidates.find((v) => !FEMININE_VOICE_RE.test(v.name));
+    if (nonFeminine) return nonFeminine;
+    return candidates[0];
+}
+
 function createBrowserBackend(): SpeechBackend | null {
     if (
         typeof window === 'undefined' ||
@@ -120,10 +135,12 @@ export class BrowserTTSService {
         if (list.length === 0) return null;
         const prefs = LANG_PREFIX_PREFERENCES[lang] ?? [lang];
         for (const prefix of prefs) {
-            const exact = list.find((v) => v.lang.toLowerCase() === prefix);
-            if (exact) return exact;
-            const match = list.find((v) => v.lang.toLowerCase().startsWith(prefix));
-            if (match) return match;
+            const exact = list.filter((v) => v.lang.toLowerCase() === prefix);
+            const pickedExact = pickPreferredVoice(exact);
+            if (pickedExact) return pickedExact;
+            const match = list.filter((v) => v.lang.toLowerCase().startsWith(prefix));
+            const pickedMatch = pickPreferredVoice(match);
+            if (pickedMatch) return pickedMatch;
         }
         return null;
     }

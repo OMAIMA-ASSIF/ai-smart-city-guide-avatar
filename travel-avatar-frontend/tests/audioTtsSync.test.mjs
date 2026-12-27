@@ -155,6 +155,30 @@ describe('BrowserTTSService — fallback, mutual exclusion and languages', () =>
         assert.equal(tts.selectVoice('ar', []), null);
     });
 
+    it('prefers masculine voices over feminine voices for fr, en and ar and falls back gracefully', () => {
+        const voices = [
+            { lang: 'fr-FR', name: 'Microsoft Hortense - French (Female)' },
+            { lang: 'fr-FR', name: 'Microsoft Paul - French' },
+            { lang: 'en-US', name: 'Samantha' },
+            { lang: 'en-US', name: 'Microsoft David - English' },
+            { lang: 'ar-SA', name: 'Microsoft Zariyah' },
+            { lang: 'ar-SA', name: 'Microsoft Hamed' },
+        ];
+        const tts = new ttsMod.BrowserTTSService({
+            backend: createFakeSpeechBackend(voices),
+            isLiveBlocked: () => false,
+            onLevel: () => {},
+        });
+        assert.equal(tts.selectVoice('fr').name, 'Microsoft Paul - French');
+        assert.equal(tts.selectVoice('en').name, 'Microsoft David - English');
+        assert.equal(tts.selectVoice('ar').name, 'Microsoft Hamed');
+        // Fallback when only feminine voices exist
+        assert.equal(
+            tts.selectVoice('fr', [{ lang: 'fr-FR', name: 'Microsoft Hortense' }]).name,
+            'Microsoft Hortense'
+        );
+    });
+
     it('supports speak, replay, stop and mute and blocks playback during live audio', () => {
         const fake = createFakeSpeechBackend([{ lang: 'fr-FR', name: 'Amelie' }]);
         const levels = [];
