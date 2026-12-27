@@ -21,10 +21,11 @@ from src.knowledge.lang import LANG_PROFILES
 from .langgraph_processor import LanggraphProcessor
 from src.rag.graph import create_workflow_graph
 
-# Voix Cartesia par langue ; les profils M2 peuvent en fournir une explicite.
+# Voix Cartesia masculines verifiees (sonic-3) par langue ; surchargeables via CARTESIA_VOICE_<LANG>.
 VOICE_IDS = {
-    "en": "e07c00bc-4134-4eae-9ea4-1a55fb45746b",
-    "fr": "a8a1eb38-5f15-4c1d-8722-7ac0f329727d",
+    "fr": "fbc431c6-7d79-4ef5-b1bb-aab9f579c690",  # Younes - Clear Helper (masculine, fr)
+    "en": "1fcd23d0-bf12-4896-8f60-4f21ef5c9b98",  # Austin - Conversational Guide (masculine, en)
+    "ar": "db873303-3a70-4d9d-867a-0d70a6377195",  # Tariq - Wise Advisor (masculine, ar)
 }
 
 
@@ -73,9 +74,10 @@ class ServiceFactory:
     def create_tts_service(language: str = "en"):
         """Create TTS service and voice for the requested language (profile M2)."""
         profile = _language_profile(language)
+        env_voice = (os.getenv(f"CARTESIA_VOICE_{profile.code.upper()}") or "").strip()
         voice_id = (
-            profile.voice_id
-            or os.getenv(f"CARTESIA_VOICE_{profile.code.upper()}")
+            env_voice
+            or profile.voice_id
             or VOICE_IDS.get(profile.code)
             or VOICE_IDS["en"]
         )
