@@ -407,7 +407,6 @@ export default function ProfilScreen() {
 
                 <ScrollView
                     contentContainerStyle={{ paddingVertical: 40 }}
-                    style={{ marginLeft: 240 }}
                 >
                     <View style={{ maxWidth: 1000, paddingHorizontal: 60, alignSelf: 'center', width: '100%' }}>
                         <View className="flex-row items-center justify-between mb-10">

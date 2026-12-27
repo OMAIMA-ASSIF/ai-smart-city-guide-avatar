@@ -176,16 +176,13 @@ function DesktopSidebar({ currentPath }: DesktopSidebarProps) {
 
     return (
         <View
-            className="w-72 px-5 py-8"
+            className="w-64 xl:w-72 shrink-0 px-5 py-7"
             style={[
                 { backgroundColor: 'rgba(2, 6, 23, 0.95)' }, // Deep dark background
                 Platform.OS === 'web' ? {
-                    position: 'absolute',
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    zIndex: 50,
-                    borderRight: '1px solid rgba(255,255,255,0.05)',
+                    height: '100%',
+                    zIndex: 40,
+                    borderInlineEnd: '1px solid rgba(255,255,255,0.06)',
                     backdropFilter: 'blur(20px)',
                 } as any : { borderRightWidth: 1, borderRightColor: colors.border.subtle },
             ]}
@@ -302,9 +299,9 @@ export default function ProtectedLayout() {
         return (
             <>
                 <StatusBar style={isDark ? 'light' : 'dark'} />
-                <View className="flex-1 flex-row" style={{ backgroundColor: '#020617' }}>
+                <View className="flex-1 flex-row" style={{ backgroundColor: '#020617', height: '100%' }}>
                     <DesktopSidebar currentPath={pathname} />
-                    <View style={{ marginLeft: 288, flex: 1 }}>
+                    <View style={{ flex: 1, minWidth: 0, height: '100%' }}>
                         <Tabs
                             screenOptions={{
                                 headerShown: false,

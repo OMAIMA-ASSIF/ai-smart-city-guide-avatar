@@ -91,7 +91,7 @@ export default function HomeScreen() {
     }, [context]);
 
     const buttonScale = useRef(new Animated.Value(1)).current;
-    const { isDesktop, isTablet, width } = useResponsive();
+    const { isDesktop, isTablet, width, height } = useResponsive();
     const avatarSize = useAvatarSize();
     const avatarRef = useRef<WebRTCAvatarViewRef>(null);
     const currentLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
@@ -248,6 +248,13 @@ export default function HomeScreen() {
     // DESKTOP LAYOUT
     // =========================================================================
     if (isDesktop) {
+        const hasRightPanel = Boolean(showChat || itinerary);
+        const sidebarW = width >= 1280 ? 288 : 256;
+        const rightPanelW = hasRightPanel ? (width >= 1280 ? 400 : 350) : 0;
+        const availW = Math.max(260, width - sidebarW - rightPanelW - 64);
+        const availH = Math.max(260, height - 220);
+        const desktopAvatarSize = Math.min(500, Math.floor(Math.min(availW, availH)));
+
         return (
             <View className="flex-1 overflow-hidden" style={{ backgroundColor: colors.bg.primary }}>
                 {/* Premium Background */}
@@ -263,15 +270,12 @@ export default function HomeScreen() {
                 </View>
 
                 {/* Main Container */}
-                <View
-                    className="flex-1 flex-row relative z-10"
-                    style={{ marginLeft: 240 }}
-                >
+                <View className="flex-1 flex-row relative z-10" style={{ height: '100%' }}>
                     {/* Left Panel - Avatar */}
-                    <View className="flex-1 items-center justify-center p-8">
+                    <View className="flex-1 items-center justify-center p-5" style={{ minWidth: 0 }}>
                         {/* Status Bar */}
                         <View
-                            className="w-full max-w-4xl flex-row items-center justify-between mb-8 px-6 py-3 rounded-full backdrop-blur-md"
+                            className="w-full max-w-2xl flex-row items-center justify-between mb-4 px-5 py-2.5 rounded-full backdrop-blur-md"
                             style={{
                                 backgroundColor: isDark ? 'rgba(15, 23, 42, 0.4)' : 'rgba(255, 255, 255, 0.6)',
                                 borderColor: colors.border.subtle
@@ -320,8 +324,8 @@ export default function HomeScreen() {
                         >
                             <WebRTCAvatarView
                                 ref={avatarRef}
-                                width={600}
-                                height={600}
+                                width={desktopAvatarSize}
+                                height={desktopAvatarSize}
                                 mapSide="right"
                                 onConnectionChange={handleConnectionChange}
                                 onMessagesChange={setWebRTCMessages}
@@ -330,23 +334,23 @@ export default function HomeScreen() {
 
                             {/* Overlay Gradient at bottom for better integration */}
                             <View
-                                className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
+                                className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none"
                                 style={{
                                     background: isDark
-                                        ? 'linear-gradient(to top, #020617 0%, transparent 100%)'
+                                        ? 'linear-gradient(to top, rgba(2, 6, 23, 0.7) 0%, transparent 100%)'
                                         : 'linear-gradient(to top, #ffffff 0%, transparent 100%)'
                                 } as any}
                             />
                         </View>
 
                         {/* Controls */}
-                        <View className="mt-12 items-center">
+                        <View className="mt-5 items-center">
                             <Animated.View style={{ transform: [{ scale: buttonScale }] }}>
                                 <TouchableOpacity
                                     onPress={handleStartAudio}
                                     disabled={isConnecting}
                                     activeOpacity={0.9}
-                                    className="flex-row items-center px-10 py-5 rounded-2xl group relative overflow-hidden"
+                                    className="flex-row items-center px-9 py-4 rounded-2xl group relative overflow-hidden"
                                     style={[
                                         {
                                             backgroundColor: showStop
@@ -381,10 +385,13 @@ export default function HomeScreen() {
                     </View>
 
                     {/* Right Panel - Chat Panel (or synchronized Map when an itinerary is active) */}
-                    {(showChat || itinerary) && (
+                    {hasRightPanel && (
                         <View
-                            className="w-[450px] relative"
+                            className="relative shrink-0"
                             style={{
+                                width: rightPanelW,
+                                height: '100%',
+                                overflow: 'hidden',
                                 borderLeftWidth: 1,
                                 borderLeftColor: colors.border.subtle,
                                 backgroundColor: isDark ? 'rgba(6, 12, 32, 0.65)' : 'rgba(255, 255, 255, 0.65)',

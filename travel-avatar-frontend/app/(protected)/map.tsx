@@ -330,19 +330,19 @@ export default function MapScreen() {
                     <View className="absolute bottom-[-20%] left-[-10%] w-[800px] h-[800px] rounded-full opacity-5 bg-sky-600 blur-[150px]" />
                 </View>
 
-                <View className="flex-1 flex-row relative z-10">
+                <View className="flex-1 flex-row relative z-10" style={{ height: '100%' }}>
                     {/* Map Column */}
-                    <View className="flex-1 p-6 flex-col">
-                        <View className="flex-row items-center justify-between mb-4 z-20 gap-4">
-                            <View className="flex-row items-center">
+                    <View className="flex-1 p-5 flex-col" style={{ minWidth: 0 }}>
+                        <View className="flex-row flex-wrap items-center justify-between mb-4 z-20 gap-3">
+                            <View className="flex-row items-center shrink-0">
                                 <View
-                                    className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
+                                    className="w-10 h-10 rounded-2xl items-center justify-center mr-3"
                                     style={{ backgroundColor: '#0ea5e9' }}
                                 >
-                                    <Compass size={22} color="white" />
+                                    <Compass size={20} color="white" />
                                 </View>
                                 <View>
-                                    <Text className="text-white text-2xl font-bold tracking-tight">
+                                    <Text className="text-white text-xl font-bold tracking-tight">
                                         {t('nav.explore')}
                                     </Text>
                                     <Text className="text-slate-400 text-xs mt-0.5 font-medium">
@@ -353,10 +353,12 @@ export default function MapScreen() {
                                 </View>
                             </View>
 
-                            <View className="flex-row items-center gap-3">
+                            <View className="flex-row items-center gap-2 flex-1 justify-end" style={{ minWidth: 260 }}>
                                 <View
-                                    className="flex-row items-center px-3.5 py-2.5 rounded-2xl w-72"
+                                    className="flex-row items-center px-3 py-2 rounded-2xl flex-1"
                                     style={{
+                                        minWidth: 160,
+                                        maxWidth: 250,
                                         backgroundColor: 'rgba(15, 23, 42, 0.65)',
                                         borderWidth: 1,
                                         borderColor: isSearchFocused
@@ -455,11 +457,12 @@ export default function MapScreen() {
 
                     {/* Right Sidebar */}
                     <View
-                        className="w-80 py-6 px-5"
+                        className="w-80 shrink-0 py-5 px-4"
                         style={{
                             borderLeftWidth: 1,
                             borderLeftColor: 'rgba(255,255,255,0.06)',
                             backgroundColor: 'rgba(15, 23, 42, 0.45)',
+                            height: '100%',
                         }}
                     >
                         {showGuideAvatar && (
@@ -535,16 +538,39 @@ export default function MapScreen() {
                                 {t('nav.explore')}
                             </Text>
                         </View>
-                        <TouchableOpacity
-                            onPress={() => setShowPreferencesModal(true)}
-                            className="px-3.5 py-2 rounded-xl flex-row items-center"
-                            style={{ backgroundColor: '#0ea5e9' }}
-                        >
-                            <SlidersHorizontal size={15} color="white" />
-                            <Text className="text-white font-bold text-xs ml-1.5">
-                                {t('map.planTrip', 'Plan Trip')}
-                            </Text>
-                        </TouchableOpacity>
+                        <View className="flex-row items-center gap-2">
+                            <TouchableOpacity
+                                onPress={() => setShowGuideAvatar((v) => !v)}
+                                activeOpacity={0.85}
+                                className="px-3 py-2 rounded-xl flex-row items-center border"
+                                style={{
+                                    backgroundColor: showGuideAvatar
+                                        ? 'rgba(14, 165, 233, 0.2)'
+                                        : 'rgba(15, 23, 42, 0.65)',
+                                    borderColor: showGuideAvatar
+                                        ? '#38bdf8'
+                                        : 'rgba(255,255,255,0.1)',
+                                }}
+                            >
+                                <User size={14} color={showGuideAvatar ? '#e0f2fe' : '#94a3b8'} />
+                                <Text
+                                    className="font-semibold text-xs ml-1"
+                                    style={{ color: showGuideAvatar ? '#e0f2fe' : '#cbd5e1' }}
+                                >
+                                    {t('map.guide', 'Guide')}
+                                </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={() => setShowPreferencesModal(true)}
+                                className="px-3.5 py-2 rounded-xl flex-row items-center"
+                                style={{ backgroundColor: '#0ea5e9' }}
+                            >
+                                <SlidersHorizontal size={15} color="white" />
+                                <Text className="text-white font-bold text-xs ml-1.5">
+                                    {t('map.planTrip', 'Plan Trip')}
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
 
                     <View className="flex-row items-center p-3.5 rounded-2xl mb-4 bg-slate-900/60 border border-white/10">
