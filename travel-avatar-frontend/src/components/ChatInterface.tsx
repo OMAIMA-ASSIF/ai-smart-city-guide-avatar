@@ -23,6 +23,7 @@ import { ttsService } from '../services/ttsService';
 import { useGuideStore } from '../stores/guideStore';
 import { useThemeColors } from '../stores/themeStore';
 import type { Language } from '../types/messages';
+import LandmarkResultCard from './LandmarkResultCard';
 
 interface Message {
     id: string;
@@ -57,6 +58,8 @@ export default function ChatInterface({
     const { t } = useTranslation();
     const { colors, isDark } = useThemeColors();
     const scrollViewRef = useRef<ScrollView>(null);
+    const landmarkResult = useGuideStore((s) => s.landmarkResult);
+    const setLandmarkResult = useGuideStore((s) => s.setLandmarkResult);
 
     const scrollToBottom = useCallback(() => {
         setTimeout(() => {
@@ -118,6 +121,25 @@ export default function ChatInterface({
                     </TouchableOpacity>
                 )}
             </View>
+
+            {/* M1 Landmark Recognition Result */}
+            {landmarkResult && (
+                <View className="px-5 pt-3">
+                    <LandmarkResultCard
+                        result={landmarkResult}
+                        compact
+                        onViewOnMap={(lm) =>
+                            onNavigateToMap?.({
+                                name: lm.name,
+                                lat: lm.lat,
+                                lng: lm.lng,
+                                desc: lm.city,
+                            })
+                        }
+                        onDismiss={() => setLandmarkResult(null)}
+                    />
+                </View>
+            )}
 
             {/* Chat Container */}
             <ScrollView

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import GuideAvatar from '../../src/components/GuideAvatar';
 import ItineraryPanel from '../../src/components/ItineraryPanel';
+import LandmarkResultCard from '../../src/components/LandmarkResultCard';
 import LeafletMap, { MapDestination, MOROCCO_DESTINATIONS } from '../../src/components/LeafletMap';
 import PreferencesModal from '../../src/components/PreferencesModal';
 import TourControlBar from '../../src/components/TourControlBar';
@@ -49,6 +50,7 @@ export default function MapScreen() {
     const activeStep = useGuideStore((s) => s.activeStep);
     const completedStepIndices = useGuideStore((s) => s.completedStepIndices);
     const landmarkResult = useGuideStore((s) => s.landmarkResult);
+    const setLandmarkResult = useGuideStore((s) => s.setLandmarkResult);
     const geocodeLocations = useGuideStore((s) => s.geocodeLocations);
     const isWebRTCConnected = useGuideStore((s) => s.isWebRTCConnected);
     const sendStepControlAction = useGuideStore((s) => s.sendStepControlAction);
@@ -463,6 +465,16 @@ export default function MapScreen() {
                                 <GuideAvatar width="100%" height={220} mapSide="left" />
                             </View>
                         )}
+                        {landmarkResult && (
+                            <View className="mb-3">
+                                <LandmarkResultCard
+                                    result={landmarkResult}
+                                    compact
+                                    onViewOnMap={() => setRecenterTrigger((n) => n + 1)}
+                                    onDismiss={() => setLandmarkResult(null)}
+                                />
+                            </View>
+                        )}
                         {renderSidebarTabs()}
                         <ScrollView showsVerticalScrollIndicator={false}>
                             {sidebarTab === 'itinerary' ? (
@@ -550,6 +562,17 @@ export default function MapScreen() {
                             }}
                         >
                             <GuideAvatar width="100%" height={220} mapSide="right" />
+                        </View>
+                    )}
+
+                    {landmarkResult && (
+                        <View className="mb-4">
+                            <LandmarkResultCard
+                                result={landmarkResult}
+                                compact
+                                onViewOnMap={() => setRecenterTrigger((n) => n + 1)}
+                                onDismiss={() => setLandmarkResult(null)}
+                            />
                         </View>
                     )}
 
