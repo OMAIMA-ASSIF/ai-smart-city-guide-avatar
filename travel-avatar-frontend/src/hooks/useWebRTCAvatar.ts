@@ -330,7 +330,16 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     // --------------------------------------------------------------------------
 
     useEffect(() => {
+        useGuideStore.getState().setWebRTCBridge({
+            isConnected: connectionState === 'connected' && !isMockMode,
+            sendStepControl,
+            sendPreferences,
+        });
+    }, [connectionState, isMockMode, sendStepControl, sendPreferences]);
+
+    useEffect(() => {
         return () => {
+            useGuideStore.getState().clearWebRTCBridge();
             cleanup();
         };
     }, [cleanup]);

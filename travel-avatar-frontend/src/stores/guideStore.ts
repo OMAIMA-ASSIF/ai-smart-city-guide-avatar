@@ -11,6 +11,8 @@ import type {
     StepFocusPayload,
 } from '../types/messages';
 
+import type { StepControlAction } from '../utils/webrtcMessages';
+
 export type AvatarInteractionState =
     | 'idle'
     | 'listening'
@@ -30,6 +32,9 @@ export interface GuideStoreData {
     avatarGesture: Gesture;
     avatarInteractionState: AvatarInteractionState;
     preferences: Preferences | null;
+    isWebRTCConnected: boolean;
+    sendStepControlAction: ((action: StepControlAction, index?: number) => Promise<boolean>) | null;
+    sendPreferencesAction: ((preferences: Preferences) => Promise<boolean>) | null;
 }
 
 export interface GuideStoreActions {
@@ -43,6 +48,12 @@ export interface GuideStoreActions {
     setAvatarGesture: (gesture: Gesture) => void;
     setAvatarInteractionState: (state: AvatarInteractionState) => void;
     setPreferences: (preferences: Preferences | null) => void;
+    setWebRTCBridge: (bridge: {
+        isConnected: boolean;
+        sendStepControl: ((action: StepControlAction, index?: number) => Promise<boolean>) | null;
+        sendPreferences: ((preferences: Preferences) => Promise<boolean>) | null;
+    }) => void;
+    clearWebRTCBridge: () => void;
     resetTourState: () => void;
     resetSession: (options?: { preservePreferences?: boolean }) => void;
 }
@@ -59,7 +70,10 @@ const INITIAL_TOUR_STATE: Pick<
     avatarInteractionState: 'idle',
 };
 
-const INITIAL_SESSION_STATE: Omit<GuideStoreData, 'preferences'> = {
+const INITIAL_SESSION_STATE: Omit<
+    GuideStoreData,
+    'preferences' | 'isWebRTCConnected' | 'sendStepControlAction' | 'sendPreferencesAction'
+> = {
     landmarkResult: null,
     sources: null,
     sourcesByAnswer: {},
@@ -72,6 +86,9 @@ const INITIAL_SESSION_STATE: Omit<GuideStoreData, 'preferences'> = {
 export const useGuideStore = create<GuideState>((set) => ({
     ...INITIAL_SESSION_STATE,
     preferences: null,
+    isWebRTCConnected: false,
+    sendStepControlAction: null,
+    sendPreferencesAction: null,
 
     setLandmarkResult: (result) =>
         set({
@@ -133,6 +150,20 @@ export const useGuideStore = create<GuideState>((set) => ({
     setAvatarInteractionState: (avatarInteractionState) => set({ avatarInteractionState }),
 
     setPreferences: (preferences) => set({ preferences }),
+
+    setWebRTCBridge: ({ isConnected, sendStepControl, sendPreferences }) =>
+        set({
+            isWebRTCConnected: isConnected,
+            sendStepControlAction: sendStepControl,
+            sendPreferencesAction: sendPreferences,
+        }),
+
+    clearWebRTCBridge: () =>
+        set({
+            isWebRTCConnected: false,
+            sendStepControlAction: null,
+            sendPreferencesAction: null,
+        }),
 
     resetTourState: () => set({ ...INITIAL_TOUR_STATE }),
 
