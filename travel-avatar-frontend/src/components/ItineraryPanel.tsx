@@ -10,6 +10,7 @@ import {
     Trash2,
 } from 'lucide-react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 import type { Itinerary } from '../types/itinerary';
 import type { Step, StepFocusPayload } from '../types/messages';
@@ -45,6 +46,7 @@ export default function ItineraryPanel({
     onOpenPreferences,
     onClearItinerary,
 }: ItineraryPanelProps) {
+    const { t } = useTranslation();
     if (!itinerary) {
         return (
             <View
@@ -55,10 +57,13 @@ export default function ItineraryPanel({
                     <Route size={22} color="#38bdf8" />
                 </View>
                 <Text className="text-white font-bold text-base mb-1.5">
-                    No active itinerary
+                    {t('tour.emptyTitle', 'No active itinerary')}
                 </Text>
                 <Text className="text-slate-400 text-xs leading-5 mb-5">
-                    Generate a personalized day-by-day route using your preferences, or ask the AI voice guide on the Home screen.
+                    {t(
+                        'tour.emptyDesc',
+                        'Generate a personalized day-by-day route using your preferences, or ask the AI voice guide on the Home screen.'
+                    )}
                 </Text>
                 <TouchableOpacity
                     onPress={onOpenPreferences}
@@ -67,7 +72,9 @@ export default function ItineraryPanel({
                     style={{ backgroundColor: '#0ea5e9' }}
                 >
                     <SlidersHorizontal size={16} color="#ffffff" />
-                    <Text className="text-white font-bold text-sm ml-2">Plan Trip</Text>
+                    <Text className="text-white font-bold text-sm ml-2">
+                        {t('map.planTrip', 'Plan Trip')}
+                    </Text>
                 </TouchableOpacity>
             </View>
         );
@@ -79,7 +86,9 @@ export default function ItineraryPanel({
         <View>
             {/* Header & actions */}
             <View className="flex-row items-center justify-between mb-3">
-                <Text className="text-white font-bold text-lg tracking-tight">Itinerary</Text>
+                <Text className="text-white font-bold text-lg tracking-tight">
+                    {t('tour.title', 'Itinerary')}
+                </Text>
                 <View className="flex-row items-center gap-2">
                     <TouchableOpacity
                         onPress={onOpenPreferences}
@@ -87,7 +96,9 @@ export default function ItineraryPanel({
                         className="px-2.5 py-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 flex-row items-center"
                     >
                         <SlidersHorizontal size={12} color="#38bdf8" />
-                        <Text className="text-sky-300 text-xs font-semibold ml-1">Edit</Text>
+                        <Text className="text-sky-300 text-xs font-semibold ml-1">
+                            {t('common.edit', 'Edit')}
+                        </Text>
                     </TouchableOpacity>
                     {onClearItinerary && (
                         <TouchableOpacity
@@ -112,28 +123,28 @@ export default function ItineraryPanel({
                         <Text className="text-white font-bold text-sm mt-1">
                             {summary.days}d
                         </Text>
-                        <Text className="text-slate-500 text-[10px]">Days</Text>
+                        <Text className="text-slate-500 text-[10px]">{t('tour.days', 'Days')}</Text>
                     </View>
                     <View className="items-center flex-1 border-l border-white/5">
                         <Clock size={14} color="#a78bfa" />
                         <Text className="text-white font-bold text-sm mt-1">
                             {formatDuration(summary.total_visit_min)}
                         </Text>
-                        <Text className="text-slate-500 text-[10px]">Visit</Text>
+                        <Text className="text-slate-500 text-[10px]">{t('tour.visit', 'Visit')}</Text>
                     </View>
                     <View className="items-center flex-1 border-l border-white/5">
                         <Navigation size={14} color="#34d399" />
                         <Text className="text-white font-bold text-sm mt-1">
                             {formatDuration(summary.total_travel_min)}
                         </Text>
-                        <Text className="text-slate-500 text-[10px]">Travel</Text>
+                        <Text className="text-slate-500 text-[10px]">{t('tour.travel', 'Travel')}</Text>
                     </View>
                     <View className="items-center flex-1 border-l border-white/5">
                         <MapPin size={14} color="#fbbf24" />
                         <Text className="text-white font-bold text-sm mt-1">
                             {summary.total_distance_km.toFixed(1)}
                         </Text>
-                        <Text className="text-slate-500 text-[10px]">km</Text>
+                        <Text className="text-slate-500 text-[10px]">{t('tour.km', 'km')}</Text>
                     </View>
                 </View>
             </View>
@@ -169,7 +180,7 @@ export default function ItineraryPanel({
                                 style={{ backgroundColor: dayColor }}
                             />
                             <Text className="text-white font-bold text-sm">
-                                Day {dayPlan.day + 1}
+                                {t('map.dayLabel', { day: dayPlan.day + 1 })}
                             </Text>
                             <Text className="text-slate-400 text-xs ml-2">
                                 {formatCityLabel(dayPlan.city_id)}
@@ -184,7 +195,7 @@ export default function ItineraryPanel({
                         {dayPlan.steps.length === 0 ? (
                             <View className="rounded-2xl p-3 border border-white/5 bg-slate-900/40">
                                 <Text className="text-slate-500 text-xs">
-                                    No stops scheduled for this day.
+                                    {t('tour.noStopsForDay', 'No stops scheduled for this day.')}
                                 </Text>
                             </View>
                         ) : (

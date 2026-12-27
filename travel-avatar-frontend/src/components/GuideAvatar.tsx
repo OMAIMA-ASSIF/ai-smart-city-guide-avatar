@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import Avatar3D from './Avatar3D';
 import { useGuideStore, type AvatarInteractionState } from '../stores/guideStore';
@@ -17,12 +18,12 @@ export interface GuideAvatarProps {
     showStatusBadge?: boolean;
 }
 
-const STATE_LABELS: Record<AvatarInteractionState, { label: string; color: string }> = {
-    idle: { label: 'Ready', color: '#94a3b8' },
-    listening: { label: 'Listening', color: '#38bdf8' },
-    thinking: { label: 'Thinking', color: '#a78bfa' },
-    speaking: { label: 'Speaking', color: '#34d399' },
-    guiding: { label: 'Guiding', color: '#fbbf24' },
+const STATE_LABELS: Record<AvatarInteractionState, { labelKey: string; fallback: string; color: string }> = {
+    idle: { labelKey: 'avatar.stateIdle', fallback: 'Ready', color: '#94a3b8' },
+    listening: { labelKey: 'avatar.stateListening', fallback: 'Listening', color: '#38bdf8' },
+    thinking: { labelKey: 'avatar.stateThinking', fallback: 'Thinking', color: '#a78bfa' },
+    speaking: { labelKey: 'avatar.stateSpeaking', fallback: 'Speaking', color: '#34d399' },
+    guiding: { labelKey: 'avatar.stateGuiding', fallback: 'Guiding', color: '#fbbf24' },
 };
 
 interface AvatarDebugHandle {
@@ -44,6 +45,7 @@ export default function GuideAvatar({
     mapSide = 'right',
     showStatusBadge = true,
 }: GuideAvatarProps) {
+    const { t } = useTranslation();
     const controllerRef = useRef(createAvatarController({ mapSide }));
     const avatarInteractionState = useGuideStore((s) => s.avatarInteractionState);
     const avatarGesture = useGuideStore((s) => s.avatarGesture);
@@ -133,7 +135,7 @@ export default function GuideAvatar({
                         }}
                     />
                     <Text style={{ color: '#e2e8f0', fontSize: 11, fontWeight: '600' }}>
-                        {badge.label}
+                        {t(badge.labelKey, badge.fallback)}
                     </Text>
                 </View>
             )}

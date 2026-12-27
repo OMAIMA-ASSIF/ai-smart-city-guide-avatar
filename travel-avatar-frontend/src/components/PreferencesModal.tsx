@@ -163,12 +163,12 @@ export default function PreferencesModal({
                     <View className="flex-row items-center justify-between px-6 py-4 border-b border-white/10">
                         <View>
                             <Text className="text-white text-lg font-bold">
-                                Travel Preferences
+                                {t('preferences.title', 'Travel Preferences')}
                             </Text>
                             <Text className="text-slate-400 text-xs mt-0.5">
                                 {isWebRTCConnected
-                                    ? 'Synced with active voice session'
-                                    : 'Generates itinerary via REST API'}
+                                    ? t('preferences.syncedWithVoice', 'Synced with active voice session')
+                                    : t('preferences.restMode', 'Generates itinerary via REST API')}
                             </Text>
                         </View>
                         <TouchableOpacity
@@ -182,7 +182,7 @@ export default function PreferencesModal({
                     <ScrollView className="px-6 py-4" showsVerticalScrollIndicator={false}>
                         {/* Cities */}
                         <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">
-                            Destinations
+                            {t('preferences.destinations', 'Destinations')}
                         </Text>
                         <View className="flex-row flex-wrap gap-2 mb-1">
                             {CATALOG_CITIES.map((city) => {
@@ -212,14 +212,16 @@ export default function PreferencesModal({
                             })}
                         </View>
                         {errors.city_ids && (
-                            <Text className="text-red-400 text-xs mb-3">{errors.city_ids}</Text>
+                            <Text className="text-red-400 text-xs mb-3">
+                                {t('preferences.errors.city_ids', errors.city_ids)}
+                            </Text>
                         )}
 
                         {/* Days, Hours, Start time */}
                         <View className="flex-row gap-3 mt-4 mb-1">
                             <View className="flex-1">
                                 <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">
-                                    Days
+                                    {t('preferences.days', 'Days')}
                                 </Text>
                                 <View className="flex-row items-center justify-between px-2 py-1.5 rounded-xl bg-slate-800/70 border border-white/10">
                                     <TouchableOpacity
@@ -242,7 +244,7 @@ export default function PreferencesModal({
 
                             <View className="flex-1">
                                 <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">
-                                    Hours / day
+                                    {t('preferences.hoursPerDay', 'Hours / day')}
                                 </Text>
                                 <TextInput
                                     value={form.hours_per_day}
@@ -256,7 +258,7 @@ export default function PreferencesModal({
 
                             <View className="flex-1">
                                 <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">
-                                    Start
+                                    {t('preferences.start', 'Start')}
                                 </Text>
                                 <TextInput
                                     value={form.start_time}
@@ -269,13 +271,17 @@ export default function PreferencesModal({
                         </View>
                         {(errors.days || errors.hours_per_day || errors.start_time) && (
                             <Text className="text-red-400 text-xs mb-3">
-                                {errors.days || errors.hours_per_day || errors.start_time}
+                                {errors.days
+                                    ? t('preferences.errors.days', errors.days)
+                                    : errors.hours_per_day
+                                        ? t('preferences.errors.hours_per_day', errors.hours_per_day)
+                                        : t('preferences.errors.start_time', errors.start_time)}
                             </Text>
                         )}
 
                         {/* Interests */}
                         <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider mt-4 mb-2">
-                            Interests
+                            {t('preferences.interests', 'Interests')}
                         </Text>
                         <View className="flex-row flex-wrap gap-2 mb-4">
                             {INTEREST_OPTIONS.map((interest) => {
@@ -307,7 +313,7 @@ export default function PreferencesModal({
 
                         {/* Pace & Transport */}
                         <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">
-                            Pace
+                            {t('preferences.pace', 'Pace')}
                         </Text>
                         <View className="flex-row gap-2 mb-4">
                             {PACE_OPTIONS.map((pace) => {
@@ -338,7 +344,7 @@ export default function PreferencesModal({
                         </View>
 
                         <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">
-                            Transport
+                            {t('preferences.transport', 'Transport')}
                         </Text>
                         <View className="flex-row gap-2 mb-4">
                             {TRANSPORT_OPTIONS.map((transport) => {
@@ -361,7 +367,7 @@ export default function PreferencesModal({
                                             className="text-xs font-semibold capitalize"
                                             style={{ color: selected ? '#d1fae5' : '#cbd5e1' }}
                                         >
-                                            {transport}
+                                            {t(`preferences.transportModes.${transport}`, transport)}
                                         </Text>
                                     </TouchableOpacity>
                                 );
@@ -370,7 +376,7 @@ export default function PreferencesModal({
 
                         {/* Accessibility */}
                         <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">
-                            Accessibility
+                            {t('preferences.accessibility', 'Accessibility')}
                         </Text>
                         <View className="gap-2 mb-3">
                             {[
@@ -428,13 +434,16 @@ export default function PreferencesModal({
                                     setForm((p) => ({ ...p, max_walk_km_per_day: v }))
                                 }
                                 keyboardType="numeric"
-                                placeholder="e.g., 5"
+                                placeholder={t('preferences.walkPlaceholder', 'e.g., 5')}
                                 placeholderTextColor="#64748b"
                                 className="px-3 py-2.5 rounded-xl bg-slate-800/70 border border-white/10 text-white text-sm"
                             />
                             {errors.max_walk_km_per_day && (
                                 <Text className="text-red-400 text-xs mt-1">
-                                    {errors.max_walk_km_per_day}
+                                    {t(
+                                        'preferences.errors.max_walk_km_per_day',
+                                        errors.max_walk_km_per_day
+                                    )}
                                 </Text>
                             )}
                         </View>
@@ -453,7 +462,9 @@ export default function PreferencesModal({
                             disabled={submitting}
                             className="flex-1 py-3 rounded-xl border border-white/10 bg-slate-800/60 items-center"
                         >
-                            <Text className="text-slate-300 font-semibold text-sm">Cancel</Text>
+                            <Text className="text-slate-300 font-semibold text-sm">
+                                {t('common.cancel', 'Cancel')}
+                            </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             onPress={() => void handleSubmit()}
@@ -465,7 +476,7 @@ export default function PreferencesModal({
                                 <ActivityIndicator size="small" color="#ffffff" />
                             ) : (
                                 <Text className="text-white font-bold text-sm">
-                                    Generate Itinerary
+                                    {t('preferences.generate', 'Generate Itinerary')}
                                 </Text>
                             )}
                         </TouchableOpacity>

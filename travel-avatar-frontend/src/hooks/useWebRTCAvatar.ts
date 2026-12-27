@@ -88,7 +88,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     // Connect Function
     // --------------------------------------------------------------------------
 
-    const connect = useCallback(async () => {
+    const connect = useCallback(async (languageOverride?: string) => {
+        const effectiveLanguage = languageOverride || language;
         // Don't attempt connection if WebRTC is not supported (Expo Go), default to mock mode
         if (!isSupported) {
             console.log('WebRTC not supported in this environment, switching to Mock Mode');
@@ -306,7 +307,7 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
 
             // Negotiate connection using authenticated user id as participant_id when available
             const participantId = useAuthStore.getState().user?.id || 'default';
-            await serviceRef.current.negotiate(language, participantId);
+            await serviceRef.current.negotiate(effectiveLanguage, participantId);
 
         } catch (err) {
             console.error('WebRTC connection error:', err);

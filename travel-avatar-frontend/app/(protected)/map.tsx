@@ -157,7 +157,12 @@ export default function MapScreen() {
         if (isWebRTCConnected && sendStepControlAction) {
             const sent = await sendStepControlAction('goto', step.index);
             if (!sent) {
-                setStepNotice('Could not send step selection to the active voice session.');
+                setStepNotice(
+                    t(
+                        'map.stepControlError',
+                        'Could not send step selection to the active voice session.'
+                    )
+                );
             }
             return;
         }
@@ -187,7 +192,7 @@ export default function MapScreen() {
                     className="text-xs font-bold ml-1.5"
                     style={{ color: sidebarTab === 'itinerary' ? '#e0f2fe' : '#94a3b8' }}
                 >
-                    Itinerary
+                    {t('map.itineraryTab', 'Itinerary')}
                 </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -203,7 +208,7 @@ export default function MapScreen() {
                     className="text-xs font-bold ml-1.5"
                     style={{ color: sidebarTab === 'places' ? '#e0f2fe' : '#94a3b8' }}
                 >
-                    Places ({filteredDestinations.length})
+                    {t('map.placesTab', { count: filteredDestinations.length })}
                 </Text>
             </TouchableOpacity>
         </View>
@@ -214,7 +219,10 @@ export default function MapScreen() {
             {usingFallbackCatalog && !specificLocation && (
                 <View className="rounded-xl px-3 py-2 mb-3 bg-amber-500/10 border border-amber-500/25">
                     <Text className="text-amber-200 text-[11px]">
-                        Offline fallback destinations shown (backend catalog unreachable).
+                        {t(
+                            'map.offlineFallback',
+                            'Offline fallback destinations shown (backend catalog unreachable).'
+                        )}
                     </Text>
                 </View>
             )}
@@ -397,7 +405,7 @@ export default function MapScreen() {
                                         className="font-semibold text-sm ml-1.5"
                                         style={{ color: showGuideAvatar ? '#e0f2fe' : '#cbd5e1' }}
                                     >
-                                        Guide
+                                        {t('map.guide', 'Guide')}
                                     </Text>
                                 </TouchableOpacity>
 
@@ -409,7 +417,7 @@ export default function MapScreen() {
                                 >
                                     <SlidersHorizontal size={16} color="white" />
                                     <Text className="text-white font-bold text-sm ml-2">
-                                        Plan Trip
+                                        {t('map.planTrip', 'Plan Trip')}
                                     </Text>
                                 </TouchableOpacity>
                             </View>
@@ -533,7 +541,9 @@ export default function MapScreen() {
                             style={{ backgroundColor: '#0ea5e9' }}
                         >
                             <SlidersHorizontal size={15} color="white" />
-                            <Text className="text-white font-bold text-xs ml-1.5">Plan Trip</Text>
+                            <Text className="text-white font-bold text-xs ml-1.5">
+                                {t('map.planTrip', 'Plan Trip')}
+                            </Text>
                         </TouchableOpacity>
                     </View>
 

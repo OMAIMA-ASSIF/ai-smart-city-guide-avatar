@@ -23,7 +23,15 @@ import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useAlert } from '../../src/components/AlertProvider';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useResponsive } from '../../src/hooks/useResponsive';
+import { useHomeStore } from '../../src/stores/homeStore';
 import { ThemeMode, useThemeColors, useThemeStore } from '../../src/stores/themeStore';
+import type { Language } from '../../src/types/messages';
+
+const LANGUAGE_OPTIONS: { code: Language; label: string }[] = [
+    { code: 'fr', label: 'Français' },
+    { code: 'en', label: 'English' },
+    { code: 'ar', label: 'العربية' },
+];
 
 export default function ProfilScreen() {
     const { t } = useTranslation();
@@ -32,7 +40,10 @@ export default function ProfilScreen() {
     const { isDesktop, isTablet } = useResponsive();
     const { mode, setMode } = useThemeStore();
     const { isDark } = useThemeColors();
+    const language = useHomeStore((s) => s.language);
+    const setLanguage = useHomeStore((s) => s.setLanguage);
     const [showThemeModal, setShowThemeModal] = useState(false);
+    const [showLanguageModal, setShowLanguageModal] = useState(false);
 
     useEffect(() => {
         refreshProfile();
@@ -50,9 +61,18 @@ export default function ProfilScreen() {
         { Icon: CreditCard, title: t('profile.payment'), desc: t('profile.paymentDesc'), color: '#10b981' },
     ];
 
+    const activeLangLabel =
+        LANGUAGE_OPTIONS.find((l) => l.code === language)?.label ?? t('profile.languageDesc');
+
     const PREFERENCE_OPTIONS = [
         { Icon: Bell, title: t('profile.notifications'), desc: t('profile.notificationsDesc'), color: '#f59e0b' },
-        { Icon: Globe, title: t('profile.language'), desc: t('profile.languageDesc'), color: '#ec4899' },
+        {
+            Icon: Globe,
+            title: t('profile.language'),
+            desc: activeLangLabel,
+            color: '#ec4899',
+            onPress: () => setShowLanguageModal(true),
+        },
     ];
 
     const SUPPORT_OPTIONS = [
@@ -71,9 +91,17 @@ export default function ProfilScreen() {
         );
     };
 
-    const OptionRow = ({ item, isLast = false, onPress }: { item: typeof ACCOUNT_OPTIONS[0]; isLast?: boolean; onPress?: () => void }) => (
+    const OptionRow = ({
+        item,
+        isLast = false,
+        onPress,
+    }: {
+        item: { Icon: typeof User; title: string; desc: string; color: string; onPress?: () => void };
+        isLast?: boolean;
+        onPress?: () => void;
+    }) => (
         <TouchableOpacity
-            onPress={onPress}
+            onPress={onPress ?? item.onPress}
             className={`flex-row items-center p-4 transition-colors hover:bg-white/5 ${!isLast ? 'border-b' : ''}`}
             style={{ borderBottomColor: 'rgba(255, 255, 255, 0.05)' }}
             activeOpacity={0.7}
@@ -166,7 +194,62 @@ export default function ProfilScreen() {
         )
     );
 
-    const SectionCard = ({ title, options, showTheme = false }: { title: string; options: typeof ACCOUNT_OPTIONS; showTheme?: boolean }) => (
+    const LanguagePickerModal = () =>
+        showLanguageModal && (
+            <TouchableOpacity
+                className="absolute inset-0 items-center justify-center z-50 bg-black/60 backdrop-blur-sm"
+                activeOpacity={1}
+                onPress={() => setShowLanguageModal(false)}
+            >
+                <View
+                    className="p-6 rounded-3xl mx-6 bg-slate-900 border border-white/10 shadow-2xl"
+                    style={{ width: 320 }}
+                    onStartShouldSetResponder={() => true}
+                >
+                    <Text className="text-lg font-bold mb-5 text-center text-white">
+                        {t('home.chooseLanguage')}
+                    </Text>
+                    {LANGUAGE_OPTIONS.map((option, i) => (
+                        <TouchableOpacity
+                            key={option.code}
+                            onPress={() => {
+                                setLanguage(option.code);
+                                setShowLanguageModal(false);
+                            }}
+                            className={`flex-row items-center py-3.5 px-4 rounded-xl ${i < LANGUAGE_OPTIONS.length - 1 ? 'mb-2' : ''}`}
+                            style={{
+                                backgroundColor:
+                                    language === option.code
+                                        ? 'rgba(14, 165, 233, 0.15)'
+                                        : 'rgba(30, 41, 59, 0.5)',
+                                borderWidth: 1,
+                                borderColor:
+                                    language === option.code
+                                        ? '#0ea5e9'
+                                        : 'rgba(255,255,255,0.05)',
+                            }}
+                            activeOpacity={0.7}
+                        >
+                            <Globe
+                                size={18}
+                                color={language === option.code ? '#38bdf8' : '#94a3b8'}
+                            />
+                            <Text
+                                className="flex-1 text-sm font-medium ml-3"
+                                style={{ color: language === option.code ? '#ffffff' : '#cbd5e1' }}
+                            >
+                                {option.label}
+                            </Text>
+                            {language === option.code && (
+                                <CheckCircle size={18} color="#38bdf8" />
+                            )}
+                        </TouchableOpacity>
+                    ))}
+                </View>
+            </TouchableOpacity>
+        );
+
+    const SectionCard = ({ title, options, showTheme = false }: { title: string; options: { Icon: typeof User; title: string; desc: string; color: string; onPress?: () => void }[]; showTheme?: boolean }) => (
         <View className="mb-8">
             <Text className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-3 ml-2">{title}</Text>
             <View
@@ -365,6 +448,7 @@ export default function ProfilScreen() {
                     </View>
                 </ScrollView>
                 <ThemeModal />
+                <LanguagePickerModal />
             </View>
         );
     }
@@ -399,6 +483,7 @@ export default function ProfilScreen() {
                 </View>
             </ScrollView>
             <ThemeModal />
+            <LanguagePickerModal />
         </View>
     );
 }

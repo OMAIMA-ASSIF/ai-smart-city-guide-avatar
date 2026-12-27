@@ -104,7 +104,9 @@ export default function ChatInterface({
                             <X size={16} color="white" />
                         </TouchableOpacity>
                         <View className="absolute bottom-0 left-0 right-0 p-3 bg-black/60 backdrop-blur-sm">
-                            <Text className="text-white text-xs font-medium text-center tracking-wide">Ready to analyze</Text>
+                            <Text className="text-white text-xs font-medium text-center tracking-wide">
+                                {t('chat.readyToAnalyze', 'Ready to analyze')}
+                            </Text>
                         </View>
                     </View>
                 ) : (
@@ -175,7 +177,10 @@ export default function ChatInterface({
                             {t('home.readyToChat', 'Ready to Chat')}
                         </Text>
                         <Text style={{ color: colors.text.muted }} className="text-sm text-center max-w-[280px] leading-relaxed">
-                            Start speaking to discuss your travel plans or verify your location details.
+                            {t(
+                                'chat.startSpeakingHint',
+                                'Start speaking to discuss your travel plans or verify your location details.'
+                            )}
                         </Text>
                     </View>
                 ) : (
@@ -235,14 +240,14 @@ export default function ChatInterface({
                     <View className="flex-row items-center justify-center space-x-2">
                         <View className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                         <Text className="text-emerald-400 font-bold text-sm tracking-wide">
-                            Assistant is speaking...
+                            {t('chat.assistantSpeaking', 'Assistant is speaking...')}
                         </Text>
                     </View>
                 ) : (
                     <View className="flex-row items-center justify-center">
                         <Mic size={16} color={colors.text.muted} />
                         <Text style={{ color: colors.text.muted }} className="text-xs font-medium ml-2 uppercase tracking-widest">
-                            Listening Mode Active
+                            {t('chat.listeningActive', 'Listening Mode Active')}
                         </Text>
                     </View>
                 )}
@@ -317,7 +322,7 @@ function MessageBubble({
                     }}
                     className="font-bold uppercase"
                 >
-                    {isUser ? 'YOU' : 'AI GUIDE'}
+                    {isUser ? t('chat.you', 'YOU') : t('chat.aiGuideLabel', 'AI GUIDE')}
                 </Text>
                 {canReplayLocal && (
                     <TouchableOpacity onPress={handleReplay} activeOpacity={0.7} className="p-1">
@@ -340,7 +345,7 @@ function MessageBubble({
             {message.locations && message.locations.length > 0 && (
                 <View className="mt-4 pt-4 border-t border-dashed border-white/10">
                     <Text className="text-xs font-bold mb-2 uppercase tracking-wider opacity-60" style={{ color: isUser ? 'white' : colors.text.secondary }}>
-                        Suggested Locations
+                        {t('chat.suggestedLocations', 'Suggested Locations')}
                     </Text>
                     {message.locations.map((loc, index) => (
                         <TouchableOpacity

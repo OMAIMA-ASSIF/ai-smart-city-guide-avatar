@@ -29,8 +29,9 @@ import { useThemeColors } from '../../src/stores/themeStore';
 import { WebRTCAvatarViewRef, WebRTCConnectionState } from '../../src/types/webrtc';
 
 const LANGUAGES = [
-    { code: 'en', label: 'English', short: 'EN' },
     { code: 'fr', label: 'Français', short: 'FR' },
+    { code: 'en', label: 'English', short: 'EN' },
+    { code: 'ar', label: 'العربية', short: 'AR' },
 ] as const;
 
 export default function HomeScreen() {
@@ -95,6 +96,17 @@ export default function HomeScreen() {
     const avatarRef = useRef<WebRTCAvatarViewRef>(null);
     const currentLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
 
+    const handleLanguageSelect = (nextLang: 'fr' | 'en' | 'ar') => {
+        if (nextLang === language) return;
+        setLanguage(nextLang);
+        if (connectionState === 'connected') {
+            avatarRef.current?.disconnect();
+            setTimeout(() => {
+                void avatarRef.current?.connect(nextLang);
+            }, 150);
+        }
+    };
+
     useEffect(() => {
         if (connectionState === 'connected' && uploadedImageBase64) {
             console.log('Connection established, sending pending image...');
@@ -156,7 +168,7 @@ export default function HomeScreen() {
                 setLocalMessages(prev => [...prev, {
                     id: Date.now().toString(),
                     role: 'user',
-                    content: '📷 Uploading image...',
+                    content: `📷 ${t('home.uploadingImage', 'Uploading image...')}`,
                     timestamp: new Date(),
                 }]);
 
@@ -167,7 +179,7 @@ export default function HomeScreen() {
                         if (updated.length > 0) {
                             updated[updated.length - 1] = {
                                 ...updated[updated.length - 1],
-                                content: '📷 Image uploaded - waiting for response...',
+                                content: `📷 ${t('home.imageUploaded', 'Image uploaded - waiting for response...')}`,
                             };
                         }
                         return updated;
@@ -204,7 +216,7 @@ export default function HomeScreen() {
                 setLocalMessages(prev => [...prev, {
                     id: Date.now().toString(),
                     role: 'user',
-                    content: '📷 Uploading photo...',
+                    content: `📷 ${t('home.uploadingPhoto', 'Uploading photo...')}`,
                     timestamp: new Date(),
                 }]);
 
@@ -215,7 +227,7 @@ export default function HomeScreen() {
                         if (updated.length > 0) {
                             updated[updated.length - 1] = {
                                 ...updated[updated.length - 1],
-                                content: '📷 Photo uploaded - waiting for response...',
+                                content: `📷 ${t('home.photoUploaded', 'Photo uploaded - waiting for response...')}`,
                             };
                         }
                         return updated;
@@ -399,7 +411,9 @@ export default function HomeScreen() {
                                                     color: rightPanelTab === tab ? '#e0f2fe' : '#94a3b8',
                                                 }}
                                             >
-                                                {tab}
+                                                {tab === 'chat'
+                                                    ? t('home.chat', 'Chat')
+                                                    : t('home.map', 'Map')}
                                             </Text>
                                         </TouchableOpacity>
                                     ))}
@@ -439,7 +453,7 @@ export default function HomeScreen() {
                     visible={showLanguageModal}
                     onClose={() => setShowLanguageModal(false)}
                     language={language}
-                    setLanguage={setLanguage}
+                    setLanguage={handleLanguageSelect}
                     width={width}
                     colors={colors}
                     isDark={isDark}
@@ -790,7 +804,7 @@ function LanguageModal({ visible, onClose, language, setLanguage, width, colors,
     visible: boolean;
     onClose: () => void;
     language: string;
-    setLanguage: (lang: 'en' | 'fr') => void;
+    setLanguage: (lang: 'fr' | 'en' | 'ar') => void;
     width: number;
     colors: any;
     isDark: boolean;
@@ -826,7 +840,7 @@ function LanguageModal({ visible, onClose, language, setLanguage, width, colors,
                         <TouchableOpacity
                             key={lang.code}
                             onPress={() => {
-                                setLanguage(lang.code as 'en' | 'fr');
+                                setLanguage(lang.code);
                                 onClose();
                             }}
                             className={`flex-row items-center py-4 px-5 rounded-2xl ${i < LANGUAGES.length - 1 ? 'mb-2' : ''}`}

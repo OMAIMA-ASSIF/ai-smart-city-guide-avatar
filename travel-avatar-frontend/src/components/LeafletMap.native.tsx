@@ -231,7 +231,7 @@ export default function UniversalMap({
                         <Marker
                             key={`step-${step.index}`}
                             coordinate={{ latitude: step.poi.lat, longitude: step.poi.lng }}
-                            title={`Stop ${step.index + 1}: ${step.poi.name}`}
+                            title={`${i18n.t('map.stopLabel', { stop: step.index + 1 })}: ${step.poi.name}`}
                             description={`${step.arrival}–${step.departure} (${step.visit_minutes} min)`}
                             onPress={() => onStepClick?.(step, day)}
                         >
@@ -292,7 +292,9 @@ export default function UniversalMap({
                     paddingVertical: 6,
                 }}
             >
-                <Text style={{ color: '#e2e8f0', fontSize: 12, fontWeight: '600' }}>Recenter</Text>
+                <Text style={{ color: '#e2e8f0', fontSize: 12, fontWeight: '600' }}>
+                    {i18n.t('map.recenter', 'Recenter')}
+                </Text>
             </TouchableOpacity>
         </View>
     );

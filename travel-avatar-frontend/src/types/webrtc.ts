@@ -53,7 +53,7 @@ export interface WebRTCAvatarState {
 }
 
 export interface WebRTCAvatarActions {
-    connect: () => Promise<void>;
+    connect: (languageOverride?: string) => Promise<void>;
     disconnect: () => void;
     sendImage?: (base64: string, imageId?: string) => Promise<string | undefined>;
     sendMessage?: (text: string) => Promise<void>;
@@ -86,7 +86,7 @@ export interface WebRTCAvatarViewProps {
 
 /** Ref handle exposed by WebRTCAvatarView */
 export interface WebRTCAvatarViewRef {
-    connect: () => Promise<void>;
+    connect: (languageOverride?: string) => Promise<void>;
     disconnect: () => void;
     sendImage?: (base64: string, imageId?: string) => Promise<string | undefined>;
     sendMessage?: (text: string) => Promise<void>;

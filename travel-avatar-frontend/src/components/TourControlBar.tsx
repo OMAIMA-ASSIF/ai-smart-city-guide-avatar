@@ -24,7 +24,7 @@ export interface TourControlBarProps {
 }
 
 export default function TourControlBar({ inspectedStepIndex = null }: TourControlBarProps) {
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const itinerary = useGuideStore((s) => s.itinerary);
     const activeStep = useGuideStore((s) => s.activeStep);
     const isWebRTCConnected = useGuideStore((s) => s.isWebRTCConnected);
@@ -69,12 +69,19 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
     const handleControl = async (action: StepControlAction) => {
         setControlError(null);
         if (!liveControlsReady || !sendStepControlAction) {
-            setControlError('Voice session disconnected. Connect on Home for live narration.');
+            setControlError(
+                t(
+                    'tour.disconnectedError',
+                    'Voice session disconnected. Connect on Home for live narration.'
+                )
+            );
             return;
         }
         const ok = await sendStepControlAction(action);
         if (!ok) {
-            setControlError('Could not send command to the active voice session.');
+            setControlError(
+                t('tour.sendError', 'Could not send command to the active voice session.')
+            );
         }
     };
 
@@ -113,9 +120,16 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
             onError: () => setPreviewSpeaking(false),
         });
         if (!started && isMuted) {
-            setControlError('Audio is muted. Unmute to hear local preview narration.');
+            setControlError(
+                t('tour.mutedError', 'Audio is muted. Unmute to hear local preview narration.')
+            );
         } else if (!started && !ttsService.isSupported()) {
-            setControlError('Browser speech synthesis is unavailable on this device.');
+            setControlError(
+                t(
+                    'tour.ttsUnavailable',
+                    'Browser speech synthesis is unavailable on this device.'
+                )
+            );
         } else {
             setControlError(null);
         }
@@ -155,19 +169,24 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
                                     color: liveControlsReady ? '#34d399' : '#cbd5e1',
                                 }}
                             >
-                                {liveControlsReady ? 'Live tour' : 'Preview mode'}
+                                {liveControlsReady
+                                    ? t('tour.liveTour', 'Live tour')
+                                    : t('tour.previewMode', 'Preview mode')}
                             </Text>
                         </View>
                         {displayedItem && (
                             <Text className="text-slate-400 text-[11px] font-semibold">
-                                Stop {displayedItem.step.index + 1} / {nav.totalSteps}
+                                {t('tour.stopCounter', {
+                                    current: displayedItem.step.index + 1,
+                                    total: nav.totalSteps,
+                                })}
                             </Text>
                         )}
                     </View>
                     <Text className="text-white font-semibold text-sm" numberOfLines={1}>
                         {displayedItem
                             ? displayedItem.step.poi.name
-                            : `${nav.totalSteps} stops planned — select a stop to inspect`}
+                            : t('tour.plannedStops', { count: nav.totalSteps })}
                     </Text>
                 </View>
 
@@ -216,7 +235,9 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
                                 className="text-xs font-semibold ml-1"
                                 style={{ color: previewSpeaking ? '#fca5a5' : '#bae6fd' }}
                             >
-                                {previewSpeaking ? 'Stop' : 'Listen'}
+                                {previewSpeaking
+                                    ? t('tour.stop', 'Stop')
+                                    : t('tour.listen', 'Listen')}
                             </Text>
                         </TouchableOpacity>
                     )}
@@ -234,7 +255,9 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
                         }}
                     >
                         <ChevronLeft size={16} color="#e2e8f0" />
-                        <Text className="text-slate-200 text-xs font-semibold ml-1">Prev</Text>
+                        <Text className="text-slate-200 text-xs font-semibold ml-1">
+                            {t('tour.prev', 'Prev')}
+                        </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -267,7 +290,9 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
                             opacity: canNext ? 1 : 0.45,
                         }}
                     >
-                        <Text className="text-white text-xs font-bold mr-1">Next</Text>
+                        <Text className="text-white text-xs font-bold mr-1">
+                            {t('tour.next', 'Next')}
+                        </Text>
                         <ChevronRight size={16} color="#ffffff" />
                     </TouchableOpacity>
                 </View>
@@ -275,7 +300,8 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
 
             {!liveControlsReady && (
                 <Text className="text-slate-400 text-[11px] mt-2">
-                    Live voice controls require an active WebRTC session on Home. Click any stop to preview locally{ttsService.isSupported() ? ' or tap Listen for browser voice preview' : ''}.
+                    {t('tour.previewHint')}
+                    {ttsService.isSupported() ? t('tour.previewHintListen') : ''}.
                 </Text>
             )}
             {controlError && (

@@ -376,7 +376,7 @@ export default function UniversalMap({
         marker.bindPopup(
             `
                 <div style="padding: 14px; font-family: system-ui, -apple-system, sans-serif;">
-                    <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #fbbf24; text-transform: uppercase; margin-bottom: 4px;">Recognized Landmark</div>
+                    <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #fbbf24; text-transform: uppercase; margin-bottom: 4px;">${escapeHtml(i18n.t('landmark.recognized', 'Recognized Landmark'))}</div>
                     <div style="font-size: 15px; font-weight: 700; color: white;">${escapeHtml(lm.name)}</div>
                     <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">${escapeHtml(lm.city)}</div>
                 </div>
@@ -475,7 +475,7 @@ export default function UniversalMap({
                     }}
                 >
                     <Text style={{ color: '#e2e8f0', fontSize: 12, fontWeight: '600' }}>
-                        Recenter
+                        {i18n.t('map.recenter', 'Recenter')}
                     </Text>
                 </TouchableOpacity>
             )}
@@ -704,12 +704,16 @@ function createStepPopupContent(
     dayColor: string
 ) {
     const stateLabel =
-        state === 'active' ? 'Active Stop' : state === 'completed' ? 'Completed' : 'Upcoming';
+        state === 'active'
+            ? i18n.t('map.activeStop', 'Active Stop')
+            : state === 'completed'
+                ? i18n.t('map.completed', 'Completed')
+                : i18n.t('map.upcoming', 'Upcoming');
     return `
         <div style="padding: 14px; font-family: system-ui, -apple-system, sans-serif;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
                 <span style="font-size:10px;font-weight:700;color:${dayColor};text-transform:uppercase;letter-spacing:0.06em;">
-                    Day ${day + 1} • Stop ${step.index + 1}
+                    ${escapeHtml(i18n.t('map.dayLabel', { day: day + 1 }))} • ${escapeHtml(i18n.t('map.stopLabel', { stop: step.index + 1 }))}
                 </span>
                 <span style="font-size:10px;font-weight:700;color:${state === 'completed' ? '#34d399' : state === 'active' ? '#f8fafc' : '#94a3b8'};">
                     ${stateLabel}

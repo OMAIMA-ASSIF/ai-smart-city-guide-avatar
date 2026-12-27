@@ -331,7 +331,7 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
                     >
                         <Ionicons name="volume-high" size={14} color="#0f172a" style={{ marginRight: 5 }} />
                         <Text style={{ color: '#0f172a', fontSize: 11, fontWeight: '700' }}>
-                            Enable audio
+                            {t('avatar.enableAudio', 'Enable audio')}
                         </Text>
                     </TouchableOpacity>
                 )}
@@ -354,7 +354,9 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
                         }}
                     >
                         <Text style={{ color: '#e0f2fe', fontSize: 11, fontWeight: '700' }}>
-                            {avatarMode === '3d' ? 'Video' : '3D'}
+                            {avatarMode === '3d'
+                                ? t('avatar.modeVideo', 'Video')
+                                : t('avatar.mode3d', '3D')}
                         </Text>
                     </TouchableOpacity>
                 )}
@@ -399,7 +401,7 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
                         </Text>
                         <TouchableOpacity
                             style={[styles.retryButton, { backgroundColor: colors.accent.primary }]}
-                            onPress={connect}
+                            onPress={() => void connect()}
                             activeOpacity={0.8}
                         >
                             <Text style={styles.retryButtonText}>{t('avatar.retry')}</Text>
