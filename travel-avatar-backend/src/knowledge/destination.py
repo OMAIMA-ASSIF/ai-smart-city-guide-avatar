@@ -31,18 +31,9 @@ _aliases.update({
 _pattern = re.compile(
     r"(?<!\w)(" + "|".join(map(re.escape, sorted(_aliases, key=len, reverse=True))) + r")(?!\w)"
 )
-_overview = re.compile(
-    r"(?:(?:now )?(?:please )?tell me about|parle(?:z)?[ -]moi (?:maintenant )?de"
-    r"|حدثني (?:الان )?عن)\s+(?:the city of\s+)?(?P<city>.+?)\s*[.!؟?]*"
-)
 
 active_destinations: ContextVar[tuple[str, ...]] = ContextVar("active_destinations", default=())
 
 
 def destinations_in(text: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(_aliases[match[0]] for match in _pattern.finditer(_normalize(text))))
-
-
-def is_city_overview(text: str) -> bool:
-    match = _overview.fullmatch(_normalize(text).strip())
-    return bool(match and match["city"] in _aliases)

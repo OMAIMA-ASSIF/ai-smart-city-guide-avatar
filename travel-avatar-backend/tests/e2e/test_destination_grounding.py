@@ -82,20 +82,3 @@ async def test_concurrent_sessions_with_same_participant(corpus):
     await asyncio.gather(first.ask("Marrakech"), second.ask("Fez"))
     results = await asyncio.gather(first.ask("What about its food?"), second.ask("And its food?"))
     assert [events[0]["items"][0]["title"] for events in results] == ["marrakech", "fes"]
-
-
-async def test_city_overview_supplies_grounding_before_first_model_call(corpus):
-    class OverviewAgent:
-        async def astream(self, state_update, config, stream_mode):
-            question, request, result = state_update["messages"]
-            assert "corpus lookup already supplied" in question.content
-            assert request.tool_calls[0]["id"] == result.tool_call_id
-            assert result.name == "search_knowledge"
-            assert "Facts about marrakech" in result.content
-            yield AIMessageChunk(content="According to the corpus, here is Marrakech."), {}
-
-    voice = VoiceTurn(SessionContext("overview"))
-    voice._graph = OverviewAgent()
-    voice._prefetch_overviews = True
-    sources, = await voice.ask("Tell me about Marrakech.")
-    assert [item["title"] for item in sources["items"]] == ["marrakech"]
