@@ -40,6 +40,8 @@ export interface GuideStoreData {
     avatarGestureEventId: string | null;
     avatarMode: AvatarDisplayMode;
     avatarInteractionState: AvatarInteractionState;
+    isMuted: boolean;
+    isAudioSpeaking: boolean;
     preferences: Preferences | null;
     isWebRTCConnected: boolean;
     sendStepControlAction: ((action: StepControlAction, index?: number) => Promise<boolean>) | null;
@@ -57,6 +59,8 @@ export interface GuideStoreActions {
     setAvatarGesture: (gesture: Gesture, eventId?: string | null) => void;
     setAvatarMode: (mode: AvatarDisplayMode) => void;
     setAvatarInteractionState: (state: AvatarInteractionState) => void;
+    setMuted: (muted: boolean) => void;
+    setAudioSpeaking: (speaking: boolean) => void;
     setPreferences: (preferences: Preferences | null) => void;
     setWebRTCBridge: (bridge: {
         isConnected: boolean;
@@ -83,7 +87,7 @@ const INITIAL_TOUR_STATE: Pick<
 
 const INITIAL_SESSION_STATE: Omit<
     GuideStoreData,
-    'preferences' | 'avatarMode' | 'isWebRTCConnected' | 'sendStepControlAction' | 'sendPreferencesAction'
+    'preferences' | 'avatarMode' | 'isMuted' | 'isWebRTCConnected' | 'sendStepControlAction' | 'sendPreferencesAction'
 > = {
     landmarkResult: null,
     sources: null,
@@ -91,6 +95,7 @@ const INITIAL_SESSION_STATE: Omit<
     itinerary: null,
     geocodeLocations: [],
     sttInterim: '',
+    isAudioSpeaking: false,
     ...INITIAL_TOUR_STATE,
 };
 
@@ -98,6 +103,7 @@ export const useGuideStore = create<GuideState>((set) => ({
     ...INITIAL_SESSION_STATE,
     preferences: null,
     avatarMode: '3d',
+    isMuted: false,
     isWebRTCConnected: false,
     sendStepControlAction: null,
     sendPreferencesAction: null,
@@ -175,6 +181,10 @@ export const useGuideStore = create<GuideState>((set) => ({
     setAvatarMode: (avatarMode) => set({ avatarMode }),
 
     setAvatarInteractionState: (avatarInteractionState) => set({ avatarInteractionState }),
+
+    setMuted: (isMuted) => set({ isMuted }),
+
+    setAudioSpeaking: (isAudioSpeaking) => set({ isAudioSpeaking }),
 
     setPreferences: (preferences) => set({ preferences }),
 

@@ -45,6 +45,8 @@ export interface WebRTCConfig {
 export interface WebRTCAvatarState {
     connectionState: WebRTCConnectionState;
     remoteStream: MediaStream | null;
+    remoteAudioStream: MediaStream | null;
+    remoteVideoStream: MediaStream | null;
     isSpeaking: boolean;
     error: string | null;
     messages: any[];

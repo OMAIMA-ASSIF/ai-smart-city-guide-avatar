@@ -18,9 +18,11 @@ import {
 } from 'react-native';
 
 import { useWebRTCAvatar } from '../hooks/useWebRTCAvatar';
+import { ttsService } from '../services/ttsService';
 import { useGuideStore } from '../stores/guideStore';
 import { useThemeColors } from '../stores/themeStore';
 import { WebRTCAvatarViewProps, WebRTCAvatarViewRef } from '../types/webrtc';
+import { createWebAudioMonitor, type WebAudioMonitor } from '../utils/audioAnalyzer';
 import { RTCView } from '../utils/webrtc';
 import GuideAvatar from './GuideAvatar';
 
@@ -63,7 +65,7 @@ function WebVideo({ stream }: WebVideoProps) {
             ref={videoRef as any}
             autoPlay
             playsInline
-            muted={false}
+            muted={true}
             style={{
                 width: '100%',
                 height: '100%',
@@ -74,15 +76,44 @@ function WebVideo({ stream }: WebVideoProps) {
     );
 }
 
-/** Keeps live WebRTC voice audio playing on web when displaying the local 3D avatar. */
-function WebAudio({ stream }: WebVideoProps) {
+/** Single owner of remote WebRTC audio playback in BOTH 3D and Video modes (no duplicate audio). */
+function WebAudioPlayer({
+    stream,
+    muted,
+    onAutoplayBlocked,
+    retrySignal,
+}: {
+    stream: MediaStream | null;
+    muted: boolean;
+    onAutoplayBlocked: (blocked: boolean) => void;
+    retrySignal: number;
+}) {
     const audioRef = useRef<HTMLAudioElement | null>(null);
+
     useEffect(() => {
-        if (audioRef.current && stream) {
-            audioRef.current.srcObject = stream;
+        const el = audioRef.current;
+        if (!el) return;
+        el.muted = muted;
+        if (!stream) {
+            el.srcObject = null;
+            onAutoplayBlocked(false);
+            return;
         }
-    }, [stream]);
-    if (!isBrowser || !stream) return null;
+        el.srcObject = stream;
+        void el
+            .play()
+            .then(() => {
+                onAutoplayBlocked(false);
+            })
+            .catch((err: unknown) => {
+                const name = (err as { name?: string })?.name;
+                if (name === 'NotAllowedError') {
+                    onAutoplayBlocked(true);
+                }
+            });
+    }, [stream, muted, retrySignal, onAutoplayBlocked]);
+
+    if (!isBrowser) return null;
     return <audio ref={audioRef} autoPlay style={{ display: 'none' }} />;
 }
 
@@ -107,11 +138,18 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
         const { colors, isDark } = useThemeColors();
         const avatarMode = useGuideStore((s) => s.avatarMode);
         const setAvatarMode = useGuideStore((s) => s.setAvatarMode);
+        const isMuted = useGuideStore((s) => s.isMuted);
+        const isAudioSpeaking = useGuideStore((s) => s.isAudioSpeaking);
         const prevConnectionRef = useRef<string>('disconnected');
+        const audioMonitorRef = useRef<WebAudioMonitor | null>(null);
+        const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+        const [audioRetrySignal, setAudioRetrySignal] = useState(0);
 
         const {
             connectionState,
             remoteStream,
+            remoteAudioStream,
+            remoteVideoStream,
             isSpeaking,
             error,
             connect,
@@ -124,6 +162,33 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
             sendStepControl,
             messages,
         } = useWebRTCAvatar(apiUrl, i18n.language);
+
+        // Keep Web Audio lip-sync monitor tied to the remote audio stream lifecycle
+        useEffect(() => {
+            if (Platform.OS !== 'web' || !remoteAudioStream || isMuted) {
+                audioMonitorRef.current?.dispose();
+                audioMonitorRef.current = null;
+                return;
+            }
+            const monitor = createWebAudioMonitor(remoteAudioStream);
+            audioMonitorRef.current = monitor;
+            return () => {
+                monitor.dispose();
+                if (audioMonitorRef.current === monitor) {
+                    audioMonitorRef.current = null;
+                }
+            };
+        }, [remoteAudioStream, isMuted]);
+
+        // Keep browser TTS fallback mute state synced
+        useEffect(() => {
+            ttsService.setMuted(isMuted);
+        }, [isMuted]);
+
+        const handleEnableAudio = () => {
+            setAudioRetrySignal((n) => n + 1);
+            void audioMonitorRef.current?.resume();
+        };
 
         // Expose methods to parent via ref
         useImperativeHandle(ref, () => ({
@@ -213,8 +278,12 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
 
         // Determine whether to show Tavus video stream or the local 3D guide avatar
         const hasLiveVideo =
-            isSupported && connectionState === 'connected' && !isMockMode && Boolean(remoteStream);
+            isSupported &&
+            connectionState === 'connected' &&
+            !isMockMode &&
+            Boolean(remoteVideoStream);
         const showVideoStream = hasLiveVideo && avatarMode === 'video';
+        const showSpeaking = isAudioSpeaking || isSpeaking;
 
         return (
             <View
@@ -230,12 +299,40 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
                 {showVideoStream ? (
                     renderVideo()
                 ) : (
-                    <>
-                        <GuideAvatar width="100%" height="100%" mapSide={mapSide} />
-                        {Platform.OS === 'web' && hasLiveVideo && remoteStream && (
-                            <WebAudio stream={remoteStream} />
-                        )}
-                    </>
+                    <GuideAvatar width="100%" height="100%" mapSide={mapSide} />
+                )}
+
+                {Platform.OS === 'web' && (
+                    <WebAudioPlayer
+                        stream={remoteAudioStream}
+                        muted={isMuted}
+                        onAutoplayBlocked={setAutoplayBlocked}
+                        retrySignal={audioRetrySignal}
+                    />
+                )}
+
+                {autoplayBlocked && remoteAudioStream && (
+                    <TouchableOpacity
+                        onPress={handleEnableAudio}
+                        activeOpacity={0.85}
+                        style={{
+                            position: 'absolute',
+                            top: 12,
+                            right: hasLiveVideo ? 72 : 12,
+                            zIndex: 25,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 999,
+                            backgroundColor: 'rgba(245, 158, 11, 0.92)',
+                        }}
+                    >
+                        <Ionicons name="volume-high" size={14} color="#0f172a" style={{ marginRight: 5 }} />
+                        <Text style={{ color: '#0f172a', fontSize: 11, fontWeight: '700' }}>
+                            Enable audio
+                        </Text>
+                    </TouchableOpacity>
                 )}
 
                 {hasLiveVideo && (
@@ -309,7 +406,7 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
                     </View>
                 )}
 
-                {isSpeaking && (
+                {showSpeaking && (
                     <View style={styles.speakingIndicator}>
                         <Ionicons name="volume-high" size={16} color="white" style={{ marginRight: 6 }} />
                         <Text style={styles.speakingText}>{t('avatar.assistantSpeaking')}</Text>

@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { ttsService } from '../services/ttsService';
 import { WebRTCService } from '../services/webrtcService';
 import { useAuthStore } from '../stores/authStore';
 import { useGuideStore } from '../stores/guideStore';
@@ -16,6 +17,7 @@ import {
     UseWebRTCAvatarReturn,
     WebRTCConnectionState
 } from '../types/webrtc';
+import { resetSpeechChannel } from '../utils/speechChannel';
 import { getMediaDevices, isWebRTCAvailable } from '../utils/webrtc';
 import { dispatchServerMessage } from '../utils/webrtcMessageHandler';
 import type { StepControlAction } from '../utils/webrtcMessages';
@@ -37,6 +39,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     // State
     const [connectionState, setConnectionState] = useState<WebRTCConnectionState>('disconnected');
     const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+    const [remoteAudioStream, setRemoteAudioStream] = useState<MediaStream | null>(null);
+    const [remoteVideoStream, setRemoteVideoStream] = useState<MediaStream | null>(null);
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isMockMode, setIsMockMode] = useState(false);
@@ -65,9 +69,13 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
         }
 
         setRemoteStream(null);
+        setRemoteAudioStream(null);
+        setRemoteVideoStream(null);
         setIsSpeaking(false);
         setConnectionState('disconnected');
         setMessages([]);
+        ttsService.stop();
+        resetSpeechChannel();
         useGuideStore.getState().resetSession();
     }, []);
 
@@ -102,6 +110,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
         try {
             setError(null);
             setConnectionState('connecting');
+            // Stop any local fallback TTS before starting a live WebRTC session.
+            ttsService.stop();
 
             // Request microphone permission
             let audioTrack: MediaStreamTrack | undefined;
@@ -220,14 +230,26 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             // Create peer connection
             await serviceRef.current.createConnection(audioTrack as any);
 
-            // Handle incoming tracks
+            // Handle incoming tracks separately for audio (lip-sync + single audio owner) and video (Tavus)
             serviceRef.current.onTrack((event: RTCTrackEvent) => {
+                const stream =
+                    event.streams?.[0] ??
+                    (typeof MediaStream !== 'undefined' ? new MediaStream([event.track]) : null);
+
                 if (event.track.kind === 'video') {
-                    const stream = event.streams[0];
+                    setRemoteVideoStream(stream);
                     setRemoteStream(stream);
+                    event.track.onended = () => {
+                        setRemoteVideoStream(null);
+                    };
                 } else if (event.track.kind === 'audio') {
-                    setIsSpeaking(true);
-                    event.track.onended = () => setIsSpeaking(false);
+                    ttsService.stop();
+                    setRemoteAudioStream(stream);
+                    setRemoteStream((prev) => prev ?? stream);
+                    event.track.onended = () => {
+                        setRemoteAudioStream(null);
+                        setIsSpeaking(false);
+                    };
                 }
             });
 
@@ -351,6 +373,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     return {
         connectionState,
         remoteStream,
+        remoteAudioStream,
+        remoteVideoStream,
         isSpeaking,
         error,
         messages,
