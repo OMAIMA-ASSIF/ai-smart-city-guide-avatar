@@ -53,6 +53,6 @@ def test_sources_lists_corpus():
 
 def test_search_mock_mode(monkeypatch):
     monkeypatch.setenv("MOCK_MODULES", "knowledge")
-    r = make_client().get("/api/knowledge/search", params={"q": "Koutoubia"})
+    r = make_client().get("/api/knowledge/search", params={"q": "Now tell me about Fez"})
     assert r.status_code == 200
     assert r.json() == {"items": []}
