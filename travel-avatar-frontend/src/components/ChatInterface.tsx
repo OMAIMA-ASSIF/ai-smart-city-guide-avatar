@@ -4,6 +4,7 @@
  * User can only VIEW conversation (no text input) + Upload images
  */
 import {
+    ExternalLink,
     Image as ImageIcon,
     MapPin,
     MessageSquare,
@@ -14,6 +15,8 @@ import {
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+    Linking,
+    Platform,
     ScrollView,
     Text,
     TouchableOpacity,
@@ -23,19 +26,11 @@ import { ttsService } from '../services/ttsService';
 import { useGuideStore } from '../stores/guideStore';
 import { useThemeColors } from '../stores/themeStore';
 import type { Language } from '../types/messages';
+import { isSafeSourceUrl, type ChatMessage } from '../utils/chatMessages';
 import LandmarkResultCard from './LandmarkResultCard';
 
-interface Message {
-    id: string;
-    role: 'user' | 'assistant';
-    content: string;
-    timestamp?: Date;
-    isComplete?: boolean;
-    locations?: Array<{ name: string; lat: number; lng: number; desc?: string }>;
-}
-
 interface ChatInterfaceProps {
-    messages?: Message[];
+    messages?: ChatMessage[];
     isSpeaking?: boolean;
     isUploading?: boolean;
     onUploadImage?: () => void;
@@ -60,6 +55,22 @@ export default function ChatInterface({
     const scrollViewRef = useRef<ScrollView>(null);
     const landmarkResult = useGuideStore((s) => s.landmarkResult);
     const setLandmarkResult = useGuideStore((s) => s.setLandmarkResult);
+    const sttInterim = useGuideStore((s) => s.sttInterim);
+    const isAudioSpeaking = useGuideStore((s) => s.isAudioSpeaking);
+
+    const activeSpeaking = isSpeaking || isAudioSpeaking;
+    const latestAssistantMessage = [...messages]
+        .reverse()
+        .find((m) => m.role === 'assistant');
+    const liveSubtitleText = sttInterim.trim()
+        ? sttInterim.trim()
+        : latestAssistantMessage &&
+            (latestAssistantMessage.isComplete === false || activeSpeaking)
+            ? latestAssistantMessage.content
+                  .replace(/^🤖 AI GUIDE: |^✅ AI GUIDE: |^🤖 Assistant: |^✅ Assistant: /, '')
+                  .trim()
+            : '';
+    const isUserSubtitle = sttInterim.trim().length > 0;
 
     const scrollToBottom = useCallback(() => {
         setTimeout(() => {
@@ -180,6 +191,37 @@ export default function ChatInterface({
                 )}
             </ScrollView>
 
+            {/* Live Subtitles */}
+            {liveSubtitleText.length > 0 && (
+                <View
+                    className="mx-4 mb-2 px-3.5 py-2.5 rounded-2xl border"
+                    style={{
+                        backgroundColor: isUserSubtitle
+                            ? 'rgba(37, 99, 235, 0.16)'
+                            : 'rgba(15, 23, 42, 0.78)',
+                        borderColor: isUserSubtitle
+                            ? 'rgba(59, 130, 246, 0.35)'
+                            : 'rgba(16, 185, 129, 0.3)',
+                    }}
+                >
+                    <Text
+                        className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                        style={{ color: isUserSubtitle ? '#93c5fd' : '#34d399' }}
+                    >
+                        {isUserSubtitle
+                            ? t('chat.subtitleYou', 'You (live)')
+                            : t('chat.subtitleGuide', 'Guide (live)')}
+                    </Text>
+                    <Text
+                        className="text-xs leading-4"
+                        style={{ color: colors.text.primary }}
+                        numberOfLines={2}
+                    >
+                        {liveSubtitleText}
+                    </Text>
+                </View>
+            )}
+
             {/* Status Bar */}
             <View
                 className="px-5 py-4 backdrop-blur-xl"
@@ -216,12 +258,12 @@ function MessageBubble({
     colors,
     isDark,
 }: {
-    message: Message;
+    message: ChatMessage;
     onNavigateToMap?: (location: any) => void;
     colors: any;
     isDark: boolean;
 }) {
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const isWebRTCConnected = useGuideStore((s) => s.isWebRTCConnected);
     const isUser = message.role === 'user';
     const cleanText = message.content.replace(
@@ -230,6 +272,15 @@ function MessageBubble({
     );
     const canReplayLocal =
         !isUser && message.isComplete !== false && !isWebRTCConnected && ttsService.isSupported();
+
+    const handleOpenSource = (url: string) => {
+        if (!isSafeSourceUrl(url)) return;
+        if (Platform.OS === 'web' && typeof window !== 'undefined') {
+            window.open(url, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        void Linking.openURL(url);
+    };
 
     const handleReplay = () => {
         const lang: Language =
@@ -315,6 +366,65 @@ function MessageBubble({
                             </View>
                         </TouchableOpacity>
                     ))}
+                </View>
+            )}
+
+            {/* RAG Knowledge Sources (M2) */}
+            {!isUser && message.sources && message.sources.length > 0 && (
+                <View className="mt-4 pt-3 border-t border-dashed border-white/10">
+                    <Text
+                        className="text-[10px] font-bold mb-2 uppercase tracking-wider opacity-70"
+                        style={{ color: colors.text.secondary }}
+                    >
+                        {t('sources.title', 'Sources')}
+                    </Text>
+                    <View className="gap-2">
+                        {message.sources.map((src, idx) => {
+                            const safeLink = isSafeSourceUrl(src.source_url);
+                            return (
+                                <TouchableOpacity
+                                    key={`${src.n ?? idx}-${src.title}`}
+                                    onPress={() => safeLink && handleOpenSource(src.source_url)}
+                                    disabled={!safeLink}
+                                    activeOpacity={safeLink ? 0.8 : 1}
+                                    className="rounded-xl p-2.5 border border-white/10"
+                                    style={{
+                                        backgroundColor: isDark
+                                            ? 'rgba(15, 23, 42, 0.55)'
+                                            : 'rgba(241, 245, 249, 0.85)',
+                                    }}
+                                >
+                                    <View className="flex-row items-center justify-between gap-2">
+                                        <Text
+                                            className="text-xs font-semibold flex-1"
+                                            style={{ color: safeLink ? '#38bdf8' : colors.text.primary }}
+                                            numberOfLines={1}
+                                        >
+                                            [{src.n ?? idx + 1}] {src.title}
+                                        </Text>
+                                        {safeLink && <ExternalLink size={12} color="#38bdf8" />}
+                                    </View>
+                                    {src.snippet ? (
+                                        <Text
+                                            className="text-[11px] mt-1 leading-4"
+                                            style={{ color: colors.text.secondary }}
+                                            numberOfLines={2}
+                                        >
+                                            {src.snippet}
+                                        </Text>
+                                    ) : null}
+                                    {src.license ? (
+                                        <Text
+                                            className="text-[9px] mt-1 uppercase tracking-wider"
+                                            style={{ color: colors.text.muted }}
+                                        >
+                                            {src.license}
+                                        </Text>
+                                    ) : null}
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
                 </View>
             )}
         </View>

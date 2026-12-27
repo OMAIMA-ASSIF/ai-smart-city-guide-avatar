@@ -12,11 +12,16 @@ import { ttsService } from '../services/ttsService';
 import { WebRTCService } from '../services/webrtcService';
 import { useAuthStore } from '../stores/authStore';
 import { useGuideStore } from '../stores/guideStore';
-import type { Preferences } from '../types/messages';
+import type { Preferences, SourceItem } from '../types/messages';
 import {
     UseWebRTCAvatarReturn,
     WebRTCConnectionState
 } from '../types/webrtc';
+import {
+    attachSourcesToMessages,
+    filterValidSources,
+    type ChatMessage,
+} from '../utils/chatMessages';
 import { resetSpeechChannel } from '../utils/speechChannel';
 import { getMediaDevices, isWebRTCAvailable } from '../utils/webrtc';
 import { dispatchServerMessage } from '../utils/webrtcMessageHandler';
@@ -44,7 +49,7 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isMockMode, setIsMockMode] = useState(false);
-    const [messages, setMessages] = useState<any[]>([]);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
 
     // Refs
     const serviceRef = useRef<WebRTCService | null>(null);
@@ -135,12 +140,34 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             let llmBuffer = "";
             let currentUserMsgId: string | null = null;
             let currentAssistantMsgId: string | null = null;
+            let lastAssistantMsgId: string | null = null;
+            let pendingSources: { answerId: string; items: SourceItem[] } | null = null;
 
             serviceRef.current.onMessage((data) => {
                 // Dispatch all contract events into shared guide state (safe on unknown/malformed payloads)
                 dispatchServerMessage(data, useGuideStore.getState());
 
                 switch (data?.type) {
+                    case "sources": {
+                        const validItems = filterValidSources(data.items);
+                        if (validItems.length === 0) break;
+                        const answerId = typeof data.answer_id === "string" ? data.answer_id : "";
+                        if (currentAssistantMsgId) {
+                            const targetId = currentAssistantMsgId;
+                            setMessages((prev) =>
+                                attachSourcesToMessages(prev, targetId, answerId, validItems)
+                            );
+                        } else if (currentUserMsgId) {
+                            pendingSources = { answerId, items: validItems };
+                        } else if (lastAssistantMsgId) {
+                            const targetId = lastAssistantMsgId;
+                            setMessages((prev) =>
+                                attachSourcesToMessages(prev, targetId, answerId, validItems)
+                            );
+                        }
+                        break;
+                    }
+
                     case "geocode_data":
                         console.log("🗺️ Locations:", data.locations);
                         setMessages(prev => [...prev, {
@@ -184,15 +211,18 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                         // console.log('🤖 LLM Chunk - Buffer length:', llmBuffer.length);
 
                         if (!currentAssistantMsgId) {
-                            // Create new assistant message
+                            // Create new assistant message (attach any ToolMessage sources received first)
                             const newId = Date.now().toString();
                             currentAssistantMsgId = newId;
+                            const attached = pendingSources;
+                            pendingSources = null;
                             setMessages(prev => [...prev, {
                                 id: newId,
                                 role: 'assistant',
                                 content: llmBuffer,
                                 isComplete: false,
-                                timestamp: new Date()
+                                timestamp: new Date(),
+                                ...(attached ? { answerId: attached.answerId, sources: attached.items } : {}),
                             }]);
                         } else {
                             // Update existing assistant message
@@ -208,11 +238,13 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                         // console.log('✅ LLM Complete');
                         // Mark assistant message as complete
                         if (currentAssistantMsgId) {
+                            const finishedId = currentAssistantMsgId;
                             setMessages(prev => prev.map(msg =>
-                                msg.id === currentAssistantMsgId
+                                msg.id === finishedId
                                     ? { ...msg, content: llmBuffer, isComplete: true }
                                     : msg
                             ));
+                            lastAssistantMsgId = finishedId;
                         }
 
                         // Reset buffers like reference
@@ -220,6 +252,7 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                         llmBuffer = "";
                         currentUserMsgId = null;
                         currentAssistantMsgId = null;
+                        pendingSources = null;
                         break;
 
                     default:

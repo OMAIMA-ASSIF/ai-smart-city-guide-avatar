@@ -140,6 +140,7 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
         const setAvatarMode = useGuideStore((s) => s.setAvatarMode);
         const isMuted = useGuideStore((s) => s.isMuted);
         const isAudioSpeaking = useGuideStore((s) => s.isAudioSpeaking);
+        const sttInterim = useGuideStore((s) => s.sttInterim);
         const prevConnectionRef = useRef<string>('disconnected');
         const audioMonitorRef = useRef<WebAudioMonitor | null>(null);
         const [autoplayBlocked, setAutoplayBlocked] = useState(false);
@@ -403,6 +404,31 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
                         >
                             <Text style={styles.retryButtonText}>{t('avatar.retry')}</Text>
                         </TouchableOpacity>
+                    </View>
+                )}
+
+                {sttInterim.trim().length > 0 && (
+                    <View
+                        pointerEvents="none"
+                        style={{
+                            position: 'absolute',
+                            bottom: showSpeaking ? 56 : 16,
+                            left: 16,
+                            right: 16,
+                            backgroundColor: 'rgba(15, 23, 42, 0.86)',
+                            borderWidth: 1,
+                            borderColor: 'rgba(56, 189, 248, 0.35)',
+                            paddingVertical: 6,
+                            paddingHorizontal: 12,
+                            borderRadius: 14,
+                        }}
+                    >
+                        <Text
+                            style={{ color: '#e0f2fe', fontSize: 12, textAlign: 'center' }}
+                            numberOfLines={2}
+                        >
+                            {sttInterim.trim()}
+                        </Text>
                     </View>
                 )}
 
