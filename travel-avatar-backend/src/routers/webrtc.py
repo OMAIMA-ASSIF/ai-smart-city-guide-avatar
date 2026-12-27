@@ -74,7 +74,6 @@ def setup_webrtc_router():
                     "audio_out_sample_rate": 16000,
                     "send_welcome": True,
                     "participant_id": participant_id,
-                    "session_id": webrtc_connection.pc_id,
                 }
 
                 # Start bot in background

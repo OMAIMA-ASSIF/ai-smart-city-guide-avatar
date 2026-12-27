@@ -20,7 +20,6 @@ from pipecat.frames.frames import (
 from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContextFrame
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
-from src.knowledge.destination import active_destinations, destinations_in
 from src.pipeline import tool_events
 from src.pipeline.itinerary_narrator import voice_control
 from src.pipeline.messages import LandmarkResult, MessageType
@@ -71,7 +70,6 @@ class LanggraphProcessor(FrameProcessor):
         super().__init__(**kwargs)
         self._graph = graph
         self._session = session
-        self._destination_ids: tuple[str, ...] = ()
         self._participant_id: str = lead_id or getattr(session, "session_id", None) or "default"
         self._language = language
         self._image_context = {} if image_context is None else image_context
@@ -169,15 +167,7 @@ class LanggraphProcessor(FrameProcessor):
         }
 
         message_content = query
-        explicit = destinations_in(query)
-        if explicit:
-            self._destination_ids = explicit
-            if self._session is not None:
-                self._session.destination_ids = explicit
-        destinations = getattr(self._session, "destination_ids", self._destination_ids)
         hint = self._hint_text()
-        if destinations and hint and not set(destinations_in(hint)).intersection(destinations):
-            hint = ""
         if hint:
             message_content = f"{query}\n\n{hint}"
         elif self._session is None:
@@ -187,19 +177,8 @@ class LanggraphProcessor(FrameProcessor):
                 if name:
                     message_content = f"Image of: {name}\n\nUser question: {query}"
 
-        if destinations:
-            message_content += (
-                f"\n\n[Current destination: {', '.join(destinations)}. "
-                "Use the current destination for follow-ups and search for the specific topic asked. "
-                "Use only evidence about this destination for factual claims about it. "
-                "If relevant evidence is unavailable, say so explicitly.]"
-            )
         state_update = {"messages": [HumanMessage(content=message_content)]}
-        token = active_destinations.set(destinations)
-        try:
-            return await self._stream_response(state_update, config)
-        finally:
-            active_destinations.reset(token)
+        return await self._stream_response(state_update, config)
 
     async def _stream_response(
         self, state_update: dict[str, Any], config: dict[str, Any]
@@ -207,20 +186,12 @@ class LanggraphProcessor(FrameProcessor):
         """Stream agent response and tool events to client / TTS."""
         ttfb_stopped = False
         pending_itinerary = None
-        sources = None
-        source_items = {}
-        sent_text = False
         try:
             stream = self._graph.astream(state_update, config, stream_mode="messages")
             async for chunk, metadata in stream:
                 if isinstance(chunk, ToolMessage) and chunk.name:
                     payload = chunk.artifact if chunk.artifact is not None else chunk.content
                     for message in tool_events.dispatch(chunk.name, payload):
-                        if message.get("type") == MessageType.SOURCES:
-                            sources = message
-                            for item in message["items"]:
-                                source_items[(item["source_url"], item["snippet"])] = item
-                            continue
                         await self.push_frame(OutputTransportMessageFrame(message=message))
                         if message.get("type") == MessageType.ITINERARY_DATA:
                             pending_itinerary = message
@@ -235,18 +206,12 @@ class LanggraphProcessor(FrameProcessor):
                         ttfb_stopped = True
                     clean_content = clean_for_tts(content, self._current_language())
                     if clean_content:
-                        sent_text = sent_text or bool(clean_content.strip())
                         await self.push_frame(TextFrame(clean_content))
                         await self.push_frame(
                             OutputTransportMessageFrame(
                                 message={"type": MessageType.LLM_CHUNK, "text": clean_content}
                             )
                         )
-            if sent_text and sources:
-                sources["items"] = [
-                    {**item, "n": n} for n, item in enumerate(source_items.values(), 1)
-                ]
-                await self.push_frame(OutputTransportMessageFrame(message=sources))
         except Exception as e:
             logger.error(f"Error in streaming: {e}")
             raise

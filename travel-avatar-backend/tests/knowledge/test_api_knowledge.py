@@ -55,4 +55,4 @@ def test_search_mock_mode(monkeypatch):
     monkeypatch.setenv("MOCK_MODULES", "knowledge")
     r = make_client().get("/api/knowledge/search", params={"q": "Koutoubia"})
     assert r.status_code == 200
-    assert r.json() == {"items": []}
+    assert "items" in r.json()

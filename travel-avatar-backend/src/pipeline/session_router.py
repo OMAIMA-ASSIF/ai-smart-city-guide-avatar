@@ -60,8 +60,8 @@ class SessionRouter:
         except ValidationError as exc:
             logger.warning(f"image_chunk invalide : {exc.errors()[0]['msg']}")
             return
-        # The connection owns the upload namespace, including for legacy clients.
-        session_id = session.session_id
+        # Compatibilite avec l'ancien client qui n'envoie ni session_id ni image_id
+        session_id = chunk.session_id or session.session_id
         image_id = chunk.image_id or f"legacy-{chunk.total}"
         logger.info(f"Morceau {chunk.index + 1}/{chunk.total} (session {session_id})")
         try:

@@ -133,8 +133,7 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             }
 
             // Create WebRTC service
-            const service = new WebRTCService(apiUrl);
-            serviceRef.current = service;
+            serviceRef.current = new WebRTCService(apiUrl);
 
             // Setup Message Handler - exactly like reference implementation
             // Using closure pattern with buffers like index_heygen_webrtc.html
@@ -142,10 +141,10 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             let llmBuffer = "";
             let currentUserMsgId: string | null = null;
             let currentAssistantMsgId: string | null = null;
+            let lastAssistantMsgId: string | null = null;
             let pendingSources: { answerId: string; items: SourceItem[] } | null = null;
 
-            service.onMessage((data) => {
-                if (serviceRef.current !== service) return;
+            serviceRef.current.onMessage((data) => {
                 // Dispatch all contract events into shared guide state (safe on unknown/malformed payloads)
                 dispatchServerMessage(data, useGuideStore.getState());
 
@@ -161,6 +160,11 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                             );
                         } else if (currentUserMsgId) {
                             pendingSources = { answerId, items: validItems };
+                        } else if (lastAssistantMsgId) {
+                            const targetId = lastAssistantMsgId;
+                            setMessages((prev) =>
+                                attachSourcesToMessages(prev, targetId, answerId, validItems)
+                            );
                         }
                         break;
                     }
@@ -241,6 +245,7 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                                     ? { ...msg, content: llmBuffer, isComplete: true }
                                     : msg
                             ));
+                            lastAssistantMsgId = finishedId;
                         }
 
                         // Reset buffers like reference
