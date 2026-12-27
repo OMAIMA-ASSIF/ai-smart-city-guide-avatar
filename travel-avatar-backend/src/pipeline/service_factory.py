@@ -45,7 +45,7 @@ class ServiceFactory:
             params=TransportParams(
                 audio_in_enabled=True,
                 audio_out_enabled=True,
-                video_out_enabled=True,
+                video_out_enabled=bool(getattr(config, "AVATAR_VIDEO_ENABLED", True)),
                 vad_analyzer=SileroVADAnalyzer(
                     params=VADParams(
                         confidence=getattr(config, "VAD_CONFIDENCE", 0.85),
@@ -118,7 +118,9 @@ class ServiceFactory:
 
     @staticmethod
     def create_heygen_service(service_type: ServiceType, session):
-        # Avatar video Tavus (le service HeyGen reste disponible dans la base).
+        # Avatar video Tavus optionnel (desactive si AVATAR_VIDEO_ENABLED=false).
+        if not getattr(config, "AVATAR_VIDEO_ENABLED", True):
+            return None
         from pipecat.services.tavus.video import TavusVideoService  # import tardif (daily-python)
 
         return TavusVideoService(
