@@ -23,7 +23,7 @@ export const MOROCCO_DESTINATIONS = [
     }
 }));
 
-interface Destination {
+export interface MapDestination {
     id: number | string;
     name: string;
     lat: number;
@@ -33,11 +33,11 @@ interface Destination {
     icon?: string;
 }
 
-interface UniversalMapProps {
+export interface UniversalMapProps {
     height?: number | string;
-    onMarkerClick?: (destination: Destination) => void;
+    onMarkerClick?: (destination: MapDestination) => void;
     selectedId?: number | string | null;
-    destinations?: Destination[];
+    destinations?: MapDestination[];
 }
 
 export default function UniversalMap({
@@ -186,12 +186,12 @@ export default function UniversalMap({
 
         // Fly to selected
         if (selectedId) {
-            const dest = MOROCCO_DESTINATIONS.find(d => d.id === selectedId);
+            const dest = destinations.find(d => d.id === selectedId);
             if (dest) {
                 map.flyTo([dest.lat, dest.lng], 9, { duration: 1.2 });
             }
         }
-    }, [selectedId, isLoaded]);
+    }, [selectedId, isLoaded, destinations]);
 
     return (
         <View style={{ position: 'relative', height: typeof height === 'string' ? '100%' : height }}>
@@ -344,7 +344,7 @@ function createMarkerIcon(color: string, isSelected: boolean, L: any) {
 }
 
 // Create popup content
-function createPopupContent(dest: Destination) {
+function createPopupContent(dest: MapDestination) {
     const discoverText = i18n.t('map.discover');
     return `
         <div style="padding: 16px;">

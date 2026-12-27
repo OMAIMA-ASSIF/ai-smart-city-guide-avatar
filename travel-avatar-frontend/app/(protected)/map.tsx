@@ -8,7 +8,7 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import LeafletMap, { MOROCCO_DESTINATIONS } from '../../src/components/LeafletMap';
+import LeafletMap, { MapDestination, MOROCCO_DESTINATIONS } from '../../src/components/LeafletMap';
 import { useResponsive } from '../../src/hooks/useResponsive';
 import { useThemeColors } from '../../src/stores/themeStore';
 
@@ -19,7 +19,7 @@ export default function MapScreen() {
     const { colors, isDark } = useThemeColors();
 
     const { isDesktop, isTablet } = useResponsive();
-    const [selectedDestination, setSelectedDestination] = useState<any>(null);
+    const [selectedDestination, setSelectedDestination] = useState<MapDestination | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchFocused, setIsSearchFocused] = useState(false);
 
@@ -54,11 +54,11 @@ export default function MapScreen() {
         dest.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    const handleMarkerClick = (dest: typeof MOROCCO_DESTINATIONS[0]) => {
+    const handleMarkerClick = (dest: MapDestination) => {
         setSelectedDestination(dest);
     };
 
-    const handleDestinationClick = (dest: typeof MOROCCO_DESTINATIONS[0]) => {
+    const handleDestinationClick = (dest: MapDestination) => {
         setSelectedDestination(dest);
     };
 

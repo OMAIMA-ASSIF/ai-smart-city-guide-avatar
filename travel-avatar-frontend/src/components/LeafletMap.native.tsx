@@ -24,18 +24,34 @@ export const MOROCCO_DESTINATIONS = [
     }
 }));
 
-interface UniversalMapProps {
-    height?: number | string;
-    onMarkerClick?: (destination: typeof MOROCCO_DESTINATIONS[0]) => void;
-    selectedId?: number | null;
+export interface MapDestination {
+    id: number | string;
+    name: string;
+    lat: number;
+    lng: number;
+    desc?: string;
+    color: string;
+    icon?: string;
 }
 
-export default function UniversalMap({ height = 400, onMarkerClick, selectedId }: UniversalMapProps) {
+export interface UniversalMapProps {
+    height?: number | string;
+    onMarkerClick?: (destination: MapDestination) => void;
+    selectedId?: number | string | null;
+    destinations?: MapDestination[];
+}
+
+export default function UniversalMap({
+    height = 400,
+    onMarkerClick,
+    selectedId,
+    destinations = MOROCCO_DESTINATIONS,
+}: UniversalMapProps) {
     const mapRef = useRef<MapView>(null);
 
     useEffect(() => {
         if (selectedId && mapRef.current) {
-            const dest = MOROCCO_DESTINATIONS.find(d => d.id === selectedId);
+            const dest = destinations.find(d => d.id === selectedId);
             if (dest) {
                 mapRef.current.animateToRegion({
                     latitude: dest.lat,
@@ -45,7 +61,7 @@ export default function UniversalMap({ height = 400, onMarkerClick, selectedId }
                 }, 1000);
             }
         }
-    }, [selectedId]);
+    }, [selectedId, destinations]);
 
     return (
         <View style={{ height: typeof height === 'number' ? height : 400, borderRadius: 16, overflow: 'hidden' }}>
@@ -61,7 +77,7 @@ export default function UniversalMap({ height = 400, onMarkerClick, selectedId }
                 }}
                 userInterfaceStyle="dark"
             >
-                {MOROCCO_DESTINATIONS.map((dest) => (
+                {destinations.map((dest) => (
                     <Marker
                         key={dest.id}
                         coordinate={{ latitude: dest.lat, longitude: dest.lng }}
