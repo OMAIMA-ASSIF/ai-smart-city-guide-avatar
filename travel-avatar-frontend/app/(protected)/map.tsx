@@ -5,11 +5,13 @@ import {
     Route,
     Search,
     SlidersHorizontal,
+    User,
     X,
 } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import GuideAvatar from '../../src/components/GuideAvatar';
 import ItineraryPanel from '../../src/components/ItineraryPanel';
 import LeafletMap, { MapDestination, MOROCCO_DESTINATIONS } from '../../src/components/LeafletMap';
 import PreferencesModal from '../../src/components/PreferencesModal';
@@ -61,6 +63,7 @@ export default function MapScreen() {
     const [isSearchFocused, setIsSearchFocused] = useState(false);
     const [sidebarTab, setSidebarTab] = useState<SidebarTab>(itinerary ? 'itinerary' : 'places');
     const [showPreferencesModal, setShowPreferencesModal] = useState(false);
+    const [showGuideAvatar, setShowGuideAvatar] = useState(Boolean(itinerary));
     const [recenterTrigger, setRecenterTrigger] = useState(0);
     const [stepNotice, setStepNotice] = useState<string | null>(null);
 
@@ -98,6 +101,7 @@ export default function MapScreen() {
     useEffect(() => {
         if (itinerary) {
             setSidebarTab('itinerary');
+            setShowGuideAvatar(true);
             setInspectedStepIndex(null);
             setStepNotice(null);
         }
@@ -374,6 +378,28 @@ export default function MapScreen() {
                                 </View>
 
                                 <TouchableOpacity
+                                    onPress={() => setShowGuideAvatar((v) => !v)}
+                                    activeOpacity={0.85}
+                                    className="px-3.5 py-2.5 rounded-2xl flex-row items-center border"
+                                    style={{
+                                        backgroundColor: showGuideAvatar
+                                            ? 'rgba(14, 165, 233, 0.2)'
+                                            : 'rgba(15, 23, 42, 0.65)',
+                                        borderColor: showGuideAvatar
+                                            ? '#38bdf8'
+                                            : 'rgba(255,255,255,0.1)',
+                                    }}
+                                >
+                                    <User size={16} color={showGuideAvatar ? '#e0f2fe' : '#94a3b8'} />
+                                    <Text
+                                        className="font-semibold text-sm ml-1.5"
+                                        style={{ color: showGuideAvatar ? '#e0f2fe' : '#cbd5e1' }}
+                                    >
+                                        Guide
+                                    </Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
                                     onPress={() => setShowPreferencesModal(true)}
                                     activeOpacity={0.85}
                                     className="px-4 py-2.5 rounded-2xl flex-row items-center"
@@ -426,6 +452,17 @@ export default function MapScreen() {
                             backgroundColor: 'rgba(15, 23, 42, 0.45)',
                         }}
                     >
+                        {showGuideAvatar && (
+                            <View
+                                className="rounded-3xl overflow-hidden border border-white/10 mb-4"
+                                style={{
+                                    height: 220,
+                                    backgroundColor: 'rgba(2, 6, 23, 0.65)',
+                                }}
+                            >
+                                <GuideAvatar width="100%" height={220} mapSide="left" />
+                            </View>
+                        )}
                         {renderSidebarTabs()}
                         <ScrollView showsVerticalScrollIndicator={false}>
                             {sidebarTab === 'itinerary' ? (
@@ -503,6 +540,18 @@ export default function MapScreen() {
                             </TouchableOpacity>
                         )}
                     </View>
+
+                    {showGuideAvatar && (
+                        <View
+                            className="rounded-3xl overflow-hidden border border-white/10 mb-4"
+                            style={{
+                                height: 220,
+                                backgroundColor: 'rgba(2, 6, 23, 0.65)',
+                            }}
+                        >
+                            <GuideAvatar width="100%" height={220} mapSide="right" />
+                        </View>
+                    )}
 
                     <View
                         className="rounded-3xl overflow-hidden mb-4 border border-white/10 bg-slate-900/30"

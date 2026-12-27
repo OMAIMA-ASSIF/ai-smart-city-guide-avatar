@@ -19,8 +19,11 @@ import {
     View
 } from 'react-native';
 import ChatInterface from '../../src/components/ChatInterface';
+import LeafletMap from '../../src/components/LeafletMap';
+import TourControlBar from '../../src/components/TourControlBar';
 import WebRTCAvatarView from '../../src/components/WebRTCAvatarView';
 import { useAvatarSize, useResponsive } from '../../src/hooks/useResponsive';
+import { useGuideStore } from '../../src/stores/guideStore';
 import { useHomeStore } from '../../src/stores/homeStore';
 import { useThemeColors } from '../../src/stores/themeStore';
 import { WebRTCAvatarViewRef, WebRTCConnectionState } from '../../src/types/webrtc';
@@ -44,6 +47,12 @@ export default function HomeScreen() {
     const [localMessages, setLocalMessages] = useState<any[]>([]);
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [rightPanelTab, setRightPanelTab] = useState<'chat' | 'map'>('chat');
+    const itinerary = useGuideStore((s) => s.itinerary);
+    const activeStep = useGuideStore((s) => s.activeStep);
+    const completedStepIndices = useGuideStore((s) => s.completedStepIndices);
+    const landmarkResult = useGuideStore((s) => s.landmarkResult);
+    const geocodeLocations = useGuideStore((s) => s.geocodeLocations);
 
     useEffect(() => {
         console.log('📋 webRTCMessages updated:', webRTCMessages.length, webRTCMessages);
@@ -301,6 +310,7 @@ export default function HomeScreen() {
                                 ref={avatarRef}
                                 width={600}
                                 height={600}
+                                mapSide="right"
                                 onConnectionChange={handleConnectionChange}
                                 onMessagesChange={setWebRTCMessages}
                                 onSpeakingChange={setIsSpeaking}
@@ -358,8 +368,8 @@ export default function HomeScreen() {
                         </View>
                     </View>
 
-                    {/* Right Panel - Chat Panel */}
-                    {showChat && (
+                    {/* Right Panel - Chat Panel (or synchronized Map when an itinerary is active) */}
+                    {(showChat || itinerary) && (
                         <View
                             className="w-[450px] relative"
                             style={{
@@ -369,16 +379,58 @@ export default function HomeScreen() {
                                 backdropFilter: 'blur(20px)',
                             } as any}
                         >
-                            <ChatInterface
-                                messages={messages}
-                                isSpeaking={isSpeaking}
-                                isUploading={isUploading}
-                                onUploadImage={handlePickImage}
-                                onTakePhoto={handleTakePhoto}
-                                uploadedImage={uploadedImage}
-                                onClearImage={() => setUploadedImage(null)}
-                                onNavigateToMap={handleNavigateToMap}
-                            />
+                            {itinerary && (
+                                <View className="flex-row p-2 gap-2 border-b border-white/10">
+                                    {(['chat', 'map'] as const).map((tab) => (
+                                        <TouchableOpacity
+                                            key={tab}
+                                            onPress={() => setRightPanelTab(tab)}
+                                            className="flex-1 py-2 rounded-xl items-center"
+                                            style={{
+                                                backgroundColor:
+                                                    rightPanelTab === tab
+                                                        ? 'rgba(14, 165, 233, 0.22)'
+                                                        : 'rgba(30, 41, 59, 0.4)',
+                                            }}
+                                        >
+                                            <Text
+                                                className="text-xs font-bold uppercase tracking-wider"
+                                                style={{
+                                                    color: rightPanelTab === tab ? '#e0f2fe' : '#94a3b8',
+                                                }}
+                                            >
+                                                {tab}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            )}
+                            {rightPanelTab === 'map' && itinerary ? (
+                                <View className="flex-1 p-3 gap-3">
+                                    <View style={{ flex: 1, borderRadius: 20, overflow: 'hidden' }}>
+                                        <LeafletMap
+                                            height="100%"
+                                            itinerary={itinerary}
+                                            activeStep={activeStep}
+                                            completedStepIndices={completedStepIndices}
+                                            landmarkResult={landmarkResult}
+                                            geocodeLocations={geocodeLocations}
+                                        />
+                                    </View>
+                                    <TourControlBar />
+                                </View>
+                            ) : (
+                                <ChatInterface
+                                    messages={messages}
+                                    isSpeaking={isSpeaking}
+                                    isUploading={isUploading}
+                                    onUploadImage={handlePickImage}
+                                    onTakePhoto={handleTakePhoto}
+                                    uploadedImage={uploadedImage}
+                                    onClearImage={() => setUploadedImage(null)}
+                                    onNavigateToMap={handleNavigateToMap}
+                                />
+                            )}
                         </View>
                     )}
                 </View>

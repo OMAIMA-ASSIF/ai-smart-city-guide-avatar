@@ -4,6 +4,7 @@
  */
 
 import type { Preferences } from './messages';
+import type { MapSide } from '../utils/avatarAnimation';
 import type { StepControlAction } from '../utils/webrtcMessages';
 
 // ============================================================================
@@ -71,6 +72,8 @@ export interface WebRTCAvatarViewProps {
     height?: number;
     /** API endpoint URL */
     apiUrl?: string;
+    /** Side of the avatar where the map sits from the viewer's perspective */
+    mapSide?: MapSide;
     /** Callback when connection state changes */
     onConnectionChange?: (state: WebRTCConnectionState) => void;
     /** Callback when speaking state changes */
