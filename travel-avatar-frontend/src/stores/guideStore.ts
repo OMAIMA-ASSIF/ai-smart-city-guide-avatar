@@ -20,6 +20,13 @@ export type AvatarInteractionState =
     | 'speaking'
     | 'guiding';
 
+export type AvatarDisplayMode = '3d' | 'video';
+
+let gestureEventSeq = 0;
+function nextGestureEventId(prefix: string): string {
+    return `${prefix}:${++gestureEventSeq}`;
+}
+
 export interface GuideStoreData {
     landmarkResult: LandmarkResult | null;
     sources: SourcesPayload | null;
@@ -30,6 +37,8 @@ export interface GuideStoreData {
     geocodeLocations: GeocodeLocation[];
     sttInterim: string;
     avatarGesture: Gesture;
+    avatarGestureEventId: string | null;
+    avatarMode: AvatarDisplayMode;
     avatarInteractionState: AvatarInteractionState;
     preferences: Preferences | null;
     isWebRTCConnected: boolean;
@@ -45,7 +54,8 @@ export interface GuideStoreActions {
     markStepDone: (done: StepDonePayload) => void;
     setGeocodeLocations: (locations: GeocodeLocation[]) => void;
     setSttInterim: (text: string) => void;
-    setAvatarGesture: (gesture: Gesture) => void;
+    setAvatarGesture: (gesture: Gesture, eventId?: string | null) => void;
+    setAvatarMode: (mode: AvatarDisplayMode) => void;
     setAvatarInteractionState: (state: AvatarInteractionState) => void;
     setPreferences: (preferences: Preferences | null) => void;
     setWebRTCBridge: (bridge: {
@@ -62,17 +72,18 @@ export type GuideState = GuideStoreData & GuideStoreActions;
 
 const INITIAL_TOUR_STATE: Pick<
     GuideStoreData,
-    'activeStep' | 'completedStepIndices' | 'avatarGesture' | 'avatarInteractionState'
+    'activeStep' | 'completedStepIndices' | 'avatarGesture' | 'avatarGestureEventId' | 'avatarInteractionState'
 > = {
     activeStep: null,
     completedStepIndices: [],
     avatarGesture: 'none',
+    avatarGestureEventId: null,
     avatarInteractionState: 'idle',
 };
 
 const INITIAL_SESSION_STATE: Omit<
     GuideStoreData,
-    'preferences' | 'isWebRTCConnected' | 'sendStepControlAction' | 'sendPreferencesAction'
+    'preferences' | 'avatarMode' | 'isWebRTCConnected' | 'sendStepControlAction' | 'sendPreferencesAction'
 > = {
     landmarkResult: null,
     sources: null,
@@ -86,6 +97,7 @@ const INITIAL_SESSION_STATE: Omit<
 export const useGuideStore = create<GuideState>((set) => ({
     ...INITIAL_SESSION_STATE,
     preferences: null,
+    avatarMode: '3d',
     isWebRTCConnected: false,
     sendStepControlAction: null,
     sendPreferencesAction: null,
@@ -94,6 +106,10 @@ export const useGuideStore = create<GuideState>((set) => ({
         set({
             landmarkResult: result,
             avatarGesture: result?.status === 'recognized' ? 'point' : 'none',
+            avatarGestureEventId:
+                result?.status === 'recognized'
+                    ? nextGestureEventId(`landmark:${result.image_id ?? result.landmark?.id ?? 'rec'}`)
+                    : nextGestureEventId('landmark-clear'),
         }),
 
     setSources: (payload) =>
@@ -111,6 +127,7 @@ export const useGuideStore = create<GuideState>((set) => ({
             activeStep: null,
             completedStepIndices: [],
             avatarGesture: 'none',
+            avatarGestureEventId: null,
         }),
 
     focusStep: (focus) =>
@@ -121,6 +138,9 @@ export const useGuideStore = create<GuideState>((set) => ({
             return {
                 activeStep: focus,
                 avatarGesture: focus.gesture,
+                avatarGestureEventId: focus.speech_id
+                    ? `step:${focus.itinerary_id}:${focus.speech_id}`
+                    : nextGestureEventId(`step:${focus.itinerary_id}:${focus.index}`),
                 avatarInteractionState: 'guiding',
             };
         }),
@@ -137,6 +157,7 @@ export const useGuideStore = create<GuideState>((set) => ({
             return {
                 completedStepIndices: nextCompleted,
                 avatarGesture: 'none',
+                avatarGestureEventId: nextGestureEventId(`step-done:${done.itinerary_id}:${done.index}`),
                 avatarInteractionState: isCurrentStep ? 'idle' : state.avatarInteractionState,
             };
         }),
@@ -145,7 +166,13 @@ export const useGuideStore = create<GuideState>((set) => ({
 
     setSttInterim: (text) => set({ sttInterim: text }),
 
-    setAvatarGesture: (gesture) => set({ avatarGesture: gesture }),
+    setAvatarGesture: (gesture, eventId) =>
+        set({
+            avatarGesture: gesture,
+            avatarGestureEventId: eventId ?? nextGestureEventId(`gesture:${gesture}`),
+        }),
+
+    setAvatarMode: (avatarMode) => set({ avatarMode }),
 
     setAvatarInteractionState: (avatarInteractionState) => set({ avatarInteractionState }),
 

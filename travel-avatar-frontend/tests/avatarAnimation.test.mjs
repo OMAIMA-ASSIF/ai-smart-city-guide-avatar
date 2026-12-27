@@ -16,6 +16,12 @@ let tempDir;
 let anim;
 let THREE;
 let rigMod;
+let useGuideStore;
+const fixturesDir = path.resolve(frontendRoot, '..', 'docs', 'fixtures');
+
+function loadFixture(name) {
+    return JSON.parse(fs.readFileSync(path.join(fixturesDir, `${name}.json`), 'utf8'));
+}
 
 before(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'm4-phase3-tests-'));
@@ -32,6 +38,10 @@ before(() => {
             '--strict',
             '--rootDir', path.join(frontendRoot, 'src'),
             '--outDir', tempDir,
+            path.join(frontendRoot, 'src', 'types', 'messages.ts'),
+            path.join(frontendRoot, 'src', 'types', 'itinerary.ts'),
+            path.join(frontendRoot, 'src', 'stores', 'guideStore.ts'),
+            path.join(frontendRoot, 'src', 'utils', 'webrtcMessages.ts'),
             path.join(frontendRoot, 'src', 'utils', 'avatarAnimation.ts'),
             path.join(frontendRoot, 'src', 'utils', 'avatarRig.ts'),
         ],
@@ -41,6 +51,7 @@ before(() => {
     Module._initPaths();
     anim = require(path.join(tempDir, 'utils', 'avatarAnimation.js'));
     rigMod = require(path.join(tempDir, 'utils', 'avatarRig.js'));
+    ({ useGuideStore } = require(path.join(tempDir, 'stores', 'guideStore.js')));
     THREE = require('three');
 });
 
@@ -318,5 +329,48 @@ describe('avatarRig — rest transforms are preserved', () => {
             assert.ok(d * tanHalf >= rigMod.AVATAR_FRAMING.halfHeight - 1e-9, 'vertical fit');
             assert.ok(d * tanHalf * aspect >= rigMod.AVATAR_FRAMING.halfWidth - 1e-9, 'horizontal fit');
         }
+    });
+});
+
+describe('guideStore -> AvatarAnimationController synchronization', () => {
+    it('triggers point on recognized landmark, re-triggers on repeated step_focus with fresh speech_id, ignores duplicate speech_id, and releases on step_done', () => {
+        const store = useGuideStore.getState();
+        store.resetSession({ preservePreferences: false });
+        const c = new anim.AvatarAnimationController({ mapSide: 'right' });
+
+        // Recognized landmark triggers point with a unique event id
+        const lm = loadFixture('landmark_result.recognized');
+        store.setLandmarkResult(lm);
+        const s1 = useGuideStore.getState();
+        assert.equal(s1.avatarGesture, 'point');
+        assert.ok(s1.avatarGestureEventId);
+        assert.equal(c.trigger(s1.avatarGesture, s1.avatarGestureEventId), true);
+
+        // Load itinerary + step_focus fixture
+        const itinerary = loadFixture('itinerary.sample');
+        const stepFocus = loadFixture('step_focus.sample');
+        store.setItinerary(itinerary);
+        store.focusStep(stepFocus);
+        const s2 = useGuideStore.getState();
+        assert.equal(s2.avatarInteractionState, 'guiding');
+        assert.equal(s2.avatarGestureEventId, `step:${stepFocus.itinerary_id}:${stepFocus.speech_id}`);
+        assert.equal(c.trigger(s2.avatarGesture, s2.avatarGestureEventId), true);
+
+        // Duplicate delivery of the exact same speech_id is idempotent (ignored)
+        assert.equal(c.trigger(s2.avatarGesture, s2.avatarGestureEventId), false);
+
+        // Repeated step produces a fresh speech_id -> retriggers point gesture
+        store.focusStep({ ...stepFocus, speech_id: 'sp-002' });
+        const s3 = useGuideStore.getState();
+        assert.notEqual(s3.avatarGestureEventId, s2.avatarGestureEventId);
+        assert.equal(c.trigger(s3.avatarGesture, s3.avatarGestureEventId), true);
+
+        // step_done releases gesture back to idle
+        store.markStepDone({ itinerary_id: itinerary.itinerary_id, index: stepFocus.index });
+        const s4 = useGuideStore.getState();
+        assert.equal(s4.avatarGesture, 'none');
+        assert.equal(s4.avatarInteractionState, 'idle');
+        assert.equal(c.trigger(s4.avatarGesture, s4.avatarGestureEventId), true);
+        assert.equal(c.getDebugSnapshot().activeGesture, null);
     });
 });
