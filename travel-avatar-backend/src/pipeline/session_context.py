@@ -23,6 +23,7 @@ class SessionContext:
     itinerary: Optional[dict[str, Any]] = None  # ItineraryData (model_dump)
     step_index: int = 0
     created_at: float = field(default_factory=time.time)
+    destination_ids: tuple[str, ...] = ()
 
     def landmark_hint(self) -> Optional[str]:
         """Phrase a ajouter a la question de l'utilisateur selon le statut de reconnaissance.

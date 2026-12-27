@@ -1,6 +1,6 @@
 """Endpoints du corpus (M2) : recherche de passages sources et bibliographie.
 
-Si MOCK_MODULES contient 'knowledge', on renvoie les fixtures (mode demo de M4).
+En mode demo, la bibliographie utilise une fixture et la recherche s'abstient.
 """
 
 import csv
@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, Query, Request
+from starlette.concurrency import run_in_threadpool
+
+from src.knowledge.destination import destinations_in
 
 from ._fixtures import load_fixture, mocked_modules
 from .deps import get_retriever
@@ -26,9 +29,13 @@ async def search(
     k: int = Query(4, ge=1, le=10),
 ):
     if "knowledge" in mocked_modules():
-        return load_fixture("sources.sample")
+        return {"items": []}
     retriever = get_retriever(request)
-    passages = retriever.search(q, lang, landmark_id=landmark_id, k=k)
+    destinations = destinations_in(q)
+    filters = {"landmark_id": landmark_id, "k": k}
+    if destinations:
+        filters["city_id"] = destinations[0] if len(destinations) == 1 else destinations
+    passages = await run_in_threadpool(retriever.search, q, lang, **filters)
     return {
         "items": [
             {

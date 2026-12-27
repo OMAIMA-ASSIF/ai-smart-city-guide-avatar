@@ -1,5 +1,5 @@
 ﻿from qdrant_client import QdrantClient
-from qdrant_client.models import (Distance, FieldCondition, Filter, MatchValue,
+from qdrant_client.models import (Distance, FieldCondition, Filter, MatchAny, MatchValue,
                                   PointStruct, VectorParams)
 
 COLLECTION = "knowledge"
@@ -42,7 +42,8 @@ class KnowledgeStore:
         if landmark_id:
             must.append(FieldCondition(key="landmark_id", match=MatchValue(value=landmark_id)))
         if city_id:
-            must.append(FieldCondition(key="city_id", match=MatchValue(value=city_id)))
+            match = MatchValue(value=city_id) if isinstance(city_id, str) else MatchAny(any=list(city_id))
+            must.append(FieldCondition(key="city_id", match=match))
         res = self.client.query_points(COLLECTION, query=vector, limit=k,
                                        query_filter=Filter(must=must) if must else None)
         return res.points

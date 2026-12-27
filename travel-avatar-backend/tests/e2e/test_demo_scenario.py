@@ -119,10 +119,10 @@ class FakeTask:
 class FakeAgentGraph:
     """Agent simule : outil corpus, outil itineraire, puis reponse nettoyee pour le TTS."""
 
-    def __init__(self, sources_context: str, artifact: dict) -> None:
+    def __init__(self, sources_context: str, sources_artifact: dict, artifact: dict) -> None:
         self.calls: list[tuple[dict, dict]] = []
         self.chunks = [
-            ToolMessage(content=sources_context, name="search_knowledge", tool_call_id="call-search"),
+            ToolMessage(content=sources_context, artifact=sources_artifact, name="search_knowledge", tool_call_id="call-search"),
             ToolMessage(content="resume", artifact=artifact, name="plan_itinerary", tool_call_id="call-plan"),
             AIMessageChunk(content="La Koutoubia date du XIIe siecle. Voici votre **itineraire** : 09:00 & 200 MAD."),
         ]
@@ -212,7 +212,7 @@ async def test_demo_scenario_photo_corpus_itinerary_and_narration(demo_session, 
 
         # 2. L'agent verifie dans le corpus (M2) et prepare les sources.
         set_retriever(retriever)
-        sources_context = search_knowledge.func("Histoire de la Koutoubia", "koutoubia")
+        sources_context, sources_artifact = search_knowledge.func("Histoire de la Koutoubia", "koutoubia")
         assert "Koutoubia" in sources_context
         assert retriever.queries[-1]["landmark_id"] == "koutoubia"
 
@@ -225,7 +225,7 @@ async def test_demo_scenario_photo_corpus_itinerary_and_narration(demo_session, 
         assert session.itinerary == artifact
 
         # 4. Sorties de l'agent -> tool_events -> messages client + narration.
-        graph = FakeAgentGraph(sources_context, artifact)
+        graph = FakeAgentGraph(sources_context, sources_artifact, artifact)
         processor = RecordingProcessor(
             graph,
             language="fr",
@@ -278,7 +278,7 @@ async def test_demo_scenario_photo_corpus_itinerary_and_narration(demo_session, 
             assert done["itinerary_id"] == artifact["itinerary_id"]
             assert done["index"] == focus["index"]
 
-        assert tool_events.dispatch("search_knowledge", sources_context) == []  # sources consommees une fois
+        assert tool_events.dispatch("search_knowledge", sources_context) == []  # only artifacts carry sources
     finally:
         await narrator.close()
         runner._cleanup(session)
