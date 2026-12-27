@@ -5,9 +5,10 @@ from __future__ import annotations
 import os
 from types import SimpleNamespace
 from typing import Any, Awaitable, Callable, Optional
+from uuid import uuid4
 
 from langchain_core.callbacks import BaseCallbackHandler
-from langchain_core.messages import AIMessageChunk, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, ToolMessage
 from langgraph.graph import StateGraph
 from loguru import logger
 from pipecat.frames.frames import (
@@ -20,7 +21,7 @@ from pipecat.frames.frames import (
 from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContextFrame
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
-from src.knowledge.destination import active_destinations, destinations_in
+from src.knowledge.destination import active_destinations, destinations_in, is_city_overview
 from src.observability.agent_timing import AgentTiming
 from src.pipeline import tool_events
 from src.pipeline.itinerary_narrator import voice_control
@@ -28,6 +29,7 @@ from src.pipeline.messages import LandmarkResult, MessageType
 from src.pipeline.spoken_messages import get_message
 from src.pipeline.text_cleaner import clean_for_tts
 from src.rag.prompts import format_landmark_hint
+from src.rag.tools_knowledge import NO_RESULT, search_knowledge
 
 # Optional langfuse import
 try:
@@ -67,6 +69,7 @@ class LanggraphProcessor(FrameProcessor):
         session=None,
         on_itinerary: Optional[ItineraryCallback] = None,
         on_voice_control: Optional[ControlCallback] = None,
+        prefetch_overviews: bool = False,
         **kwargs,
     ):
         super().__init__(**kwargs)
@@ -78,6 +81,7 @@ class LanggraphProcessor(FrameProcessor):
         self._image_context = {} if image_context is None else image_context
         self._on_itinerary = on_itinerary
         self._on_voice_control = on_voice_control
+        self._prefetch_overviews = prefetch_overviews
         self._callbacks: list[BaseCallbackHandler] = self._setup_callbacks()
 
     def _setup_callbacks(self) -> list[BaseCallbackHandler]:
@@ -204,6 +208,8 @@ class LanggraphProcessor(FrameProcessor):
         token = active_destinations.set(destinations)
         status = "incomplete"
         try:
+            if self._prefetch_overviews and is_city_overview(query):
+                await self._prefetch_overview(query, state_update, config)
             result = await self._stream_response(state_update, config)
             status = "complete"
             return result
@@ -211,26 +217,46 @@ class LanggraphProcessor(FrameProcessor):
             active_destinations.reset(token)
             timing.finish_turn(status)
 
+    async def _prefetch_overview(self, query, state_update, config) -> None:
+        """Run the mandatory corpus lookup directly for an unambiguous city overview."""
+        call = {"name": search_knowledge.name, "args": {"query": query}, "id": uuid4().hex}
+        try:
+            result = await search_knowledge.ainvoke({**call, "type": "tool_call"}, config=config)
+        except Exception:
+            logger.warning("City overview lookup failed, proceeding with the agent")
+            return
+        state_update["messages"].extend([AIMessage(content="", tool_calls=[call]), result])
+        if result.content != NO_RESULT:
+            state_update["messages"][0].content += (
+                "\nUse the corpus lookup already supplied for this overview. "
+                "Only call another tool if the passages cannot answer the requested overview."
+            )
+
     async def _stream_response(
         self, state_update: dict[str, Any], config: dict[str, Any]
     ) -> Optional[dict[str, Any]]:
         """Stream agent response and tool events to client / TTS."""
         ttfb_stopped = False
         pending_itinerary = None
-        sources = None
         source_items = {}
         sent_text = False
+
+        def collect_sources(result: ToolMessage) -> None:
+            for item in (result.artifact or {}).get("items", []):
+                source_items[(item["source_url"], item["snippet"])] = item
+
+        for result in state_update["messages"]:
+            if isinstance(result, ToolMessage) and result.name == search_knowledge.name:
+                collect_sources(result)
         try:
             stream = self._graph.astream(state_update, config, stream_mode="messages")
             async for chunk, metadata in stream:
                 if isinstance(chunk, ToolMessage) and chunk.name:
+                    if chunk.name == search_knowledge.name:
+                        collect_sources(chunk)
+                        continue
                     payload = chunk.artifact if chunk.artifact is not None else chunk.content
                     for message in tool_events.dispatch(chunk.name, payload):
-                        if message.get("type") == MessageType.SOURCES:
-                            sources = message
-                            for item in message["items"]:
-                                source_items[(item["source_url"], item["snippet"])] = item
-                            continue
                         await self.push_frame(OutputTransportMessageFrame(message=message))
                         if message.get("type") == MessageType.ITINERARY_DATA:
                             pending_itinerary = message
@@ -252,11 +278,12 @@ class LanggraphProcessor(FrameProcessor):
                                 message={"type": MessageType.LLM_CHUNK, "text": clean_content}
                             )
                         )
-            if sent_text and sources:
-                sources["items"] = [
+            if sent_text and source_items:
+                items = [
                     {**item, "n": n} for n, item in enumerate(source_items.values(), 1)
                 ]
-                await self.push_frame(OutputTransportMessageFrame(message=sources))
+                for message in tool_events.dispatch(search_knowledge.name, {"items": items}):
+                    await self.push_frame(OutputTransportMessageFrame(message=message))
         except Exception as e:
             logger.error(f"Error in streaming: {e}")
             raise

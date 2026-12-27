@@ -111,6 +111,7 @@ class ServiceFactory:
             session=session,
             on_itinerary=on_itinerary,
             on_voice_control=on_voice_control,
+            prefetch_overviews=True,
         )
 
     @staticmethod
@@ -138,7 +139,9 @@ class ServiceFactory:
         aggregator = LLMUserContextAggregator(
             context,
             params=LLMUserAggregatorParams(
-                aggregation_timeout=2.0,  # Buffer for 2s after last transcription
+                # Cartesia flushes on VAD stop. Keep Pipecat's default grace period
+                # for late final segments after the real speech-stop event.
+                aggregation_timeout=0.5,
             ),
         )
         return context, aggregator
