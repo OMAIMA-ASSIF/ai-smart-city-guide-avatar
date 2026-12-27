@@ -2,42 +2,123 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
     Compass,
     MapPin,
+    Route,
     Search,
-    X
+    SlidersHorizontal,
+    X,
 } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import ItineraryPanel from '../../src/components/ItineraryPanel';
 import LeafletMap, { MapDestination, MOROCCO_DESTINATIONS } from '../../src/components/LeafletMap';
+import PreferencesModal from '../../src/components/PreferencesModal';
+import TourControlBar from '../../src/components/TourControlBar';
 import { useResponsive } from '../../src/hooks/useResponsive';
-import { useThemeColors } from '../../src/stores/themeStore';
+import { guideApi } from '../../src/services/guideApi';
+import { useGuideStore } from '../../src/stores/guideStore';
+import type { Step } from '../../src/types/messages';
+import { formatCityLabel, getDayColor } from '../../src/utils/mapGeometry';
+
+type SidebarTab = 'itinerary' | 'places';
+
+const CATEGORY_COLORS: Record<string, string> = {
+    monument: '#f59e0b',
+    religious: '#8b5cf6',
+    museum: '#0ea5e9',
+    gallery: '#6366f1',
+    garden: '#10b981',
+    market: '#f97316',
+    quarter: '#14b8a6',
+    square: '#ec4899',
+    viewpoint: '#38bdf8',
+    beach: '#06b6d4',
+    zoo: '#22c55e',
+};
 
 export default function MapScreen() {
     const { t } = useTranslation();
     const router = useRouter();
     const { selectedLocation } = useLocalSearchParams();
-    const { colors, isDark } = useThemeColors();
-
     const { isDesktop, isTablet } = useResponsive();
+
+    // Shared guide state
+    const itinerary = useGuideStore((s) => s.itinerary);
+    const activeStep = useGuideStore((s) => s.activeStep);
+    const completedStepIndices = useGuideStore((s) => s.completedStepIndices);
+    const landmarkResult = useGuideStore((s) => s.landmarkResult);
+    const geocodeLocations = useGuideStore((s) => s.geocodeLocations);
+    const isWebRTCConnected = useGuideStore((s) => s.isWebRTCConnected);
+    const sendStepControlAction = useGuideStore((s) => s.sendStepControlAction);
+    const setItinerary = useGuideStore((s) => s.setItinerary);
+
+    // Local UI state
+    const [catalogDestinations, setCatalogDestinations] = useState<MapDestination[]>([]);
+    const [usingFallbackCatalog, setUsingFallbackCatalog] = useState(false);
     const [selectedDestination, setSelectedDestination] = useState<MapDestination | null>(null);
+    const [inspectedStepIndex, setInspectedStepIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchFocused, setIsSearchFocused] = useState(false);
+    const [sidebarTab, setSidebarTab] = useState<SidebarTab>(itinerary ? 'itinerary' : 'places');
+    const [showPreferencesModal, setShowPreferencesModal] = useState(false);
+    const [recenterTrigger, setRecenterTrigger] = useState(0);
+    const [stepNotice, setStepNotice] = useState<string | null>(null);
 
-    const specificLocation = useMemo(() => {
+    // Load real POIs from backend REST API; fall back gracefully to bundled destinations if offline
+    useEffect(() => {
+        let cancelled = false;
+        guideApi
+            .getPois()
+            .then((pois) => {
+                if (cancelled || !Array.isArray(pois) || pois.length === 0) return;
+                const mapped: MapDestination[] = pois.map((poi, idx) => ({
+                    id: poi.id,
+                    name: poi.name,
+                    lat: poi.lat,
+                    lng: poi.lng,
+                    desc: poi.city_id ? formatCityLabel(poi.city_id) : poi.category,
+                    category: poi.category,
+                    color: CATEGORY_COLORS[poi.category] || getDayColor(idx),
+                }));
+                setCatalogDestinations(mapped);
+                setUsingFallbackCatalog(false);
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setCatalogDestinations(MOROCCO_DESTINATIONS);
+                    setUsingFallbackCatalog(true);
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    // Auto-switch sidebar to Itinerary when a new itinerary arrives
+    useEffect(() => {
+        if (itinerary) {
+            setSidebarTab('itinerary');
+            setInspectedStepIndex(null);
+            setStepNotice(null);
+        }
+    }, [itinerary]);
+
+    // Deep-link location from ChatInterface
+    const specificLocation = useMemo<MapDestination | null>(() => {
         if (!selectedLocation) return null;
         try {
             const loc = JSON.parse(selectedLocation as string);
             return {
-                id: 'custom-' + Date.now(),
+                id: 'custom-' + loc.name,
                 name: loc.name,
                 lat: loc.lat,
                 lng: loc.lng,
                 desc: loc.desc || '',
                 color: '#f59e0b',
-                icon: 'location'
+                icon: 'location',
             };
         } catch (e) {
-            console.error("Failed to parse location", e);
+            console.error('Failed to parse location', e);
             return null;
         }
     }, [selectedLocation]);
@@ -45,282 +126,386 @@ export default function MapScreen() {
     useEffect(() => {
         if (specificLocation) {
             setSelectedDestination(specificLocation);
+            setSidebarTab('places');
         }
     }, [specificLocation]);
 
-    const destinationsSource = specificLocation ? [specificLocation] : MOROCCO_DESTINATIONS;
+    const destinationsSource = specificLocation
+        ? [specificLocation]
+        : catalogDestinations.length > 0
+            ? catalogDestinations
+            : MOROCCO_DESTINATIONS;
 
-    const filteredDestinations = destinationsSource.filter(dest =>
-        dest.name.toLowerCase().includes(searchQuery.toLowerCase())
+    const filteredDestinations = destinationsSource.filter((dest) =>
+        dest.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (dest.desc || '').toLowerCase().includes(searchQuery.toLowerCase())
     );
 
     const handleMarkerClick = (dest: MapDestination) => {
         setSelectedDestination(dest);
+        setSidebarTab('places');
     };
 
-    const handleDestinationClick = (dest: MapDestination) => {
-        setSelectedDestination(dest);
+    const handleStepSelect = async (step: Step) => {
+        setStepNotice(null);
+        if (isWebRTCConnected && sendStepControlAction) {
+            const sent = await sendStepControlAction('goto', step.index);
+            if (!sent) {
+                setStepNotice('Could not send step selection to the active voice session.');
+            }
+            return;
+        }
+        // Disconnected / REST itinerary: preview step locally on map without faking backend state
+        setInspectedStepIndex(step.index);
     };
+
+    const handleClearItinerary = () => {
+        setItinerary(null);
+        setInspectedStepIndex(null);
+        setStepNotice(null);
+        setSidebarTab('places');
+    };
+
+    const renderSidebarTabs = () => (
+        <View className="flex-row p-1 rounded-xl bg-slate-900/70 border border-white/10 mb-4">
+            <TouchableOpacity
+                onPress={() => setSidebarTab('itinerary')}
+                className="flex-1 py-2 rounded-lg flex-row items-center justify-center"
+                style={{
+                    backgroundColor:
+                        sidebarTab === 'itinerary' ? 'rgba(14, 165, 233, 0.22)' : 'transparent',
+                }}
+            >
+                <Route size={14} color={sidebarTab === 'itinerary' ? '#38bdf8' : '#94a3b8'} />
+                <Text
+                    className="text-xs font-bold ml-1.5"
+                    style={{ color: sidebarTab === 'itinerary' ? '#e0f2fe' : '#94a3b8' }}
+                >
+                    Itinerary
+                </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+                onPress={() => setSidebarTab('places')}
+                className="flex-1 py-2 rounded-lg flex-row items-center justify-center"
+                style={{
+                    backgroundColor:
+                        sidebarTab === 'places' ? 'rgba(14, 165, 233, 0.22)' : 'transparent',
+                }}
+            >
+                <MapPin size={14} color={sidebarTab === 'places' ? '#38bdf8' : '#94a3b8'} />
+                <Text
+                    className="text-xs font-bold ml-1.5"
+                    style={{ color: sidebarTab === 'places' ? '#e0f2fe' : '#94a3b8' }}
+                >
+                    Places ({filteredDestinations.length})
+                </Text>
+            </TouchableOpacity>
+        </View>
+    );
+
+    const renderPlacesList = () => (
+        <View>
+            {usingFallbackCatalog && !specificLocation && (
+                <View className="rounded-xl px-3 py-2 mb-3 bg-amber-500/10 border border-amber-500/25">
+                    <Text className="text-amber-200 text-[11px]">
+                        Offline fallback destinations shown (backend catalog unreachable).
+                    </Text>
+                </View>
+            )}
+
+            {selectedDestination && (
+                <View
+                    className="rounded-3xl overflow-hidden mb-5 border border-white/10"
+                    style={{
+                        backgroundColor: 'rgba(15, 23, 42, 0.7)',
+                    }}
+                >
+                    <View
+                        style={{
+                            height: 4,
+                            backgroundColor: selectedDestination.color,
+                        }}
+                    />
+                    <View className="p-4">
+                        <View className="flex-row items-center mb-3">
+                            <View
+                                className="w-10 h-10 rounded-xl items-center justify-center mr-3"
+                                style={{ backgroundColor: selectedDestination.color }}
+                            >
+                                <MapPin size={20} color="white" />
+                            </View>
+                            <View className="flex-1">
+                                <Text className="text-white font-bold text-base">
+                                    {selectedDestination.name}
+                                </Text>
+                                <Text className="text-slate-400 text-[11px] uppercase tracking-wider">
+                                    {selectedDestination.category || t('map.selected')}
+                                </Text>
+                            </View>
+                        </View>
+                        {selectedDestination.desc && (
+                            <Text className="text-slate-300 text-xs leading-5 mb-3">
+                                {selectedDestination.desc}
+                            </Text>
+                        )}
+                        <TouchableOpacity
+                            className="rounded-xl py-2.5 items-center flex-row justify-center"
+                            style={{ backgroundColor: selectedDestination.color }}
+                            activeOpacity={0.9}
+                            onPress={() =>
+                                router.push({
+                                    pathname: '/(protected)/home',
+                                    params: { context: selectedDestination.name },
+                                })
+                            }
+                        >
+                            <Compass size={16} color="white" />
+                            <Text className="text-white font-bold text-xs ml-2">
+                                {t('nav.explore')}
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            )}
+
+            <View className="gap-2">
+                {filteredDestinations.map((dest) => {
+                    const isSelected = selectedDestination?.id === dest.id;
+                    return (
+                        <TouchableOpacity
+                            key={dest.id}
+                            onPress={() => handleMarkerClick(dest)}
+                            className="flex-row items-center p-3 rounded-2xl border"
+                            style={{
+                                backgroundColor: isSelected
+                                    ? 'rgba(255,255,255,0.08)'
+                                    : 'rgba(30, 41, 59, 0.35)',
+                                borderColor: isSelected ? dest.color : 'rgba(255,255,255,0.06)',
+                            }}
+                            activeOpacity={0.75}
+                        >
+                            <View
+                                className="w-9 h-9 rounded-xl items-center justify-center mr-3"
+                                style={{ backgroundColor: `${dest.color}22` }}
+                            >
+                                <MapPin size={16} color={dest.color} />
+                            </View>
+                            <View className="flex-1">
+                                <Text
+                                    className={`font-semibold text-sm ${isSelected ? 'text-white' : 'text-slate-200'}`}
+                                    numberOfLines={1}
+                                >
+                                    {dest.name}
+                                </Text>
+                                <Text className="text-slate-500 text-xs" numberOfLines={1}>
+                                    {dest.desc}
+                                </Text>
+                            </View>
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
+        </View>
+    );
 
     if (isDesktop) {
         return (
             <View className="flex-1 overflow-hidden" style={{ backgroundColor: '#020617' }}>
-                {/* Premium Background */}
                 <View className="absolute inset-0 pointer-events-none">
                     <View className="absolute top-[-20%] right-[-10%] w-[1000px] h-[1000px] rounded-full opacity-10 bg-indigo-600 blur-[150px]" />
                     <View className="absolute bottom-[-20%] left-[-10%] w-[800px] h-[800px] rounded-full opacity-5 bg-sky-600 blur-[150px]" />
                 </View>
 
-                <View
-                    className="flex-1 flex-row relative z-10"
-                    style={{ marginLeft: 240 }}
-                >
+                <View className="flex-1 flex-row relative z-10">
+                    {/* Map Column */}
                     <View className="flex-1 p-6 flex-col">
-                        <View className="flex-row items-center justify-between mb-6 z-20">
+                        <View className="flex-row items-center justify-between mb-4 z-20 gap-4">
                             <View className="flex-row items-center">
                                 <View
-                                    className="w-12 h-12 rounded-2xl items-center justify-center mr-4"
-                                    style={{
-                                        background: 'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)',
-                                        boxShadow: '0 8px 20px rgba(14, 165, 233, 0.3)',
-                                    } as any}
+                                    className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
+                                    style={{ backgroundColor: '#0ea5e9' }}
                                 >
-                                    <Compass size={24} color="white" />
+                                    <Compass size={22} color="white" />
                                 </View>
                                 <View>
-                                    <Text className="text-white text-2xl font-bold tracking-tight">{t('nav.explore')}</Text>
-                                    <Text className="text-slate-400 text-sm mt-0.5 font-medium">
-                                        {selectedDestination
-                                            ? `${selectedDestination.name} ${t('map.selected')}`
+                                    <Text className="text-white text-2xl font-bold tracking-tight">
+                                        {t('nav.explore')}
+                                    </Text>
+                                    <Text className="text-slate-400 text-xs mt-0.5 font-medium">
+                                        {itinerary
+                                            ? `${itinerary.summary.days}d • ${itinerary.summary.total_distance_km.toFixed(1)} km`
                                             : `${filteredDestinations.length} ${t('map.availableDestinations')}`}
                                     </Text>
                                 </View>
                             </View>
 
-                            <View
-                                className="flex-row items-center px-4 py-3 rounded-2xl w-96 transition-all duration-300"
-                                style={[
-                                    {
-                                        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                                        borderWidth: 1,
-                                        borderColor: isSearchFocused ? '#38bdf8' : 'rgba(255,255,255,0.1)',
-                                    },
-                                    Platform.OS === 'web' ? {
-                                        backdropFilter: 'blur(12px)',
-                                        boxShadow: isSearchFocused ? '0 0 30px rgba(14, 165, 233, 0.15)' : 'none',
-                                    } as any : {},
-                                ]}
-                            >
-                                <Search size={20} color={isSearchFocused ? '#38bdf8' : '#94a3b8'} />
-                                <TextInput
-                                    value={searchQuery}
-                                    onChangeText={setSearchQuery}
-                                    onFocus={() => setIsSearchFocused(true)}
-                                    onBlur={() => setIsSearchFocused(false)}
-                                    placeholder={t('map.searchCity')}
-                                    placeholderTextColor="#64748b"
+                            <View className="flex-row items-center gap-3">
+                                <View
+                                    className="flex-row items-center px-3.5 py-2.5 rounded-2xl w-72"
                                     style={{
-                                        flex: 1,
-                                        marginLeft: 12,
-                                        color: 'white',
-                                        fontSize: 15,
-                                        outlineStyle: 'none',
-                                    } as any}
-                                />
-                                {searchQuery.length > 0 && (
-                                    <TouchableOpacity onPress={() => setSearchQuery('')}>
-                                        <X size={18} color="#94a3b8" />
-                                    </TouchableOpacity>
-                                )}
+                                        backgroundColor: 'rgba(15, 23, 42, 0.65)',
+                                        borderWidth: 1,
+                                        borderColor: isSearchFocused
+                                            ? '#38bdf8'
+                                            : 'rgba(255,255,255,0.1)',
+                                    }}
+                                >
+                                    <Search size={18} color={isSearchFocused ? '#38bdf8' : '#94a3b8'} />
+                                    <TextInput
+                                        value={searchQuery}
+                                        onChangeText={setSearchQuery}
+                                        onFocus={() => setIsSearchFocused(true)}
+                                        onBlur={() => setIsSearchFocused(false)}
+                                        placeholder={t('map.searchCity')}
+                                        placeholderTextColor="#64748b"
+                                        style={{
+                                            flex: 1,
+                                            marginLeft: 10,
+                                            color: 'white',
+                                            fontSize: 14,
+                                            outlineStyle: 'none',
+                                        } as object}
+                                    />
+                                    {searchQuery.length > 0 && (
+                                        <TouchableOpacity onPress={() => setSearchQuery('')}>
+                                            <X size={16} color="#94a3b8" />
+                                        </TouchableOpacity>
+                                    )}
+                                </View>
+
+                                <TouchableOpacity
+                                    onPress={() => setShowPreferencesModal(true)}
+                                    activeOpacity={0.85}
+                                    className="px-4 py-2.5 rounded-2xl flex-row items-center"
+                                    style={{ backgroundColor: '#0ea5e9' }}
+                                >
+                                    <SlidersHorizontal size={16} color="white" />
+                                    <Text className="text-white font-bold text-sm ml-2">
+                                        Plan Trip
+                                    </Text>
+                                </TouchableOpacity>
                             </View>
                         </View>
 
                         <View
                             className="rounded-[2rem] overflow-hidden border border-white/10 relative"
-                            style={[
-                                { flex: 1 },
-                                Platform.OS === 'web' ? {
-                                    boxShadow: '0 25px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(14, 165, 233, 0.05)',
-                                } as any : {},
-                            ]}
+                            style={{ flex: 1 }}
                         >
                             <LeafletMap
                                 height="100%"
                                 onMarkerClick={handleMarkerClick}
                                 selectedId={selectedDestination?.id}
                                 destinations={destinationsSource}
+                                itinerary={itinerary}
+                                activeStep={activeStep}
+                                completedStepIndices={completedStepIndices}
+                                inspectedStepIndex={inspectedStepIndex}
+                                landmarkResult={landmarkResult}
+                                geocodeLocations={geocodeLocations}
+                                onStepClick={(step) => void handleStepSelect(step)}
+                                recenterTrigger={recenterTrigger}
                             />
                         </View>
+
+                        {itinerary && (
+                            <View className="mt-3">
+                                <TourControlBar inspectedStepIndex={inspectedStepIndex} />
+                            </View>
+                        )}
+                        {stepNotice && (
+                            <Text className="text-amber-300 text-xs mt-2 px-1">{stepNotice}</Text>
+                        )}
                     </View>
 
-                    {/* Right Sidebar - Glassmorphism */}
+                    {/* Right Sidebar */}
                     <View
-                        className="w-80 py-6 pr-6 relative"
+                        className="w-80 py-6 px-5"
                         style={{
                             borderLeftWidth: 1,
-                            borderLeftColor: 'rgba(255,255,255,0.05)',
-                            backgroundColor: 'rgba(15, 23, 42, 0.4)',
-                            backdropFilter: 'blur(20px)',
-                        } as any}
+                            borderLeftColor: 'rgba(255,255,255,0.06)',
+                            backgroundColor: 'rgba(15, 23, 42, 0.45)',
+                        }}
                     >
-                        <ScrollView
-                            showsVerticalScrollIndicator={false}
-                            contentContainerStyle={{ paddingLeft: 24, paddingRight: 4 }}
-                        >
-                            {selectedDestination && (
-                                <View
-                                    className="rounded-3xl overflow-hidden mb-8 border border-white/10"
-                                    style={{
-                                        background: 'linear-gradient(145deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.4) 100%)',
-                                        boxShadow: `0 10px 40px -10px ${selectedDestination.color}30`,
-                                    } as any}
-                                >
-                                    <View
-                                        style={{
-                                            height: 4,
-                                            background: `linear-gradient(90deg, ${selectedDestination.color}, ${selectedDestination.color}80)`,
-                                        } as any}
-                                    />
-                                    <View className="p-5">
-                                        <View className="flex-row items-center mb-4">
-                                            <View
-                                                className="w-12 h-12 rounded-2xl items-center justify-center mr-3 shadow-lg"
-                                                style={{ backgroundColor: selectedDestination.color }}
-                                            >
-                                                <MapPin size={24} color="white" />
-                                            </View>
-                                            <View className="flex-1">
-                                                <Text className="text-white font-bold text-xl">{selectedDestination.name}</Text>
-                                                <Text className="text-slate-400 text-xs font-medium uppercase tracking-wider">{t('map.selected')}</Text>
-                                            </View>
-                                        </View>
-
-                                        <Text className="text-slate-300 text-sm leading-relaxed mb-5">
-                                            {selectedDestination.desc || "Experience the magic of this destination with our AI guide."}
-                                        </Text>
-
-                                        <TouchableOpacity
-                                            className="rounded-xl py-3.5 items-center flex-row justify-center group"
-                                            style={{
-                                                backgroundColor: selectedDestination.color,
-                                                boxShadow: `0 4px 20px ${selectedDestination.color}50`,
-                                            } as any}
-                                            activeOpacity={0.9}
-                                            onPress={() => router.push({
-                                                pathname: '/(protected)/home',
-                                                params: { context: selectedDestination.name }
-                                            })}
-                                        >
-                                            <Compass size={18} color="white" className="mr-2" />
-                                            <Text className="text-white font-bold text-sm tracking-wide">{t('nav.explore')}</Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                </View>
+                        {renderSidebarTabs()}
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            {sidebarTab === 'itinerary' ? (
+                                <ItineraryPanel
+                                    itinerary={itinerary}
+                                    activeStep={activeStep}
+                                    completedStepIndices={completedStepIndices}
+                                    inspectedStepIndex={inspectedStepIndex}
+                                    onSelectStep={(step) => void handleStepSelect(step)}
+                                    onOpenPreferences={() => setShowPreferencesModal(true)}
+                                    onClearItinerary={handleClearItinerary}
+                                />
+                            ) : (
+                                renderPlacesList()
                             )}
-
-                            <View className="flex-row items-center justify-between mb-4 px-1">
-                                <Text className="text-white font-bold text-lg tracking-tight">{t('map.destinations')}</Text>
-                                <View className="bg-slate-800/50 px-2.5 py-1 rounded-md border border-white/10">
-                                    <Text className="text-slate-400 text-xs font-bold">{filteredDestinations.length}</Text>
-                                </View>
-                            </View>
-
-                            <View className="space-y-3">
-                                {filteredDestinations.map((dest) => (
-                                    <TouchableOpacity
-                                        key={dest.id}
-                                        onPress={() => handleDestinationClick(dest)}
-                                        className="flex-row items-center p-3.5 rounded-2xl transition-all duration-200 group"
-                                        style={{
-                                            backgroundColor: selectedDestination?.id === dest.id
-                                                ? 'rgba(255,255,255,0.08)'
-                                                : 'rgba(30, 41, 59, 0.3)',
-                                            borderWidth: 1,
-                                            borderColor: selectedDestination?.id === dest.id
-                                                ? dest.color
-                                                : 'rgba(255,255,255,0.05)',
-                                        }}
-                                        activeOpacity={0.7}
-                                    >
-                                        <View
-                                            className="w-10 h-10 rounded-xl items-center justify-center mr-3 transition-transform group-hover:scale-110"
-                                            style={{ backgroundColor: `${dest.color}20` }}
-                                        >
-                                            <MapPin size={18} color={dest.color} />
-                                        </View>
-                                        <View className="flex-1">
-                                            <Text className={`font-semibold text-base ${selectedDestination?.id === dest.id ? 'text-white' : 'text-slate-300'}`}>
-                                                {dest.name}
-                                            </Text>
-                                            <Text className="text-slate-500 text-xs truncate" numberOfLines={1}>{dest.desc}</Text>
-                                        </View>
-                                        {selectedDestination?.id === dest.id && (
-                                            <View
-                                                className="w-2 h-2 rounded-full absolute right-4"
-                                                style={{ backgroundColor: dest.color, boxShadow: `0 0 10px ${dest.color}` } as any}
-                                            />
-                                        )}
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
                         </ScrollView>
                     </View>
                 </View>
+
+                <PreferencesModal
+                    visible={showPreferencesModal}
+                    onClose={() => setShowPreferencesModal(false)}
+                    onItineraryGenerated={() => setRecenterTrigger((n) => n + 1)}
+                />
             </View>
         );
     }
 
-    // Tablet & Mobile
+    // Mobile & Tablet layout
     return (
         <View className="flex-1 bg-slate-950">
-            <View className="absolute inset-0 overflow-hidden pointer-events-none">
-                <View className="absolute top-[10%] left-[-20%] w-[300px] h-[300px] rounded-full bg-indigo-600/20 blur-[80px]" />
-                <View className="absolute bottom-[20%] right-[-10%] w-[250px] h-[250px] rounded-full bg-sky-600/10 blur-[80px]" />
-            </View>
-
             <ScrollView
-                className="flex-1 z-10"
+                className="flex-1"
                 contentContainerStyle={{
                     paddingBottom: 130,
                     paddingHorizontal: isTablet ? 32 : 20,
-                    paddingTop: isTablet ? 40 : 60,
+                    paddingTop: isTablet ? 40 : 56,
                 }}
             >
-                <View style={isTablet ? { maxWidth: 700, alignSelf: 'center', width: '100%' } : undefined}>
-                    <View className="flex-row items-center justify-between mb-6">
+                <View style={isTablet ? { maxWidth: 720, alignSelf: 'center', width: '100%' } : undefined}>
+                    <View className="flex-row items-center justify-between mb-4">
                         <View className="flex-row items-center">
                             <View
-                                className="w-12 h-12 rounded-2xl items-center justify-center mr-4 shadow-lg shadow-sky-500/20"
-                                style={{
-                                    background: 'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)',
-                                } as any}
+                                className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
+                                style={{ backgroundColor: '#0ea5e9' }}
                             >
-                                <Compass size={24} color="white" />
+                                <Compass size={22} color="white" />
                             </View>
-                            <Text className="text-white text-2xl font-bold tracking-tight">{t('nav.explore')}</Text>
+                            <Text className="text-white text-2xl font-bold tracking-tight">
+                                {t('nav.explore')}
+                            </Text>
                         </View>
+                        <TouchableOpacity
+                            onPress={() => setShowPreferencesModal(true)}
+                            className="px-3.5 py-2 rounded-xl flex-row items-center"
+                            style={{ backgroundColor: '#0ea5e9' }}
+                        >
+                            <SlidersHorizontal size={15} color="white" />
+                            <Text className="text-white font-bold text-xs ml-1.5">Plan Trip</Text>
+                        </TouchableOpacity>
                     </View>
 
-                    <View
-                        className="flex-row items-center p-4 rounded-2xl mb-6 bg-slate-900/60 border border-white/10 backdrop-blur-md"
-                    >
-                        <Search size={20} color="#94a3b8" />
+                    <View className="flex-row items-center p-3.5 rounded-2xl mb-4 bg-slate-900/60 border border-white/10">
+                        <Search size={18} color="#94a3b8" />
                         <TextInput
                             value={searchQuery}
                             onChangeText={setSearchQuery}
                             placeholder={t('map.search')}
                             placeholderTextColor="#64748b"
-                            style={{
-                                flex: 1,
-                                marginLeft: 12,
-                                color: 'white',
-                                fontSize: 16,
-                            } as any}
+                            style={{ flex: 1, marginLeft: 10, color: 'white', fontSize: 15 }}
                         />
+                        {searchQuery.length > 0 && (
+                            <TouchableOpacity onPress={() => setSearchQuery('')}>
+                                <X size={16} color="#94a3b8" />
+                            </TouchableOpacity>
+                        )}
                     </View>
 
                     <View
-                        className="rounded-3xl overflow-hidden mb-6 border border-white/10 bg-slate-900/30 shadow-2xl"
+                        className="rounded-3xl overflow-hidden mb-4 border border-white/10 bg-slate-900/30"
                         style={{ height: 320 }}
                     >
                         <LeafletMap
@@ -328,76 +513,48 @@ export default function MapScreen() {
                             onMarkerClick={handleMarkerClick}
                             selectedId={selectedDestination?.id}
                             destinations={destinationsSource}
+                            itinerary={itinerary}
+                            activeStep={activeStep}
+                            completedStepIndices={completedStepIndices}
+                            inspectedStepIndex={inspectedStepIndex}
+                            landmarkResult={landmarkResult}
+                            geocodeLocations={geocodeLocations}
+                            onStepClick={(step) => void handleStepSelect(step)}
+                            recenterTrigger={recenterTrigger}
                         />
                     </View>
 
-                    {selectedDestination && (
-                        <View
-                            className="rounded-3xl p-5 mb-8 border border-white/10"
-                            style={{
-                                background: `linear-gradient(145deg, ${selectedDestination.color}15, rgba(30, 41, 59, 0.4))`,
-                            } as any}
-                        >
-                            <View className="flex-row items-center">
-                                <View
-                                    className="w-14 h-14 rounded-2xl items-center justify-center mr-4"
-                                    style={{ backgroundColor: selectedDestination.color }}
-                                >
-                                    <MapPin size={28} color="white" />
-                                </View>
-                                <View className="flex-1">
-                                    <Text className="text-white font-bold text-xl">{selectedDestination.name}</Text>
-                                    <Text className="text-slate-300 text-sm mt-0.5">{selectedDestination.desc || t('map.selected')}</Text>
-                                </View>
-                            </View>
-
-                            <TouchableOpacity
-                                className="mt-5 rounded-xl py-3.5 items-center flex-row justify-center"
-                                style={{ backgroundColor: selectedDestination.color }}
-                                onPress={() => router.push({
-                                    pathname: '/(protected)/home',
-                                    params: { context: selectedDestination.name }
-                                })}
-                            >
-                                <Text className="text-white font-bold text-base tracking-wide">{t('nav.explore')}</Text>
-                            </TouchableOpacity>
+                    {itinerary && (
+                        <View className="mb-4">
+                            <TourControlBar inspectedStepIndex={inspectedStepIndex} />
                         </View>
                     )}
+                    {stepNotice && (
+                        <Text className="text-amber-300 text-xs mb-3">{stepNotice}</Text>
+                    )}
 
-                    <Text className="text-white text-lg font-bold mb-4 px-1">{t('map.destinations')}</Text>
-                    <View className="flex-row flex-wrap gap-3 mb-4">
-                        {filteredDestinations.map((dest) => (
-                            <TouchableOpacity
-                                key={dest.id}
-                                onPress={() => handleDestinationClick(dest)}
-                                className="flex-row items-center px-4 py-3 rounded-2xl"
-                                style={{
-                                    backgroundColor: selectedDestination?.id === dest.id
-                                        ? `${dest.color}20`
-                                        : 'rgba(30, 41, 59, 0.6)',
-                                    borderWidth: 1,
-                                    borderColor: selectedDestination?.id === dest.id
-                                        ? dest.color
-                                        : 'rgba(255,255,255,0.05)',
-                                }}
-                                activeOpacity={0.7}
-                            >
-                                <View
-                                    className="w-6 h-6 rounded-full items-center justify-center mr-2.5"
-                                    style={{ backgroundColor: `${dest.color}30` }}
-                                >
-                                    <MapPin size={12} color={dest.color} />
-                                </View>
-                                <Text
-                                    className={`font-semibold text-sm ${selectedDestination?.id === dest.id ? 'text-white' : 'text-slate-300'}`}
-                                >
-                                    {dest.name}
-                                </Text>
-                            </TouchableOpacity>
-                        ))}
-                    </View>
+                    {renderSidebarTabs()}
+                    {sidebarTab === 'itinerary' ? (
+                        <ItineraryPanel
+                            itinerary={itinerary}
+                            activeStep={activeStep}
+                            completedStepIndices={completedStepIndices}
+                            inspectedStepIndex={inspectedStepIndex}
+                            onSelectStep={(step) => void handleStepSelect(step)}
+                            onOpenPreferences={() => setShowPreferencesModal(true)}
+                            onClearItinerary={handleClearItinerary}
+                        />
+                    ) : (
+                        renderPlacesList()
+                    )}
                 </View>
             </ScrollView>
+
+            <PreferencesModal
+                visible={showPreferencesModal}
+                onClose={() => setShowPreferencesModal(false)}
+                onItineraryGenerated={() => setRecenterTrigger((n) => n + 1)}
+            />
         </View>
     );
 }
