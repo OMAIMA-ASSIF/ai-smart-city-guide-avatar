@@ -102,6 +102,8 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
             isMockMode,
             sendImage,
             sendMessage,
+            sendPreferences,
+            sendStepControl,
             messages,
         } = useWebRTCAvatar(apiUrl, i18n.language);
 
@@ -111,9 +113,11 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
             disconnect,
             sendImage,
             sendMessage,
+            sendPreferences,
+            sendStepControl,
             connectionState,
             isSupported,
-        }), [connect, disconnect, sendImage, sendMessage, connectionState, isSupported]);
+        }), [connect, disconnect, sendImage, sendMessage, sendPreferences, sendStepControl, connectionState, isSupported]);
 
         // Notify parent of state changes
         useEffect(() => {

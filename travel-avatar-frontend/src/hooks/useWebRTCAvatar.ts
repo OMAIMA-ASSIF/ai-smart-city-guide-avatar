@@ -9,11 +9,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { WebRTCService } from '../services/webrtcService';
+import { useAuthStore } from '../stores/authStore';
+import { useGuideStore } from '../stores/guideStore';
+import type { Preferences } from '../types/messages';
 import {
     UseWebRTCAvatarReturn,
     WebRTCConnectionState
 } from '../types/webrtc';
 import { getMediaDevices, isWebRTCAvailable } from '../utils/webrtc';
+import { dispatchServerMessage } from '../utils/webrtcMessageHandler';
+import type { StepControlAction } from '../utils/webrtcMessages';
 
 // Check if we're in a browser environment (not SSR)
 const isBrowser = typeof window !== 'undefined' && typeof navigator !== 'undefined';
@@ -22,7 +27,13 @@ const isBrowser = typeof window !== 'undefined' && typeof navigator !== 'undefin
 // Hook Implementation
 // ============================================================================
 
-export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWebRTCAvatarReturn & { isSupported: boolean; isMockMode: boolean; sendImage: (base64: string) => Promise<void> } {
+export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWebRTCAvatarReturn & {
+    isSupported: boolean;
+    isMockMode: boolean;
+    sendImage: (base64: string, imageId?: string) => Promise<string | undefined>;
+    sendPreferences: (preferences: Preferences) => Promise<boolean>;
+    sendStepControl: (action: StepControlAction, index?: number) => Promise<boolean>;
+} {
     // State
     const [connectionState, setConnectionState] = useState<WebRTCConnectionState>('disconnected');
     const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
@@ -57,6 +68,7 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
         setIsSpeaking(false);
         setConnectionState('disconnected');
         setMessages([]);
+        useGuideStore.getState().resetSession();
     }, []);
 
     // --------------------------------------------------------------------------
@@ -115,9 +127,10 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             let currentAssistantMsgId: string | null = null;
 
             serviceRef.current.onMessage((data) => {
-                // console.log('🔔 Message received:', data.type); 
+                // Dispatch all contract events into shared guide state (safe on unknown/malformed payloads)
+                dispatchServerMessage(data, useGuideStore.getState());
 
-                switch (data.type) {
+                switch (data?.type) {
                     case "geocode_data":
                         console.log("🗺️ Locations:", data.locations);
                         setMessages(prev => [...prev, {
@@ -200,7 +213,7 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                         break;
 
                     default:
-                        console.log("📨 Unknown:", data);
+                        break;
                 }
             });
 
@@ -236,8 +249,9 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                 }
             });
 
-            // Negotiate connection
-            await serviceRef.current.negotiate(language);
+            // Negotiate connection using authenticated user id as participant_id when available
+            const participantId = useAuthStore.getState().user?.id || 'default';
+            await serviceRef.current.negotiate(language, participantId);
 
         } catch (err) {
             console.error('WebRTC connection error:', err);
@@ -259,9 +273,9 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     // Send Image Function
     // --------------------------------------------------------------------------
 
-    const sendImage = useCallback(async (base64: string) => {
+    const sendImage = useCallback(async (base64: string, imageId?: string) => {
         if (serviceRef.current) {
-            await serviceRef.current.sendImage(base64);
+            const sentImageId = await serviceRef.current.sendImage(base64, imageId);
 
             // Add visual feedback
             setMessages(prev => [...prev, {
@@ -271,9 +285,32 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                 timestamp: new Date(),
                 isComplete: true
             }]);
+            return sentImageId;
         } else {
             console.warn('Cannot send image: WebRTC service not initialized');
+            return undefined;
         }
+    }, []);
+
+    // --------------------------------------------------------------------------
+    // Send Preferences & Step Control Functions
+    // --------------------------------------------------------------------------
+
+    const sendPreferences = useCallback(async (preferences: Preferences) => {
+        useGuideStore.getState().setPreferences(preferences);
+        if (serviceRef.current) {
+            return await serviceRef.current.sendPreferences(preferences);
+        }
+        console.warn('Cannot send preferences: WebRTC service not initialized');
+        return false;
+    }, []);
+
+    const sendStepControl = useCallback(async (action: StepControlAction, index?: number) => {
+        if (serviceRef.current) {
+            return await serviceRef.current.sendStepControl(action, index);
+        }
+        console.warn('Cannot send step_control: WebRTC service not initialized');
+        return false;
     }, []);
 
     // --------------------------------------------------------------------------
@@ -314,6 +351,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
         isMockMode,
         sendImage,
         sendMessage,
+        sendPreferences,
+        sendStepControl,
     };
 }
 

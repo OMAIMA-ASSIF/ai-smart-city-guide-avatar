@@ -3,6 +3,9 @@
  * Type definitions for WebRTC avatar streaming
  */
 
+import type { Preferences } from './messages';
+import type { StepControlAction } from '../utils/webrtcMessages';
+
 // ============================================================================
 // Connection States
 // ============================================================================
@@ -49,8 +52,10 @@ export interface WebRTCAvatarState {
 export interface WebRTCAvatarActions {
     connect: () => Promise<void>;
     disconnect: () => void;
-    sendImage?: (base64: string) => Promise<void>;
+    sendImage?: (base64: string, imageId?: string) => Promise<string | undefined>;
     sendMessage?: (text: string) => Promise<void>;
+    sendPreferences?: (preferences: Preferences) => Promise<boolean>;
+    sendStepControl?: (action: StepControlAction, index?: number) => Promise<boolean>;
 }
 
 export type UseWebRTCAvatarReturn = WebRTCAvatarState & WebRTCAvatarActions;
@@ -78,8 +83,10 @@ export interface WebRTCAvatarViewProps {
 export interface WebRTCAvatarViewRef {
     connect: () => Promise<void>;
     disconnect: () => void;
-    sendImage?: (base64: string) => Promise<void>;
+    sendImage?: (base64: string, imageId?: string) => Promise<string | undefined>;
     sendMessage?: (text: string) => Promise<void>;
+    sendPreferences?: (preferences: Preferences) => Promise<boolean>;
+    sendStepControl?: (action: StepControlAction, index?: number) => Promise<boolean>;
     connectionState: WebRTCConnectionState;
     isSupported: boolean;
 }
