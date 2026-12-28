@@ -1,10 +1,11 @@
 from langchain.agents import create_agent
-from langchain.agents.middleware import wrap_tool_call
-from langchain_core.messages import ToolMessage
+from langchain.agents.middleware import dynamic_prompt, wrap_tool_call
+from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_groq import ChatGroq
 from langgraph.checkpoint.memory import InMemorySaver
 
 from src.config import config
+from src.knowledge.lang import detect_message_language
 from src.rag.prompts import get_prompt
 from src.rag.tools_registry import get_all_tools
 
@@ -29,6 +30,33 @@ llm = ChatGroq(
 )
 
 
+def _content_text(content) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(
+            block if isinstance(block, str)
+            else str(block.get("text", "")) if isinstance(block, dict) and block.get("type") == "text"
+            else ""
+            for block in content
+        )
+    return ""
+
+
+def make_language_prompt(default_language: str = "en"):
+    """Prompt dynamique (M2) : choisit fr/en/ar selon le dernier message utilisateur."""
+    @dynamic_prompt
+    def language_prompt(request) -> str:
+        last = next(
+            (m for m in reversed(request.messages) if isinstance(m, HumanMessage)),
+            None,
+        )
+        text = _content_text(last.content) if last is not None else ""
+        lang = detect_message_language(text, default=default_language)
+        return get_prompt(lang)
+    return language_prompt
+
+
 def create_workflow_graph(language: str = "en", checkpointer=None):
     """Cree l'agent pour une langue. `checkpointer` vient de db/checkpointer.py (M5)."""
     tools = get_all_tools()
@@ -41,5 +69,5 @@ def create_workflow_graph(language: str = "en", checkpointer=None):
         tools=tools,
         system_prompt=system_prompt,
         checkpointer=checkpointer,
-        middleware=[handle_tool_errors],
+        middleware=[make_language_prompt(language), handle_tool_errors],
     )

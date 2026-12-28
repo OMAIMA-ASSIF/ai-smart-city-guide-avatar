@@ -39,9 +39,9 @@ TITLE_OVERRIDES: dict[tuple[str, str], str] = {}
 
 # Villes (Wikivoyage : visite pratique) : city_id -> {lang: titre}
 CITIES = {
-    "marrakech": {"fr": "Marrakech", "en": "Marrakech"},
-    "fes": {"fr": "Fès", "en": "Fez"},
-    "rabat": {"fr": "Rabat", "en": "Rabat"},
+    "marrakech": {"fr": "Marrakech", "en": "Marrakech", "ar": "مراكش"},
+    "fes": {"fr": "Fès", "en": "Fez", "ar": "فاس"},
+    "rabat": {"fr": "Rabat", "en": "Rabat", "ar": "الرباط"},
 }
 
 
@@ -65,13 +65,18 @@ def api(domain: str, params: dict) -> dict:
 
 def search_title(domain: str, query: str) -> str | None:
     data = api(domain, {"action": "query", "list": "search", "srsearch": query, "srlimit": 1})
-    hits = data["query"]["search"]
+    if "error" in data:
+        print(f"  ! erreur Wikipédia pour {query!r} : {data['error'].get('info')}")
+    hits = data.get("query", {}).get("search", [])
     return hits[0]["title"] if hits else None
 
 
 def fetch_extract(domain: str, title: str) -> tuple[str, str] | None:
     data = api(domain, {"action": "query", "prop": "extracts", "explaintext": 1,
                         "titles": title, "redirects": 1})
+    if "query" not in data:
+        print(f"  ! réponse sans article pour {title!r} : {data.get('error', data)}")
+        return None
     page = next(iter(data["query"]["pages"].values()))
     if "missing" in page or not page.get("extract"):
         return None
@@ -171,9 +176,11 @@ def main():
         for city_id, titles in CITIES.items():
             print(f"\n[ville {city_id}]")
             for lang in args.langs:
-                found = fetch_extract(f"{lang}.wikivoyage.org", titles.get(lang, city_id))
+                # Wikivoyage n'existe pas en arabe : on prend Wikipédia
+                project = "wikipedia" if lang == "ar" else "wikivoyage"
+                found = fetch_extract(f"{lang}.{project}.org", titles.get(lang, city_id))
                 if found:
-                    write_doc(None, city_id, lang, "wikivoyage", *found, ["travel", "practical"])
+                    write_doc(None, city_id, lang, project, *found, ["travel", "practical"])
                 else:
                     print(f"  ! introuvable ({lang})")
 
