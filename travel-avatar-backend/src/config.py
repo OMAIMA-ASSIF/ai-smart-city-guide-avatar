@@ -139,6 +139,9 @@ class Config:
         self.JWT_ACCESS_MINUTES = int(os.getenv("JWT_ACCESS_MINUTES", 15))
         self.JWT_REFRESH_DAYS = int(os.getenv("JWT_REFRESH_DAYS", 7))
         self.MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", 8))
+        self.AUTH_RATE_LIMIT = int(os.getenv("AUTH_RATE_LIMIT", 20))
+        self.LANDMARK_RATE_LIMIT = int(os.getenv("LANDMARK_RATE_LIMIT", 30))
+        self.RATE_LIMIT_WINDOW_SECONDS = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", 60))
         self.CORS_ORIGINS = [
             o.strip()
             for o in os.getenv(

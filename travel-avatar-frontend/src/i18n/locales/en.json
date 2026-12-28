@@ -71,6 +71,7 @@
     "nav": {
         "home": "Home",
         "explore": "Explore",
+        "saved": "Saved",
         "profile": "Profile",
         "navigation": "Navigation",
         "help": "Help"
@@ -295,5 +296,28 @@
             "start_time": "Start time must use 24-hour HH:MM format (e.g., 09:00).",
             "max_walk_km_per_day": "Max walking distance must be 0 or greater."
         }
+    },
+    "saved": {
+        "title": "Saved itineraries",
+        "subtitle": "Find and reopen your planned trips",
+        "refresh": "Refresh",
+        "saveCurrent": "Save current itinerary",
+        "saveCurrentHint": "Save the itinerary currently open in your guide.",
+        "titlePlaceholder": "Itinerary title",
+        "saving": "Saving...",
+        "save": "Save",
+        "loadError": "Unable to load saved itineraries.",
+        "emptyTitle": "No saved itineraries",
+        "emptyDesc": "Generate an itinerary in the guide, then save it here to find it later.",
+        "planTrip": "Plan a trip",
+        "days": "{{count}} day(s)",
+        "stops": "{{count}} stop(s)",
+        "open": "Open",
+        "deleteTitle": "Delete itinerary",
+        "deleteConfirm": "Delete \"{{title}}\"? This cannot be undone.",
+        "errorTitle": "Error",
+        "saveSuccessTitle": "Itinerary saved",
+        "saveSuccessMessage": "Your itinerary is now available in your saved trips.",
+        "defaultTitle": "Itinerary {{count}} day(s)"
     }
 }
