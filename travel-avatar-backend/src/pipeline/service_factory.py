@@ -21,11 +21,12 @@ from src.knowledge.lang import LANG_PROFILES
 from .langgraph_processor import LanggraphProcessor
 from src.rag.graph import create_workflow_graph
 
-# Voix Cartesia masculines verifiees (sonic-3) par langue ; surchargeables via CARTESIA_VOICE_<LANG>.
+# Voix Cartesia masculines verifiees (sonic-3), definies dans LANG_PROFILES ;
+# surchargeables via CARTESIA_VOICE_<LANG>.
 VOICE_IDS = {
-    "fr": "fbc431c6-7d79-4ef5-b1bb-aab9f579c690",  # Younes - Clear Helper (masculine, fr)
-    "en": "1fcd23d0-bf12-4896-8f60-4f21ef5c9b98",  # Austin - Conversational Guide (masculine, en)
-    "ar": "db873303-3a70-4d9d-867a-0d70a6377195",  # Tariq - Wise Advisor (masculine, ar)
+    code: profile.voice_id
+    for code, profile in LANG_PROFILES.items()
+    if profile.voice_id
 }
 
 

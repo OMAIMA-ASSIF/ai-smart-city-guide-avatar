@@ -368,3 +368,43 @@ async def test_demo_scenario_step_control_next_previous_goto():
     finally:
         await narrator.close()
         runner._cleanup(session)
+
+
+@pytest.mark.parametrize(
+    ("start_lang", "message", "expected_lang", "expected_hint"),
+    [
+        ("fr", "Où est la mosquée ?", "fr", "[Lieu reconnu :"),
+        ("fr", "Where is the mosque?", "en", "[Recognized place:"),
+        ("fr", "أين يقع المسجد؟", "ar", "[المكان المعروف:"),
+    ],
+)
+async def test_conversation_auto_detects_language_and_hint(
+    start_lang, message, expected_lang, expected_hint
+):
+    """Conversation simulee fr/en/ar : la langue du message met a jour la session et l'indice M2."""
+    from src.pipeline.landmark_handler import to_landmark_result
+
+    class SimpleGraph:
+        def __init__(self):
+            self.calls = []
+
+        async def astream(self, state_update, config, stream_mode="messages"):
+            self.calls.append((state_update, config))
+            yield AIMessageChunk(content="ok"), {}
+
+    session_id = f"demo-e2e-lang-{expected_lang}"
+    session = sessions.get_or_create(session_id, language=start_lang, participant_id="visiteur-lang")
+    try:
+        session.landmark = to_landmark_result(
+            _recognition("recognized", expected_lang), "photo-koutoubia"
+        ).model_dump(mode="json")
+        graph = SimpleGraph()
+        processor = RecordingProcessor(graph, language=start_lang, session=session)
+        await processor._process_text_input(message)
+
+        assert session.language == expected_lang
+        question = graph.calls[0][0]["messages"][0]
+        assert isinstance(question, HumanMessage)
+        assert expected_hint in question.content
+    finally:
+        sessions.remove(session_id)

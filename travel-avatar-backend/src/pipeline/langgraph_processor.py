@@ -20,6 +20,7 @@ from pipecat.frames.frames import (
 from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContextFrame
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
+from src.knowledge.lang import LANG_PROFILES, detect_language
 from src.pipeline import tool_events
 from src.pipeline.itinerary_narrator import voice_control
 from src.pipeline.messages import LandmarkResult, MessageType
@@ -165,6 +166,17 @@ class LanggraphProcessor(FrameProcessor):
             "configurable": {"thread_id": thread_id},
             "callbacks": self._callbacks,
         }
+
+        # Detection automatique (M2) : la langue du message pilote l'indice, le nettoyage TTS
+        # et le prompt dynamique du graphe. En cas de texte ambigu, la langue courante reste.
+        previous_language = self._current_language()
+        detected = detect_language(query, default=previous_language)
+        if detected != previous_language and detected in LANG_PROFILES:
+            if self._session is not None:
+                self._session.language = detected
+            else:
+                self._language = detected
+            logger.info(f"Langue detectee : {detected} (au lieu de {previous_language})")
 
         message_content = query
         hint = self._hint_text()
