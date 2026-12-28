@@ -140,13 +140,3 @@ Add legend and three badges: "Docker Compose: qdrant + backend + frontend",
 "CI: ruff + pytest + eslint + Docker build", "295 backend tests". Clean, uncluttered,
 large readable labels, no invented components.
 ```
-
-## Conseils d'utilisation
-
-- Coller le **prompt principal** dans ChatGPT et demander une image au format paysage
-  (`16:9`).
-- Si le texte généré est mal orthographié ou trop petit, demander une régénération avec
-  « less text, larger fonts, cleaner layout » ou utiliser la version courte.
-- Le schéma ne doit pas montrer de secrets, de clés API, ni de composants absents du
-  dépôt ; les mentions `Tavus` et `LangSmith` sont optionnelles et doivent rester
-  signalées comme telles.

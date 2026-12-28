@@ -1,8 +1,7 @@
 # Démonstration de soutenance (kit M5)
 
 Ce document décrit uniquement ce qui existe dans le dépôt et peut être montré devant un jury.
-Il sert de script minuté pour la démonstration, avec les photos validées et un plan B pour
-chaque étape à risque.
+Il sert de script minuté pour la démonstration, avec les photos validées et un plan B pour chaque étape à risque.
 
 ## 1. Ce que la démonstration prouve
 
