@@ -26,6 +26,7 @@ export interface TourControlBarProps {
 export default function TourControlBar({ inspectedStepIndex = null }: TourControlBarProps) {
     const { t, i18n } = useTranslation();
     const itinerary = useGuideStore((s) => s.itinerary);
+    const itinerarySource = useGuideStore((s) => s.itinerarySource);
     const activeStep = useGuideStore((s) => s.activeStep);
     const isWebRTCConnected = useGuideStore((s) => s.isWebRTCConnected);
     const sendStepControlAction = useGuideStore((s) => s.sendStepControlAction);
@@ -34,7 +35,8 @@ export default function TourControlBar({ inspectedStepIndex = null }: TourContro
     const [controlError, setControlError] = useState<string | null>(null);
     const [previewSpeaking, setPreviewSpeaking] = useState(false);
 
-    const liveControlsReady = isWebRTCConnected && Boolean(sendStepControlAction);
+    const liveControlsReady =
+        isWebRTCConnected && Boolean(sendStepControlAction) && itinerarySource === 'webrtc';
 
     // Stop fallback preview speech when switching steps, connecting live WebRTC, or unmounting
     useEffect(() => {

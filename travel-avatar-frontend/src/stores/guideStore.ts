@@ -22,6 +22,8 @@ export type AvatarInteractionState =
 
 export type AvatarDisplayMode = '3d' | 'video';
 
+export type ItinerarySource = 'webrtc' | 'rest' | null;
+
 let gestureEventSeq = 0;
 function nextGestureEventId(prefix: string): string {
     return `${prefix}:${++gestureEventSeq}`;
@@ -32,6 +34,7 @@ export interface GuideStoreData {
     sources: SourcesPayload | null;
     sourcesByAnswer: Record<string, SourceItem[]>;
     itinerary: Itinerary | null;
+    itinerarySource: ItinerarySource;
     activeStep: StepFocusPayload | null;
     completedStepIndices: number[];
     geocodeLocations: GeocodeLocation[];
@@ -51,7 +54,7 @@ export interface GuideStoreData {
 export interface GuideStoreActions {
     setLandmarkResult: (result: LandmarkResult | null) => void;
     setSources: (payload: SourcesPayload) => void;
-    setItinerary: (itinerary: Itinerary | null) => void;
+    setItinerary: (itinerary: Itinerary | null, source?: Exclude<ItinerarySource, null>) => void;
     focusStep: (focus: StepFocusPayload) => void;
     markStepDone: (done: StepDonePayload) => void;
     setGeocodeLocations: (locations: GeocodeLocation[]) => void;
@@ -93,6 +96,7 @@ const INITIAL_SESSION_STATE: Omit<
     sources: null,
     sourcesByAnswer: {},
     itinerary: null,
+    itinerarySource: null,
     geocodeLocations: [],
     sttInterim: '',
     isAudioSpeaking: false,
@@ -127,9 +131,10 @@ export const useGuideStore = create<GuideState>((set) => ({
             },
         })),
 
-    setItinerary: (itinerary) =>
+    setItinerary: (itinerary, source) =>
         set({
             itinerary,
+            itinerarySource: itinerary ? (source ?? 'webrtc') : null,
             activeStep: null,
             completedStepIndices: [],
             avatarGesture: 'none',

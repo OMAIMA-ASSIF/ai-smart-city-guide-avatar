@@ -47,6 +47,7 @@ export default function MapScreen() {
 
     // Shared guide state
     const itinerary = useGuideStore((s) => s.itinerary);
+    const itinerarySource = useGuideStore((s) => s.itinerarySource);
     const activeStep = useGuideStore((s) => s.activeStep);
     const completedStepIndices = useGuideStore((s) => s.completedStepIndices);
     const landmarkResult = useGuideStore((s) => s.landmarkResult);
@@ -154,7 +155,7 @@ export default function MapScreen() {
 
     const handleStepSelect = async (step: Step) => {
         setStepNotice(null);
-        if (isWebRTCConnected && sendStepControlAction) {
+        if (isWebRTCConnected && sendStepControlAction && itinerarySource === 'webrtc') {
             const sent = await sendStepControlAction('goto', step.index);
             if (!sent) {
                 setStepNotice(

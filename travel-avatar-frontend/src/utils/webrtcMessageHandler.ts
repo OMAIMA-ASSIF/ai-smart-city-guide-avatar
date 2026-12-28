@@ -134,7 +134,7 @@ export function dispatchServerMessage(raw: unknown, store: GuideState): Dispatch
             }
             const { type: _type, ...itineraryPayload } = record;
             void _type;
-            store.setItinerary(itineraryPayload as unknown as Itinerary);
+            store.setItinerary(itineraryPayload as unknown as Itinerary, 'webrtc');
             return { handled: true, type: raw.type };
         }
 

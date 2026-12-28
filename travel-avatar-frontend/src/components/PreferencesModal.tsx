@@ -130,7 +130,7 @@ export default function PreferencesModal({
 
             // Generate itinerary via REST so map displays it immediately
             const itinerary = await guideApi.generateItinerary(result.payload);
-            setItinerary(itinerary);
+            setItinerary(itinerary, 'rest');
             onItineraryGenerated?.();
             onClose();
         } catch (err) {
