@@ -1,11 +1,12 @@
 """Évaluation du RAG : llm_only, web et rag sur data/corpus/qa_gold.jsonl.
 
-Depuis travel-avatar-backend/ (Qdrant lancé et corpus indexé) :
-    .venv-m2\\Scripts\\python.exe evaluation/rag/compare_modes.py --limit 3
-    .venv-m2\\Scripts\\python.exe evaluation/rag/compare_modes.py
+Depuis travel-avatar-backend/ (corpus indexé ; Qdrant local ou serveur) :
+    .venv-m2\\Scripts\\python.exe evaluation/rag/run_eval.py --limit 3 --qdrant data/qdrant_local
+    .venv-m2\\Scripts\\python.exe evaluation/rag/run_eval.py --qdrant data/qdrant_local
 
 Le script écrit au fur et à mesure : relancé après une coupure (quota),
 il reprend là où il s'était arrêté dans le même dossier --out.
+Options utiles : --ids q001,qt05 (sous-ensemble), --report-only (summary sans appel API).
 """
 import argparse
 import json
@@ -40,11 +41,21 @@ JUDGE = """Tu évalues la réponse d'un guide. Réponds en JSON avec trois bool�
 "faithful" : chaque fait affirmé figure dans les passages (true si elle n'affirme rien)."""
 
 
-def chat(client, system, user, json_mode=False):
+def chat(client, system, user, json_mode=False, model=MODEL):
     extra = {"response_format": {"type": "json_object"}} if json_mode else {}
-    res = client.chat.completions.create(
-        model=MODEL, temperature=0 if json_mode else 0.3, reasoning_effort="low" if json_mode else "medium",
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}], **extra)
+
+    def call(sys_text):
+        return client.chat.completions.create(
+            model=model, temperature=0 if json_mode else 0.3, reasoning_effort="low" if json_mode else "medium",
+            messages=[{"role": "system", "content": sys_text}, {"role": "user", "content": user}], **extra)
+
+    try:
+        res = call(system)
+    except Exception as e:  # gpt-oss-20b tente parfois d'appeler search_knowledge malgré EVAL_RULES
+        if "tool_use_failed" not in str(e):
+            raise
+        res = call(system + "\n\nAucun outil n'existe dans cet exercice : n'appelle ni search_knowledge, "
+                           "ni search_web, ni aucun autre outil. Réponds uniquement par du texte.")
     return res.choices[0].message.content or ""
 
 
@@ -63,7 +74,7 @@ def cited_numbers(answer):
     return [int(n) for n in re.findall(r"\d+", found[-1])] if found else []
 
 
-def evaluate(question, mode, client, retriever, url_to_id, search=web_search):
+def evaluate(question, mode, client, retriever, url_to_id, model=MODEL, search=web_search):
     q, lang = question["question"], question["lang"]
     expected = set(question["expected_doc_ids"])
     start = time.perf_counter()
@@ -79,16 +90,16 @@ def evaluate(question, mode, client, retriever, url_to_id, search=web_search):
         doc_ids = [url_to_id.get(h.source_url) for h in kept]
     context = "\n".join(f"[{i}] {p}" for i, p in enumerate(passages, 1)) or "(aucun passage)"
     user = q if mode == "llm_only" else f"Passages :\n{context}\n\nQuestion : {q}"
-    answer = chat(client, get_prompt(lang) + EVAL_RULES, user)
+    answer = chat(client, get_prompt(lang) + EVAL_RULES, user, model=model)
     latency = time.perf_counter() - start
 
     verdict = json.loads(chat(client, JUDGE, json.dumps(
         {"question": q, "faits_attendus": question["expected_facts"],
-         "passages": context, "reponse": answer}, ensure_ascii=False), json_mode=True))
+         "passages": context, "reponse": answer}, ensure_ascii=False), json_mode=True, model=model))
 
     cited = [doc_ids[n - 1] for n in cited_numbers(answer) if 0 < n <= len(doc_ids)]
     citation_ok = bool(expected & set(cited)) if mode == "rag" and expected and passages else None
-    return {"id": question["id"], "lang": lang, "mode": mode, "answerable": question["answerable"],
+    return {"id": question["id"], "lang": lang, "mode": mode, "model": model, "answerable": question["answerable"],
             "answer": answer, "passages": passages, "recall": recall, "citation_ok": citation_ok,
             "latency": round(latency, 2), "refused": bool(verdict["refused"]),
             "correct": bool(verdict["correct"]),
@@ -107,6 +118,7 @@ def summarize(rows):
     def line(name, fn):
         lines.append(f"| {name} | " + " | ".join(fn(by_mode[m]) for m in MODES) + " |")
 
+    line("Questions évaluées", lambda rs: str(len(rs)))
     line("Réponses correctes", lambda rs: rate([r["correct"] and not r["refused"] for r in rs if r["answerable"]]))
     line("Refus corrects (pièges)", lambda rs: rate([r["refused"] for r in rs if not r["answerable"]]))
     line("Refus à tort", lambda rs: rate([r["refused"] for r in rs if r["answerable"]]))
@@ -123,34 +135,55 @@ def summarize(rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, help="nombre de questions (essai rapide)")
+    ap.add_argument("--ids", help="sous-ensemble d'identifiants séparés par des virgules (ex. q001,qt05)")
     ap.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
+    ap.add_argument("--model", default=MODEL, help=f"modèle Groq pour la réponse et le juge (défaut : {MODEL})")
     ap.add_argument("--pause", type=float, default=2.0, help="secondes entre deux évaluations")
+    ap.add_argument("--qdrant", help="URL serveur Qdrant ou dossier local (défaut : QDRANT_URL ou data/qdrant_local)")
+    ap.add_argument("--report-only", action="store_true", help="régénère summary.md depuis answers.jsonl sans appel API")
     ap.add_argument("--out", type=Path, default=ROOT / "evaluation/rag/results" / str(date.today()))
     args = ap.parse_args()
-
-    from dotenv import load_dotenv
-    from groq import Groq
-
-    from src.knowledge import build_retriever
-
-    load_dotenv(ROOT / ".env")
-    client = Groq(max_retries=8)
-    retriever = build_retriever(SimpleNamespace(
-        TEXT_EMBEDDING_MODEL=os.getenv("TEXT_EMBEDDING_MODEL"), QDRANT_URL=os.getenv("QDRANT_URL"),
-        DATA_DIR=ROOT / "data", RETRIEVAL_MIN_SCORE=0.0))
-    url_to_id = {d.source_url: d.id for d in load_corpus(ROOT / "data/corpus/raw")}
-    text = (ROOT / "data/corpus/qa_gold.jsonl").read_text(encoding="utf-8-sig")
-    questions = [json.loads(line) for line in text.splitlines() if line.strip()][: args.limit]
 
     args.out.mkdir(parents=True, exist_ok=True)
     path = args.out / "answers.jsonl"
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+    if args.report_only:
+        summary = summarize(rows)
+        (args.out / "summary.md").write_text(summary + "\n", encoding="utf-8")
+        print(summary)
+        return
+
+    from dotenv import load_dotenv
+    from groq import Groq
+
+    load_dotenv(ROOT / ".env")
+    client = Groq(max_retries=8)
+    retriever = None
+    if "rag" in args.modes:
+        from src.knowledge import build_retriever
+
+        qdrant = args.qdrant or os.getenv("QDRANT_URL") or str(ROOT / "data/qdrant_local")
+        retriever = build_retriever(SimpleNamespace(
+            TEXT_EMBEDDING_MODEL=os.getenv("TEXT_EMBEDDING_MODEL"), QDRANT_URL=qdrant,
+            DATA_DIR=ROOT / "data", RETRIEVAL_MIN_SCORE=0.0))
+    url_to_id = {d.source_url: d.id for d in load_corpus(ROOT / "data/corpus/raw")}
+    text = (ROOT / "data/corpus/qa_gold.jsonl").read_text(encoding="utf-8-sig")
+    questions = [json.loads(line) for line in text.splitlines() if line.strip()]
+    if args.ids:
+        wanted = [i.strip() for i in args.ids.split(",") if i.strip()]
+        known = {q["id"] for q in questions}
+        inconnus = [i for i in wanted if i not in known]
+        if inconnus:
+            ap.error(f"identifiants inconnus : {', '.join(inconnus)}")
+        questions = [q for q in questions if q["id"] in set(wanted)]
+    questions = questions[: args.limit]
+
     done = {(r["id"], r["mode"]) for r in rows}
     for question in questions:
         for mode in args.modes:
             if (question["id"], mode) in done:
                 continue
-            row = evaluate(question, mode, client, retriever, url_to_id)
+            row = evaluate(question, mode, client, retriever, url_to_id, model=args.model)
             rows.append(row)
             with path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")

@@ -1,3 +1,9 @@
+"""Scores du meilleur passage pour chaque question de qa_gold.jsonl (choix du seuil).
+
+Depuis travel-avatar-backend/ :
+    .venv-m2\\Scripts\\python.exe evaluation/rag/calibrate.py --qdrant data/qdrant_local
+"""
+import argparse
 import json
 import os
 import sys
@@ -12,9 +18,15 @@ from dotenv import load_dotenv
 from src.knowledge import build_retriever
 
 load_dotenv(ROOT / ".env")
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--qdrant", help="URL serveur Qdrant ou dossier local (défaut : QDRANT_URL ou data/qdrant_local)")
+args = ap.parse_args()
+qdrant = args.qdrant or os.getenv("QDRANT_URL") or str(ROOT / "data/qdrant_local")
+
 config = SimpleNamespace(
     TEXT_EMBEDDING_MODEL=os.getenv("TEXT_EMBEDDING_MODEL"),
-    QDRANT_URL=os.getenv("QDRANT_URL"),
+    QDRANT_URL=qdrant,
     DATA_DIR=ROOT / "data",
     RETRIEVAL_MIN_SCORE=0.0,  # on veut voir tous les scores
 )
