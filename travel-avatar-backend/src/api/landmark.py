@@ -10,27 +10,23 @@ Tant que le reconnaisseur n'est pas branche (`app.state.recognizer`, cree par ma
 fixture comme avant : l'interface peut continuer a se developper. MOCK_MODULES=landmark force la fixture.
 """
 
-import base64
-import binascii
-import io
-import json
 import os
 from functools import lru_cache
 
-from fastapi import APIRouter, HTTPException, Request
-from PIL import Image
+from fastapi import APIRouter, Depends, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
+from ..config import config
 from ..pipeline.landmark_handler import LANGUAGES, to_landmark_result
+from ..security.rate_limit import rate_limit_landmark
+from ..security.uploads import UploadError, read_image
 from ..vision.registry import LandmarkRegistry
 from ._fixtures import load_fixture, mocked_modules, require_mock
 
 router = APIRouter(prefix="/api/landmark", tags=["landmark"])
 
 STATUSES = ("recognized", "uncertain", "unknown")
-MAX_IMAGE_BYTES = 8 * 1024 * 1024
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}  # type reel de l'image, verifie apres decodage
-ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp", "application/json"}
+MAX_IMAGE_BYTES = config.MAX_UPLOAD_MB * 1024 * 1024
 
 
 def _forced_mock() -> bool:
@@ -39,45 +35,15 @@ def _forced_mock() -> bool:
 
 
 async def _read_image(request: Request) -> tuple[bytes, str | None]:
-    """Octets de l'image (et image_id eventuel du JSON), apres controle du type et de la taille."""
-    content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
-    if content_type not in ALLOWED_CONTENT_TYPES:
-        raise HTTPException(415, "Type non supporte : envoyer image/jpeg, image/png, image/webp ou du JSON")
-    declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > MAX_IMAGE_BYTES * 4 // 3 + 1024:
-        raise HTTPException(413, f"Image trop lourde (maximum {MAX_IMAGE_BYTES // (1024 * 1024)} Mo)")
-    body = await request.body()
-    if not body:
-        raise HTTPException(400, "Corps de requete vide")
-
-    image_id = None
-    if content_type == "application/json":
-        try:
-            payload = json.loads(body)
-            encoded = payload["image"]
-            image_id = payload.get("image_id")
-            if encoded.startswith("data:") and "," in encoded:
-                encoded = encoded.split(",", 1)[1]
-            data = base64.b64decode(encoded, validate=True)
-        except (ValueError, KeyError, TypeError, AttributeError, binascii.Error):
-            raise HTTPException(400, 'JSON attendu : {"image": "<base64>"}') from None
-    else:
-        data = body
-
-    if len(data) > MAX_IMAGE_BYTES:
-        raise HTTPException(413, f"Image trop lourde (maximum {MAX_IMAGE_BYTES // (1024 * 1024)} Mo)")
+    """Octets de l'image (et image_id eventuel du JSON), apres controle du type, de la taille
+    et suppression des metadonnees EXIF (voir security/uploads.py)."""
     try:
-        with Image.open(io.BytesIO(data)) as im:
-            fmt = im.format
-            im.verify()
-    except Exception:
-        raise HTTPException(400, "Image illisible") from None
-    if fmt not in ALLOWED_FORMATS:
-        raise HTTPException(415, f"Format d'image non supporte ({fmt}) : JPEG, PNG ou WebP")
-    return data, image_id
+        return await read_image(request, max_bytes=MAX_IMAGE_BYTES)
+    except UploadError as exc:
+        raise HTTPException(exc.status_code, exc.detail) from None
 
 
-@router.post("/identify")
+@router.post("/identify", dependencies=[Depends(rate_limit_landmark)])
 async def identify(request: Request, status: str = "recognized", lang: str = "en", image_id: str | None = None):
     """`status` ne sert qu'au mode simule : il choisit la fixture (utile pour tester l'interface)."""
     if lang not in LANGUAGES:

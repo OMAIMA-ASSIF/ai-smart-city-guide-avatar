@@ -1,6 +1,7 @@
 import { Redirect, Tabs, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
+    Bookmark,
     Compass,
     HelpCircle,
     Home,
@@ -171,6 +172,7 @@ function DesktopSidebar({ currentPath }: DesktopSidebarProps) {
     const tabs = [
         { name: 'home', Icon: Home, label: t('nav.home'), href: '/(protected)/home' },
         { name: 'map', Icon: Map, label: t('nav.explore'), href: '/(protected)/map' },
+        { name: 'saved', Icon: Bookmark, label: t('nav.saved'), href: '/(protected)/saved' },
         { name: 'profil', Icon: User, label: t('nav.profile'), href: '/(protected)/profil' },
     ];
 
@@ -310,6 +312,7 @@ export default function ProtectedLayout() {
                         >
                             <Tabs.Screen name="home" options={{ title: 'Home' }} />
                             <Tabs.Screen name="map" options={{ title: 'Map' }} />
+                            <Tabs.Screen name="saved" options={{ title: 'Saved' }} />
                             <Tabs.Screen name="profil" options={{ title: 'Profil' }} />
                         </Tabs>
                     </View>
@@ -378,6 +381,19 @@ export default function ProtectedLayout() {
                                 focused={focused}
                                 Icon={Map}
                                 label={t('nav.explore')}
+                            />
+                        ),
+                    }}
+                />
+                <Tabs.Screen
+                    name="saved"
+                    options={{
+                        title: t('nav.saved'),
+                        tabBarIcon: ({ focused }) => (
+                            <TabIcon
+                                focused={focused}
+                                Icon={Bookmark}
+                                label={t('nav.saved')}
                             />
                         ),
                     }}

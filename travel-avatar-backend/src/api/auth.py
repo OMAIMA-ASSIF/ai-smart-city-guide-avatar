@@ -7,10 +7,15 @@ from sqlalchemy.orm import Session
 from ..db import repositories as repo
 from ..security.jwt import create_access_token, create_refresh_token, decode_token
 from ..security.passwords import hash_password, verify_password
+from ..security.rate_limit import rate_limit_auth
 from .deps import get_db
 from .schemas import AuthResponse, LoginRequest, RefreshRequest, RegisterRequest, TokenResponse
 
-router = APIRouter(prefix="/auth", tags=["Auth"])
+router = APIRouter(
+    prefix="/auth",
+    tags=["Auth"],
+    dependencies=[Depends(rate_limit_auth)],
+)
 
 
 def _issue_tokens(user_id: int) -> dict[str, str]:
