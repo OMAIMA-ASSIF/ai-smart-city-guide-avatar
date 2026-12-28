@@ -2,7 +2,6 @@ import { Redirect, Tabs, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
     Bookmark,
-    Compass,
     HelpCircle,
     Home,
     Map,
@@ -10,7 +9,9 @@ import {
 } from 'lucide-react-native';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Text, TouchableOpacity, View } from 'react-native';
+
+const APP_LOGO = require('../../assets/images/icon.png');
 import Animated, {
     Easing,
     interpolateColor,
@@ -194,12 +195,10 @@ function DesktopSidebar({ currentPath }: DesktopSidebarProps) {
                 <View
                     className="w-12 h-12 rounded-2xl items-center justify-center mr-3 relative overflow-hidden"
                     style={{
-                        background: 'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)',
                         boxShadow: '0 8px 20px rgba(14, 165, 233, 0.25)',
                     } as any}
                 >
-                    <Compass size={24} color="white" />
-                    <View className="absolute inset-0 bg-white/10" />
+                    <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
                 </View>
                 <View>
                     <Text className="text-white text-lg font-bold tracking-tight">
@@ -279,15 +278,15 @@ export default function ProtectedLayout() {
                     <View className="absolute top-[30%] left-[30%] w-[500px] h-[500px] rounded-full opacity-10 bg-blue-600 blur-[100px]" />
                 </View>
                 <View
-                    className="w-20 h-20 rounded-3xl items-center justify-center mb-6 relative"
+                    className="w-20 h-20 rounded-3xl items-center justify-center mb-6 relative overflow-hidden"
                     style={{
-                        background: 'linear-gradient(135deg, rgba(14,165,233,0.1) 0%, rgba(99,102,241,0.05) 100%)',
                         borderWidth: 1,
-                        borderColor: 'rgba(255,255,255,0.05)'
+                        borderColor: 'rgba(255,255,255,0.08)'
                     } as any}
                 >
-                    <ActivityIndicator size="large" color="#38bdf8" />
+                    <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
                 </View>
+                <ActivityIndicator size="small" color="#38bdf8" className="mb-3" />
                 <Text className="text-slate-400 text-sm font-medium tracking-widest uppercase">{t('common.loading')}</Text>
             </View>
         );
@@ -310,10 +309,10 @@ export default function ProtectedLayout() {
                                 tabBarStyle: { display: 'none' },
                             }}
                         >
-                            <Tabs.Screen name="home" options={{ title: 'Home' }} />
-                            <Tabs.Screen name="map" options={{ title: 'Map' }} />
-                            <Tabs.Screen name="saved" options={{ title: 'Saved' }} />
-                            <Tabs.Screen name="profil" options={{ title: 'Profil' }} />
+                            <Tabs.Screen name="home" options={{ title: t('nav.home') }} />
+                            <Tabs.Screen name="map" options={{ title: t('nav.explore') }} />
+                            <Tabs.Screen name="saved" options={{ title: t('nav.saved') }} />
+                            <Tabs.Screen name="profil" options={{ title: t('nav.profile') }} />
                         </Tabs>
                     </View>
                 </View>

@@ -392,7 +392,7 @@ export default function ProfilScreen() {
             </TouchableOpacity>
 
             <View className="items-center mb-10">
-                <Text className="text-slate-600 text-[10px] font-medium tracking-widest uppercase">Travel Guide v1.0.0 • Made with ❤️</Text>
+                <Text className="text-slate-600 text-[10px] font-medium tracking-widest uppercase">Rihla v1.0.0 • Made with ❤️</Text>
             </View>
         </>
     );
