@@ -18,9 +18,13 @@ import {
 } from 'react-native';
 
 import { useWebRTCAvatar } from '../hooks/useWebRTCAvatar';
+import { ttsService } from '../services/ttsService';
+import { useGuideStore } from '../stores/guideStore';
 import { useThemeColors } from '../stores/themeStore';
 import { WebRTCAvatarViewProps, WebRTCAvatarViewRef } from '../types/webrtc';
+import { createWebAudioMonitor, type WebAudioMonitor } from '../utils/audioAnalyzer';
 import { RTCView } from '../utils/webrtc';
+import GuideAvatar from './GuideAvatar';
 
 // Check if we're in a browser environment
 const isBrowser = typeof window !== 'undefined';
@@ -61,7 +65,7 @@ function WebVideo({ stream }: WebVideoProps) {
             ref={videoRef as any}
             autoPlay
             playsInline
-            muted={false}
+            muted={true}
             style={{
                 width: '100%',
                 height: '100%',
@@ -70,6 +74,47 @@ function WebVideo({ stream }: WebVideoProps) {
             }}
         />
     );
+}
+
+/** Single owner of remote WebRTC audio playback in BOTH 3D and Video modes (no duplicate audio). */
+function WebAudioPlayer({
+    stream,
+    muted,
+    onAutoplayBlocked,
+    retrySignal,
+}: {
+    stream: MediaStream | null;
+    muted: boolean;
+    onAutoplayBlocked: (blocked: boolean) => void;
+    retrySignal: number;
+}) {
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+
+    useEffect(() => {
+        const el = audioRef.current;
+        if (!el) return;
+        el.muted = muted;
+        if (!stream) {
+            el.srcObject = null;
+            onAutoplayBlocked(false);
+            return;
+        }
+        el.srcObject = stream;
+        void el
+            .play()
+            .then(() => {
+                onAutoplayBlocked(false);
+            })
+            .catch((err: unknown) => {
+                const name = (err as { name?: string })?.name;
+                if (name === 'NotAllowedError') {
+                    onAutoplayBlocked(true);
+                }
+            });
+    }, [stream, muted, retrySignal, onAutoplayBlocked]);
+
+    if (!isBrowser) return null;
+    return <audio ref={audioRef} autoPlay style={{ display: 'none' }} />;
 }
 
 // ============================================================================
@@ -82,6 +127,7 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
             width = 280,
             height = 380,
             apiUrl,
+            mapSide = 'right',
             onConnectionChange,
             onSpeakingChange,
             onMessagesChange,
@@ -90,10 +136,22 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
     ) {
         const { t, i18n } = useTranslation();
         const { colors, isDark } = useThemeColors();
+        const avatarMode = useGuideStore((s) => s.avatarMode);
+        const setAvatarMode = useGuideStore((s) => s.setAvatarMode);
+        const isMuted = useGuideStore((s) => s.isMuted);
+        const isAudioSpeaking = useGuideStore((s) => s.isAudioSpeaking);
+        const sttInterim = useGuideStore((s) => s.sttInterim);
+        const prevConnectionRef = useRef<string>('disconnected');
+        const hasEmittedMessagesRef = useRef(false);
+        const audioMonitorRef = useRef<WebAudioMonitor | null>(null);
+        const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+        const [audioRetrySignal, setAudioRetrySignal] = useState(0);
 
         const {
             connectionState,
             remoteStream,
+            remoteAudioStream,
+            remoteVideoStream,
             isSpeaking,
             error,
             connect,
@@ -102,8 +160,37 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
             isMockMode,
             sendImage,
             sendMessage,
+            sendPreferences,
+            sendStepControl,
             messages,
         } = useWebRTCAvatar(apiUrl, i18n.language);
+
+        // Keep Web Audio lip-sync monitor tied to the remote audio stream lifecycle
+        useEffect(() => {
+            if (Platform.OS !== 'web' || !remoteAudioStream || isMuted) {
+                audioMonitorRef.current?.dispose();
+                audioMonitorRef.current = null;
+                return;
+            }
+            const monitor = createWebAudioMonitor(remoteAudioStream);
+            audioMonitorRef.current = monitor;
+            return () => {
+                monitor.dispose();
+                if (audioMonitorRef.current === monitor) {
+                    audioMonitorRef.current = null;
+                }
+            };
+        }, [remoteAudioStream, isMuted]);
+
+        // Keep browser TTS fallback mute state synced
+        useEffect(() => {
+            ttsService.setMuted(isMuted);
+        }, [isMuted]);
+
+        const handleEnableAudio = () => {
+            setAudioRetrySignal((n) => n + 1);
+            void audioMonitorRef.current?.resume();
+        };
 
         // Expose methods to parent via ref
         useImperativeHandle(ref, () => ({
@@ -111,12 +198,18 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
             disconnect,
             sendImage,
             sendMessage,
+            sendPreferences,
+            sendStepControl,
             connectionState,
             isSupported,
-        }), [connect, disconnect, sendImage, sendMessage, connectionState, isSupported]);
+        }), [connect, disconnect, sendImage, sendMessage, sendPreferences, sendStepControl, connectionState, isSupported]);
 
-        // Notify parent of state changes
+        // Notify parent of state changes & wave once on fresh WebRTC connection
         useEffect(() => {
+            if (prevConnectionRef.current !== 'connected' && connectionState === 'connected') {
+                useGuideStore.getState().setAvatarGesture('wave');
+            }
+            prevConnectionRef.current = connectionState;
             onConnectionChange?.(connectionState);
         }, [connectionState, onConnectionChange]);
 
@@ -126,7 +219,11 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
 
         useEffect(() => {
             if (messages.length > 0) {
+                hasEmittedMessagesRef.current = true;
                 onMessagesChange?.(messages);
+            } else if (hasEmittedMessagesRef.current) {
+                hasEmittedMessagesRef.current = false;
+                onMessagesChange?.([]);
             }
         }, [messages, onMessagesChange]);
 
@@ -185,78 +282,164 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
             );
         };
 
-        // --------------------------------------------------------------------------
-        // Not Supported State (Expo Go)
-        // --------------------------------------------------------------------------
+        // Determine whether to show Tavus video stream or the local 3D guide avatar
+        const hasLiveVideo =
+            isSupported &&
+            connectionState === 'connected' &&
+            !isMockMode &&
+            Boolean(remoteVideoStream);
+        const showVideoStream = hasLiveVideo && avatarMode === 'video';
+        const showSpeaking = isAudioSpeaking || isSpeaking;
 
-        if (!isSupported) {
-            return (
-                <View style={[styles.container, { width, height, backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : 'rgba(255, 255, 255, 0.8)' }]}>
-                    <View style={[styles.unsupportedContainer, { backgroundColor: 'transparent' }]}>
-                        <Ionicons name="phone-portrait-outline" size={48} color={colors.status.warning} style={{ marginBottom: 12 }} />
-                        <Text style={[styles.unsupportedTitle, { color: colors.status.warning }]}>{t('avatar.demoMode')}</Text>
-                        <Text style={[styles.unsupportedText, { color: colors.text.secondary }]}>
-                            {t('avatar.devBuildRequired')}
+        return (
+            <View
+                style={[
+                    styles.container,
+                    {
+                        width,
+                        height,
+                        backgroundColor: isDark ? 'rgba(15, 23, 42, 0.55)' : 'rgba(255, 255, 255, 0.5)',
+                    },
+                ]}
+            >
+                {showVideoStream ? (
+                    renderVideo()
+                ) : (
+                    <GuideAvatar width="100%" height="100%" mapSide={mapSide} />
+                )}
+
+                {Platform.OS === 'web' && (
+                    <WebAudioPlayer
+                        stream={remoteAudioStream}
+                        muted={isMuted}
+                        onAutoplayBlocked={setAutoplayBlocked}
+                        retrySignal={audioRetrySignal}
+                    />
+                )}
+
+                {autoplayBlocked && remoteAudioStream && (
+                    <TouchableOpacity
+                        onPress={handleEnableAudio}
+                        activeOpacity={0.85}
+                        style={{
+                            position: 'absolute',
+                            top: 12,
+                            right: hasLiveVideo ? 72 : 12,
+                            zIndex: 25,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 999,
+                            backgroundColor: 'rgba(245, 158, 11, 0.92)',
+                        }}
+                    >
+                        <Ionicons name="volume-high" size={14} color="#0f172a" style={{ marginRight: 5 }} />
+                        <Text style={{ color: '#0f172a', fontSize: 11, fontWeight: '700' }}>
+                            {t('avatar.enableAudio', 'Enable audio')}
                         </Text>
-                        <Text style={[styles.unsupportedSubtext, { color: colors.text.muted }]}>
-                            {t('avatar.testWebOrApk')}
+                    </TouchableOpacity>
+                )}
+
+                {hasLiveVideo && (
+                    <TouchableOpacity
+                        onPress={() => setAvatarMode(avatarMode === '3d' ? 'video' : '3d')}
+                        activeOpacity={0.8}
+                        style={{
+                            position: 'absolute',
+                            top: 12,
+                            right: 12,
+                            zIndex: 20,
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 999,
+                            backgroundColor: 'rgba(15, 23, 42, 0.82)',
+                            borderWidth: 1,
+                            borderColor: 'rgba(56, 189, 248, 0.4)',
+                        }}
+                    >
+                        <Text style={{ color: '#e0f2fe', fontSize: 11, fontWeight: '700' }}>
+                            {avatarMode === '3d'
+                                ? t('avatar.modeVideo', 'Video')
+                                : t('avatar.mode3d', '3D')}
+                        </Text>
+                    </TouchableOpacity>
+                )}
+
+                {connectionState === 'connecting' && (
+                    <View
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            backgroundColor: 'rgba(2, 6, 23, 0.55)',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}
+                    >
+                        <ActivityIndicator size="large" color={colors.accent.primary} />
+                        <Text style={[styles.loadingText, { color: '#e2e8f0' }]}>
+                            {t('avatar.connecting')}
                         </Text>
                     </View>
-                </View>
-            );
-        }
+                )}
 
-        // Error state
-        if (error && connectionState === 'failed') {
-            return (
-                <View style={[styles.container, { width, height, backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : 'rgba(255, 255, 255, 0.8)' }]}>
-                    <View style={styles.errorContainer}>
-                        <Ionicons name="warning-outline" size={40} color={colors.status.error} style={{ marginBottom: 12 }} />
-                        <Text style={[styles.errorText, { color: colors.status.error }]}>{error}</Text>
+                {error && connectionState === 'failed' && (
+                    <View
+                        style={{
+                            position: 'absolute',
+                            left: 16,
+                            right: 16,
+                            bottom: 16,
+                            borderRadius: 16,
+                            padding: 12,
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            borderWidth: 1,
+                            borderColor: 'rgba(239, 68, 68, 0.4)',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Text style={[styles.errorText, { color: colors.status.error, marginBottom: 8 }]}>
+                            {error}
+                        </Text>
                         <TouchableOpacity
                             style={[styles.retryButton, { backgroundColor: colors.accent.primary }]}
-                            onPress={connect}
+                            onPress={() => void connect()}
                             activeOpacity={0.8}
                         >
                             <Text style={styles.retryButtonText}>{t('avatar.retry')}</Text>
                         </TouchableOpacity>
                     </View>
-                </View>
-            );
-        }
+                )}
 
-        // Disconnected state
-        if (connectionState === 'disconnected') {
-            return (
-                <View style={[styles.container, { width, height, backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : 'rgba(255, 255, 255, 0.4)' }]}>
-                    <View style={styles.placeholderContainer}>
-                        <Ionicons name="person-circle-outline" size={64} color={colors.text.muted} style={{ marginBottom: 16 }} />
-                        <Text style={[styles.placeholderText, { color: colors.text.secondary }]}>{t('avatar.aiAvatar')}</Text>
-                        <Text style={[styles.placeholderSubtext, { color: colors.text.muted }]}>
-                            {t('avatar.pressToStart')}
+                {sttInterim.trim().length > 0 && (
+                    <View
+                        pointerEvents="none"
+                        style={{
+                            position: 'absolute',
+                            bottom: showSpeaking ? 56 : 16,
+                            left: 16,
+                            right: 16,
+                            backgroundColor: 'rgba(15, 23, 42, 0.86)',
+                            borderWidth: 1,
+                            borderColor: 'rgba(56, 189, 248, 0.35)',
+                            paddingVertical: 6,
+                            paddingHorizontal: 12,
+                            borderRadius: 14,
+                        }}
+                    >
+                        <Text
+                            style={{ color: '#e0f2fe', fontSize: 12, textAlign: 'center' }}
+                            numberOfLines={2}
+                        >
+                            {sttInterim.trim()}
                         </Text>
                     </View>
-                </View>
-            );
-        }
+                )}
 
-        // Connecting state
-        if (connectionState === 'connecting') {
-            return (
-                <View style={[styles.container, { width, height, backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : 'rgba(255, 255, 255, 0.8)' }]}>
-                    <View style={[styles.loadingContainer, { backgroundColor: 'transparent' }]}>
-                        <ActivityIndicator size="large" color={colors.accent.primary} />
-                        <Text style={[styles.loadingText, { color: colors.text.muted }]}>{t('avatar.connecting')}</Text>
-                    </View>
-                </View>
-            );
-        }
-
-        // Connected state
-        return (
-            <View style={[styles.container, { width, height, backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : 'rgba(255, 255, 255, 0.8)' }]}>
-                {renderVideo()}
-                {isSpeaking && (
+                {showSpeaking && (
                     <View style={styles.speakingIndicator}>
                         <Ionicons name="volume-high" size={16} color="white" style={{ marginRight: 6 }} />
                         <Text style={styles.speakingText}>{t('avatar.assistantSpeaking')}</Text>

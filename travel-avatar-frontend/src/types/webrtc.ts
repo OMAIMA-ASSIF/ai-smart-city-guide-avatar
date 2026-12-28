@@ -3,6 +3,10 @@
  * Type definitions for WebRTC avatar streaming
  */
 
+import type { Preferences } from './messages';
+import type { MapSide } from '../utils/avatarAnimation';
+import type { StepControlAction } from '../utils/webrtcMessages';
+
 // ============================================================================
 // Connection States
 // ============================================================================
@@ -41,16 +45,20 @@ export interface WebRTCConfig {
 export interface WebRTCAvatarState {
     connectionState: WebRTCConnectionState;
     remoteStream: MediaStream | null;
+    remoteAudioStream: MediaStream | null;
+    remoteVideoStream: MediaStream | null;
     isSpeaking: boolean;
     error: string | null;
     messages: any[];
 }
 
 export interface WebRTCAvatarActions {
-    connect: () => Promise<void>;
+    connect: (languageOverride?: string) => Promise<void>;
     disconnect: () => void;
-    sendImage?: (base64: string) => Promise<void>;
+    sendImage?: (base64: string, imageId?: string) => Promise<string | undefined>;
     sendMessage?: (text: string) => Promise<void>;
+    sendPreferences?: (preferences: Preferences) => Promise<boolean>;
+    sendStepControl?: (action: StepControlAction, index?: number) => Promise<boolean>;
 }
 
 export type UseWebRTCAvatarReturn = WebRTCAvatarState & WebRTCAvatarActions;
@@ -66,6 +74,8 @@ export interface WebRTCAvatarViewProps {
     height?: number;
     /** API endpoint URL */
     apiUrl?: string;
+    /** Side of the avatar where the map sits from the viewer's perspective */
+    mapSide?: MapSide;
     /** Callback when connection state changes */
     onConnectionChange?: (state: WebRTCConnectionState) => void;
     /** Callback when speaking state changes */
@@ -76,10 +86,12 @@ export interface WebRTCAvatarViewProps {
 
 /** Ref handle exposed by WebRTCAvatarView */
 export interface WebRTCAvatarViewRef {
-    connect: () => Promise<void>;
+    connect: (languageOverride?: string) => Promise<void>;
     disconnect: () => void;
-    sendImage?: (base64: string) => Promise<void>;
+    sendImage?: (base64: string, imageId?: string) => Promise<string | undefined>;
     sendMessage?: (text: string) => Promise<void>;
+    sendPreferences?: (preferences: Preferences) => Promise<boolean>;
+    sendStepControl?: (action: StepControlAction, index?: number) => Promise<boolean>;
     connectionState: WebRTCConnectionState;
     isSupported: boolean;
 }

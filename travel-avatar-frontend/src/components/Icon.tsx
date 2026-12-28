@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import {
     AlertCircle,
-    ArrowForward,
     ArrowLeft,
     ArrowRight,
     Bed,
@@ -57,7 +56,7 @@ import { View } from 'react-native';
 // Icon name to component mapping
 const iconMap: Record<string, LucideIcon> = {
     'alert-circle': AlertCircle,
-    'arrow-forward': ArrowForward,
+    'arrow-forward': ArrowRight,
     'arrow-left': ArrowLeft,
     'arrow-right': ArrowRight,
     'bed': Bed,

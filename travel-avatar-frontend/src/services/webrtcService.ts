@@ -5,6 +5,15 @@
  */
 
 import { Platform } from 'react-native';
+import type { Preferences } from '../types/messages';
+import {
+    buildImageChunkMessages,
+    buildPreferencesMessage,
+    buildStepControlMessage,
+    DEFAULT_IMAGE_CHUNK_SIZE,
+    type StepControlAction,
+} from '../utils/webrtcMessages';
+import { API_BASE_URL } from './api';
 
 // ============================================================================
 // Constants - Exactly matching reference implementation
@@ -23,11 +32,10 @@ const ICE_SERVERS = [
     { urls: 'stun:stun4.l.google.com:5349' },
 ];
 
-// API URL from claude.md
-const DEFAULT_API_URL = 'http://localhost:3001/offer';
+const DEFAULT_API_URL = `${API_BASE_URL}/offer`;
 
-// Image chunk size - exactly matching reference
-const CHUNK_SIZE = 16000;
+// Image chunk size - matching backend contract & reference
+const CHUNK_SIZE = DEFAULT_IMAGE_CHUNK_SIZE;
 
 // ============================================================================
 // WebRTC Service Class
@@ -37,6 +45,7 @@ export class WebRTCService {
     private peerConnection: any = null;
     private dataChannel: any = null;
     private apiUrl: string;
+    private sessionId: string = 'default';
     private onTrackCallback: ((event: any) => void) | null = null;
     private onConnectionStateCallback: ((state: string) => void) | null = null;
     private onMessageCallback: ((message: any) => void) | null = null;
@@ -168,10 +177,12 @@ export class WebRTCService {
     // negotiate - Matches connect flow from reference
     // --------------------------------------------------------------------------
 
-    async negotiate(language: string = 'en'): Promise<void> {
+    async negotiate(language: string = 'en', participantId: string = 'default'): Promise<void> {
         if (!this.peerConnection) {
             throw new Error('Peer connection not initialized. Call createConnection first.');
         }
+
+        const effectiveParticipantId = participantId || 'default';
 
         // Create and set local description
         const offer = await this.peerConnection.createOffer();
@@ -189,6 +200,7 @@ export class WebRTCService {
                 sdp: localDescription.sdp,
                 type: localDescription.type,
                 language: language,
+                participant_id: effectiveParticipantId,
             }),
         });
 
@@ -197,6 +209,7 @@ export class WebRTCService {
         }
 
         const answer = await response.json();
+        this.sessionId = effectiveParticipantId || answer.pc_id || 'default';
         await this.peerConnection.setRemoteDescription(
             new this.RTCSessionDescription(answer)
         );
@@ -256,51 +269,46 @@ export class WebRTCService {
     // sendImage - Exactly matching reference imageUploadEl.addEventListener
     // --------------------------------------------------------------------------
 
-    async sendImage(base64: string): Promise<void> {
+    async sendImage(base64: string, imageId?: string): Promise<string | undefined> {
         if (!this.dataChannel || this.dataChannel.readyState !== 'open') {
             console.warn('Data channel not ready');
-            return;
+            return undefined;
         }
 
         console.log('📸 Uploading image...');
 
-        const chunks = Math.ceil(base64.length / CHUNK_SIZE);
-        console.log(`Sending ${chunks} chunks...`);
+        const { imageId: resolvedImageId, chunks } = buildImageChunkMessages(base64, {
+            sessionId: this.sessionId,
+            imageId,
+            chunkSize: CHUNK_SIZE,
+        });
+        console.log(`Sending ${chunks.length} chunks (session=${this.sessionId}, image=${resolvedImageId})...`);
 
-        for (let i = 0; i < chunks; i++) {
+        for (let i = 0; i < chunks.length; i++) {
             // Wait for buffer to drain if needed (backpressure handling)
             await this.waitForBufferDrain();
 
-            const chunk = base64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+            const payload = JSON.stringify(chunks[i]);
 
             try {
-                this.dataChannel.send(JSON.stringify({
-                    type: 'image_chunk',
-                    chunk: chunk,
-                    index: i,
-                    total: chunks,
-                }));
+                this.dataChannel.send(payload);
             } catch (e) {
                 console.error(`Error sending chunk ${i}:`, e);
                 // Wait and retry once
                 await new Promise(resolve => setTimeout(resolve, 100));
                 if (this.dataChannel?.readyState === 'open') {
-                    this.dataChannel.send(JSON.stringify({
-                        type: 'image_chunk',
-                        chunk: chunk,
-                        index: i,
-                        total: chunks,
-                    }));
+                    this.dataChannel.send(payload);
                 }
             }
 
             // Small delay between chunks to prevent flooding
-            if (i < chunks - 1) {
+            if (i < chunks.length - 1) {
                 await new Promise(resolve => setTimeout(resolve, 50));
             }
         }
 
         console.log('✅ Image sent');
+        return resolvedImageId;
     }
 
     // Helper to wait for DataChannel buffer to drain
@@ -322,6 +330,33 @@ export class WebRTCService {
     // --------------------------------------------------------------------------
     // sendMessage - Send text message via DataChannel
     // --------------------------------------------------------------------------
+
+    async sendPreferences(preferences: Preferences): Promise<boolean> {
+        if (!this.dataChannel || this.dataChannel.readyState !== 'open') {
+            console.warn('Data channel not ready for preferences');
+            return false;
+        }
+
+        const payload = buildPreferencesMessage(preferences);
+        this.dataChannel.send(JSON.stringify(payload));
+        return true;
+    }
+
+    async sendStepControl(action: StepControlAction, index?: number): Promise<boolean> {
+        if (!this.dataChannel || this.dataChannel.readyState !== 'open') {
+            console.warn('Data channel not ready for step_control');
+            return false;
+        }
+
+        try {
+            const payload = buildStepControlMessage(action, index);
+            this.dataChannel.send(JSON.stringify(payload));
+            return true;
+        } catch (error) {
+            console.warn('Invalid step_control message ignored:', error);
+            return false;
+        }
+    }
 
     async sendMessage(text: string): Promise<void> {
         if (!this.dataChannel || this.dataChannel.readyState !== 'open') {
@@ -375,6 +410,7 @@ export class WebRTCService {
             this.peerConnection.close();
             this.peerConnection = null;
         }
+        this.sessionId = 'default';
         // Don't clear callbacks here, as createConnection calls cleanup() 
         // and we want callbacks to persist across connection resets if the service instance is alive.
         // this.onTrackCallback = null;

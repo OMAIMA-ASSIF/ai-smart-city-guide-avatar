@@ -8,12 +8,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { ttsService } from '../services/ttsService';
 import { WebRTCService } from '../services/webrtcService';
+import { useAuthStore } from '../stores/authStore';
+import { useGuideStore } from '../stores/guideStore';
+import type { Preferences, SourceItem } from '../types/messages';
 import {
     UseWebRTCAvatarReturn,
     WebRTCConnectionState
 } from '../types/webrtc';
+import {
+    attachSourcesToMessages,
+    filterValidSources,
+    type ChatMessage,
+} from '../utils/chatMessages';
+import { resetSpeechChannel } from '../utils/speechChannel';
 import { getMediaDevices, isWebRTCAvailable } from '../utils/webrtc';
+import { dispatchServerMessage } from '../utils/webrtcMessageHandler';
+import type { StepControlAction } from '../utils/webrtcMessages';
 
 // Check if we're in a browser environment (not SSR)
 const isBrowser = typeof window !== 'undefined' && typeof navigator !== 'undefined';
@@ -22,14 +34,22 @@ const isBrowser = typeof window !== 'undefined' && typeof navigator !== 'undefin
 // Hook Implementation
 // ============================================================================
 
-export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWebRTCAvatarReturn & { isSupported: boolean; isMockMode: boolean; sendImage: (base64: string) => Promise<void> } {
+export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWebRTCAvatarReturn & {
+    isSupported: boolean;
+    isMockMode: boolean;
+    sendImage: (base64: string, imageId?: string) => Promise<string | undefined>;
+    sendPreferences: (preferences: Preferences) => Promise<boolean>;
+    sendStepControl: (action: StepControlAction, index?: number) => Promise<boolean>;
+} {
     // State
     const [connectionState, setConnectionState] = useState<WebRTCConnectionState>('disconnected');
     const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+    const [remoteAudioStream, setRemoteAudioStream] = useState<MediaStream | null>(null);
+    const [remoteVideoStream, setRemoteVideoStream] = useState<MediaStream | null>(null);
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isMockMode, setIsMockMode] = useState(false);
-    const [messages, setMessages] = useState<any[]>([]);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
 
     // Refs
     const serviceRef = useRef<WebRTCService | null>(null);
@@ -54,16 +74,22 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
         }
 
         setRemoteStream(null);
+        setRemoteAudioStream(null);
+        setRemoteVideoStream(null);
         setIsSpeaking(false);
         setConnectionState('disconnected');
         setMessages([]);
+        ttsService.stop();
+        resetSpeechChannel();
+        useGuideStore.getState().resetSession();
     }, []);
 
     // --------------------------------------------------------------------------
     // Connect Function
     // --------------------------------------------------------------------------
 
-    const connect = useCallback(async () => {
+    const connect = useCallback(async (languageOverride?: string) => {
+        const effectiveLanguage = languageOverride || language;
         // Don't attempt connection if WebRTC is not supported (Expo Go), default to mock mode
         if (!isSupported) {
             console.log('WebRTC not supported in this environment, switching to Mock Mode');
@@ -90,6 +116,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
         try {
             setError(null);
             setConnectionState('connecting');
+            // Stop any local fallback TTS before starting a live WebRTC session.
+            ttsService.stop();
 
             // Request microphone permission
             let audioTrack: MediaStreamTrack | undefined;
@@ -105,7 +133,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             }
 
             // Create WebRTC service
-            serviceRef.current = new WebRTCService(apiUrl);
+            const service = new WebRTCService(apiUrl);
+            serviceRef.current = service;
 
             // Setup Message Handler - exactly like reference implementation
             // Using closure pattern with buffers like index_heygen_webrtc.html
@@ -113,11 +142,35 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             let llmBuffer = "";
             let currentUserMsgId: string | null = null;
             let currentAssistantMsgId: string | null = null;
+            let lastAssistantMsgId: string | null = null;
+            let pendingSources: { answerId: string; items: SourceItem[] } | null = null;
 
-            serviceRef.current.onMessage((data) => {
-                // console.log('🔔 Message received:', data.type); 
+            service.onMessage((data) => {
+                if (serviceRef.current !== service) return;
+                // Dispatch all contract events into shared guide state (safe on unknown/malformed payloads)
+                dispatchServerMessage(data, useGuideStore.getState());
 
-                switch (data.type) {
+                switch (data?.type) {
+                    case "sources": {
+                        const validItems = filterValidSources(data.items);
+                        if (validItems.length === 0) break;
+                        const answerId = typeof data.answer_id === "string" ? data.answer_id : "";
+                        if (currentAssistantMsgId) {
+                            const targetId = currentAssistantMsgId;
+                            setMessages((prev) =>
+                                attachSourcesToMessages(prev, targetId, answerId, validItems)
+                            );
+                        } else if (currentUserMsgId) {
+                            pendingSources = { answerId, items: validItems };
+                        } else if (lastAssistantMsgId) {
+                            const targetId = lastAssistantMsgId;
+                            setMessages((prev) =>
+                                attachSourcesToMessages(prev, targetId, answerId, validItems)
+                            );
+                        }
+                        break;
+                    }
+
                     case "geocode_data":
                         console.log("🗺️ Locations:", data.locations);
                         setMessages(prev => [...prev, {
@@ -161,15 +214,18 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                         // console.log('🤖 LLM Chunk - Buffer length:', llmBuffer.length);
 
                         if (!currentAssistantMsgId) {
-                            // Create new assistant message
+                            // Create new assistant message (attach any ToolMessage sources received first)
                             const newId = Date.now().toString();
                             currentAssistantMsgId = newId;
+                            const attached = pendingSources;
+                            pendingSources = null;
                             setMessages(prev => [...prev, {
                                 id: newId,
                                 role: 'assistant',
                                 content: llmBuffer,
                                 isComplete: false,
-                                timestamp: new Date()
+                                timestamp: new Date(),
+                                ...(attached ? { answerId: attached.answerId, sources: attached.items } : {}),
                             }]);
                         } else {
                             // Update existing assistant message
@@ -185,11 +241,13 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                         // console.log('✅ LLM Complete');
                         // Mark assistant message as complete
                         if (currentAssistantMsgId) {
+                            const finishedId = currentAssistantMsgId;
                             setMessages(prev => prev.map(msg =>
-                                msg.id === currentAssistantMsgId
+                                msg.id === finishedId
                                     ? { ...msg, content: llmBuffer, isComplete: true }
                                     : msg
                             ));
+                            lastAssistantMsgId = finishedId;
                         }
 
                         // Reset buffers like reference
@@ -197,24 +255,37 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                         llmBuffer = "";
                         currentUserMsgId = null;
                         currentAssistantMsgId = null;
+                        pendingSources = null;
                         break;
 
                     default:
-                        console.log("📨 Unknown:", data);
+                        break;
                 }
             });
 
             // Create peer connection
             await serviceRef.current.createConnection(audioTrack as any);
 
-            // Handle incoming tracks
+            // Handle incoming tracks separately for audio (lip-sync + single audio owner) and video (Tavus)
             serviceRef.current.onTrack((event: RTCTrackEvent) => {
+                const stream =
+                    event.streams?.[0] ??
+                    (typeof MediaStream !== 'undefined' ? new MediaStream([event.track]) : null);
+
                 if (event.track.kind === 'video') {
-                    const stream = event.streams[0];
+                    setRemoteVideoStream(stream);
                     setRemoteStream(stream);
+                    event.track.onended = () => {
+                        setRemoteVideoStream(null);
+                    };
                 } else if (event.track.kind === 'audio') {
-                    setIsSpeaking(true);
-                    event.track.onended = () => setIsSpeaking(false);
+                    ttsService.stop();
+                    setRemoteAudioStream(stream);
+                    setRemoteStream((prev) => prev ?? stream);
+                    event.track.onended = () => {
+                        setRemoteAudioStream(null);
+                        setIsSpeaking(false);
+                    };
                 }
             });
 
@@ -236,8 +307,9 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
                 }
             });
 
-            // Negotiate connection
-            await serviceRef.current.negotiate(language);
+            // Negotiate connection using authenticated user id as participant_id when available
+            const participantId = useAuthStore.getState().user?.id || 'default';
+            await serviceRef.current.negotiate(effectiveLanguage, participantId);
 
         } catch (err) {
             console.error('WebRTC connection error:', err);
@@ -259,21 +331,34 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     // Send Image Function
     // --------------------------------------------------------------------------
 
-    const sendImage = useCallback(async (base64: string) => {
+    const sendImage = useCallback(async (base64: string, imageId?: string) => {
         if (serviceRef.current) {
-            await serviceRef.current.sendImage(base64);
-
-            // Add visual feedback
-            setMessages(prev => [...prev, {
-                id: Date.now().toString(),
-                role: 'user',
-                content: '📸 Image sent to avatar',
-                timestamp: new Date(),
-                isComplete: true
-            }]);
+            return await serviceRef.current.sendImage(base64, imageId);
         } else {
             console.warn('Cannot send image: WebRTC service not initialized');
+            return undefined;
         }
+    }, []);
+
+    // --------------------------------------------------------------------------
+    // Send Preferences & Step Control Functions
+    // --------------------------------------------------------------------------
+
+    const sendPreferences = useCallback(async (preferences: Preferences) => {
+        useGuideStore.getState().setPreferences(preferences);
+        if (serviceRef.current) {
+            return await serviceRef.current.sendPreferences(preferences);
+        }
+        console.warn('Cannot send preferences: WebRTC service not initialized');
+        return false;
+    }, []);
+
+    const sendStepControl = useCallback(async (action: StepControlAction, index?: number) => {
+        if (serviceRef.current) {
+            return await serviceRef.current.sendStepControl(action, index);
+        }
+        console.warn('Cannot send step_control: WebRTC service not initialized');
+        return false;
     }, []);
 
     // --------------------------------------------------------------------------
@@ -293,7 +378,16 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     // --------------------------------------------------------------------------
 
     useEffect(() => {
+        useGuideStore.getState().setWebRTCBridge({
+            isConnected: connectionState === 'connected' && !isMockMode,
+            sendStepControl,
+            sendPreferences,
+        });
+    }, [connectionState, isMockMode, sendStepControl, sendPreferences]);
+
+    useEffect(() => {
         return () => {
+            useGuideStore.getState().clearWebRTCBridge();
             cleanup();
         };
     }, [cleanup]);
@@ -305,6 +399,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
     return {
         connectionState,
         remoteStream,
+        remoteAudioStream,
+        remoteVideoStream,
         isSpeaking,
         error,
         messages,
@@ -314,6 +410,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
         isMockMode,
         sendImage,
         sendMessage,
+        sendPreferences,
+        sendStepControl,
     };
 }
 
