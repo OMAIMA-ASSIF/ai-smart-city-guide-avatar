@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
     app.state.planner = planner
 
     # Memoire de conversation SQLite, partagee par tous les graphes de l'agent
-    async with get_checkpointer(config=config) as checkpointer:
+    async with get_checkpointer(cfg=config) as checkpointer:
         app.state.checkpointer = checkpointer
         bot_runner = BotRunner(
             connection_manager,

@@ -6,9 +6,17 @@ from loguru import logger
 load_dotenv()
 
 
+def _bool_env(key: str, default: bool = True) -> bool:
+    raw = os.getenv(key)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
 class Config:
     def __init__(self):
         # Required service configurations
+        self.AVATAR_VIDEO_ENABLED = _bool_env("AVATAR_VIDEO_ENABLED", True)
         self._setup_groq()
         self._setup_tavus()
         self._setup_serper()
@@ -28,8 +36,12 @@ class Config:
         return value
 
     def _setup_tavus(self) -> None:
-        """Setup Tavus configuration."""
-        self.TAVUS_API_KEY = self._get_required_env("TAVUS_API_KEY")
+        """Setup Tavus configuration (required only when AVATAR_VIDEO_ENABLED is true)."""
+        if self.AVATAR_VIDEO_ENABLED:
+            self.TAVUS_API_KEY = self._get_required_env("TAVUS_API_KEY")
+        else:
+            self.TAVUS_API_KEY = os.getenv("TAVUS_API_KEY", "")
+            logger.info("AVATAR_VIDEO_ENABLED=false : Tavus video disabled (audio-only WebRTC)")
 
     def _setup_serper(self) -> None:
         """Setup Serper configuration."""

@@ -30,6 +30,7 @@ from pipecat.processors.frame_processor import FrameDirection
 from pipecat.services.heygen.client import ServiceType
 from pipecat.transports.base_transport import BaseTransport
 
+from src.config import config
 from src.knowledge.lang import LANG_PROFILES
 from src.observability.latency import LatencyObserver
 from src.pipeline.itinerary_narrator import ItineraryNarrator
@@ -196,16 +197,18 @@ class BotRunner:
             on_itinerary=on_itinerary,
             on_voice_control=narrator.handle_control,
         )
-        return [
+        services = [
             transport.input(),
             ServiceFactory.create_stt_service(session.language),
             forwarder,
             user_aggregator,
             processor,
             tts_service,
-            heygen_service,
-            transport.output(),
         ]
+        if heygen_service is not None:
+            services.append(heygen_service)
+        services.append(transport.output())
+        return services
 
     def _setup_turn_tracking(self, task: PipelineTask) -> None:
         turn_observer = task.turn_tracking_observer
@@ -291,9 +294,13 @@ class BotRunner:
                     f"({audio_in_sample_rate}Hz, lang={session.language})"
                 )
                 tts_service = ServiceFactory.create_tts_service(session.language)
-                heygen_service = ServiceFactory.create_heygen_service(
-                    service_type=ServiceType.INTERACTIVE_AVATAR, session=http_session
-                )
+                if getattr(config, "AVATAR_VIDEO_ENABLED", True):
+                    heygen_service = ServiceFactory.create_heygen_service(
+                        service_type=ServiceType.INTERACTIVE_AVATAR, session=http_session
+                    )
+                else:
+                    heygen_service = None
+                    logger.info("Running audio-only WebRTC session (AVATAR_VIDEO_ENABLED=false)")
                 narrator = self._make_narrator(session)
                 self._narrators[session.session_id] = narrator
                 latency_observer = LatencyObserver(

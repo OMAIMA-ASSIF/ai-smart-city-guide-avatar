@@ -28,7 +28,11 @@ services:
       # Cles des services externes (valeurs de developpement si .env est absent).
       GROQ_API_KEY: "${GROQ_API_KEY:-dev-groq-key}"
       CARTESIA_API_KEY: "${CARTESIA_API_KEY:-dev-cartesia-key}"
+      CARTESIA_VOICE_FR: "${CARTESIA_VOICE_FR:-}"
+      CARTESIA_VOICE_EN: "${CARTESIA_VOICE_EN:-}"
+      CARTESIA_VOICE_AR: "${CARTESIA_VOICE_AR:-}"
       TAVUS_API_KEY: "${TAVUS_API_KEY:-dev-tavus-key}"
+      AVATAR_VIDEO_ENABLED: "${AVATAR_VIDEO_ENABLED:-true}"
       SERPER_API_KEY: "${SERPER_API_KEY:-dev-serper-key}"
       GOOGLE_MAPS_API_KEY: "${GOOGLE_MAPS_API_KEY:-dev-google-maps-key}"
       LANGSMITH_API_KEY: "${LANGSMITH_API_KEY:-}"

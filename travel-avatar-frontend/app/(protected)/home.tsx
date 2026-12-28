@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
     Camera,
+    Check,
     Globe,
     Image as ImageIcon,
     Loader2,
@@ -14,20 +15,28 @@ import { useTranslation } from 'react-i18next';
 import {
     Animated,
     Modal,
+    ScrollView,
     Text,
     TouchableOpacity,
     View
 } from 'react-native';
 import ChatInterface from '../../src/components/ChatInterface';
+import LeafletMap from '../../src/components/LeafletMap';
+import TourControlBar from '../../src/components/TourControlBar';
 import WebRTCAvatarView from '../../src/components/WebRTCAvatarView';
 import { useAvatarSize, useResponsive } from '../../src/hooks/useResponsive';
+import { isRtlLanguage } from '../../src/i18n/i18n';
+import { useGuideStore } from '../../src/stores/guideStore';
 import { useHomeStore } from '../../src/stores/homeStore';
 import { useThemeColors } from '../../src/stores/themeStore';
+import type { Step } from '../../src/types/messages';
 import { WebRTCAvatarViewRef, WebRTCConnectionState } from '../../src/types/webrtc';
+import { flattenItinerarySteps, getStepVisualState } from '../../src/utils/mapGeometry';
 
 const LANGUAGES = [
-    { code: 'en', label: 'English', short: 'EN' },
     { code: 'fr', label: 'Français', short: 'FR' },
+    { code: 'en', label: 'English', short: 'EN' },
+    { code: 'ar', label: 'العربية', short: 'AR' },
 ] as const;
 
 export default function HomeScreen() {
@@ -44,6 +53,42 @@ export default function HomeScreen() {
     const [localMessages, setLocalMessages] = useState<any[]>([]);
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [rightPanelTab, setRightPanelTab] = useState<'chat' | 'map'>('chat');
+    const [inspectedStepIndex, setInspectedStepIndex] = useState<number | null>(null);
+    const itinerary = useGuideStore((s) => s.itinerary);
+    const itinerarySource = useGuideStore((s) => s.itinerarySource);
+    const activeStep = useGuideStore((s) => s.activeStep);
+    const completedStepIndices = useGuideStore((s) => s.completedStepIndices);
+    const landmarkResult = useGuideStore((s) => s.landmarkResult);
+    const geocodeLocations = useGuideStore((s) => s.geocodeLocations);
+    const isWebRTCConnected = useGuideStore((s) => s.isWebRTCConnected);
+    const sendStepControlAction = useGuideStore((s) => s.sendStepControlAction);
+    const sttInterim = useGuideStore((s) => s.sttInterim);
+    const isAudioSpeaking = useGuideStore((s) => s.isAudioSpeaking);
+
+    const isRtl = isRtlLanguage(language);
+    const itinerarySteps = React.useMemo(
+        () => (itinerary ? flattenItinerarySteps(itinerary) : []),
+        [itinerary]
+    );
+
+    useEffect(() => {
+        if (itinerary?.itinerary_id) {
+            setRightPanelTab('map');
+            setInspectedStepIndex(null);
+        } else {
+            setRightPanelTab('chat');
+            setInspectedStepIndex(null);
+        }
+    }, [itinerary?.itinerary_id]);
+
+    const handleStepSelect = async (step: Step) => {
+        if (isWebRTCConnected && sendStepControlAction && itinerarySource === 'webrtc') {
+            await sendStepControlAction('goto', step.index);
+            return;
+        }
+        setInspectedStepIndex(step.index);
+    };
 
     useEffect(() => {
         console.log('📋 webRTCMessages updated:', webRTCMessages.length, webRTCMessages);
@@ -81,10 +126,21 @@ export default function HomeScreen() {
     }, [context]);
 
     const buttonScale = useRef(new Animated.Value(1)).current;
-    const { isDesktop, isTablet, width } = useResponsive();
+    const { isDesktop, isTablet, width, height } = useResponsive();
     const avatarSize = useAvatarSize();
     const avatarRef = useRef<WebRTCAvatarViewRef>(null);
     const currentLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+
+    const handleLanguageSelect = (nextLang: 'fr' | 'en' | 'ar') => {
+        if (nextLang === language) return;
+        setLanguage(nextLang);
+        if (connectionState === 'connected') {
+            avatarRef.current?.disconnect();
+            setTimeout(() => {
+                void avatarRef.current?.connect(nextLang);
+            }, 150);
+        }
+    };
 
     useEffect(() => {
         if (connectionState === 'connected' && uploadedImageBase64) {
@@ -121,7 +177,11 @@ export default function HomeScreen() {
 
     const handleConnectionChange = (state: WebRTCConnectionState) => {
         setConnectionState(state);
-        if (state === 'disconnected' && isRecording) toggleRecording();
+        if (state === 'disconnected') {
+            if (isRecording) toggleRecording();
+            setLocalMessages([]);
+            setIsUploading(false);
+        }
         if (state === 'connected') setShowChat(true);
     };
 
@@ -147,7 +207,7 @@ export default function HomeScreen() {
                 setLocalMessages(prev => [...prev, {
                     id: Date.now().toString(),
                     role: 'user',
-                    content: '📷 Uploading image...',
+                    content: `📷 ${t('home.uploadingImage', 'Uploading image...')}`,
                     timestamp: new Date(),
                 }]);
 
@@ -158,7 +218,7 @@ export default function HomeScreen() {
                         if (updated.length > 0) {
                             updated[updated.length - 1] = {
                                 ...updated[updated.length - 1],
-                                content: '📷 Image uploaded - waiting for response...',
+                                content: `📷 ${t('home.imageUploaded', 'Image uploaded - waiting for response...')}`,
                             };
                         }
                         return updated;
@@ -195,7 +255,7 @@ export default function HomeScreen() {
                 setLocalMessages(prev => [...prev, {
                     id: Date.now().toString(),
                     role: 'user',
-                    content: '📷 Uploading photo...',
+                    content: `📷 ${t('home.uploadingPhoto', 'Uploading photo...')}`,
                     timestamp: new Date(),
                 }]);
 
@@ -206,7 +266,7 @@ export default function HomeScreen() {
                         if (updated.length > 0) {
                             updated[updated.length - 1] = {
                                 ...updated[updated.length - 1],
-                                content: '📷 Photo uploaded - waiting for response...',
+                                content: `📷 ${t('home.photoUploaded', 'Photo uploaded - waiting for response...')}`,
                             };
                         }
                         return updated;
@@ -222,11 +282,151 @@ export default function HomeScreen() {
     const isConnecting = connectionState === 'connecting';
     const isConnected = connectionState === 'connected';
     const showStop = isConnected || isRecording;
+    const activeSpeaking = isSpeaking || isAudioSpeaking;
+    const latestAssistantMessage = [...messages]
+        .reverse()
+        .find((m) => m.role === 'assistant');
+    const liveSubtitleText = sttInterim.trim()
+        ? sttInterim.trim()
+        : latestAssistantMessage &&
+            (latestAssistantMessage.isComplete === false || activeSpeaking)
+            ? latestAssistantMessage.content
+                  .replace(/^🤖 AI GUIDE: |^✅ AI GUIDE: |^🤖 Assistant: |^✅ Assistant: /, '')
+                  .trim()
+            : '';
+    const isUserSubtitle = sttInterim.trim().length > 0;
+
+    const renderItineraryMapView = (mapHeight: number | string) => (
+        <View className="flex-1 p-3 gap-2.5">
+            <View
+                style={
+                    typeof mapHeight === 'string'
+                        ? { flex: 1, minHeight: 200, borderRadius: 20, overflow: 'hidden' }
+                        : { height: mapHeight, borderRadius: 20, overflow: 'hidden' }
+                }
+            >
+                <LeafletMap
+                    height={mapHeight}
+                    itinerary={itinerary}
+                    activeStep={activeStep}
+                    completedStepIndices={completedStepIndices}
+                    inspectedStepIndex={inspectedStepIndex}
+                    landmarkResult={landmarkResult}
+                    geocodeLocations={geocodeLocations}
+                    onStepClick={(step) => void handleStepSelect(step)}
+                />
+            </View>
+            {itinerarySteps.length > 0 && (
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ flexGrow: 0 }}
+                    contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
+                >
+                    {itinerarySteps.map(({ step, color }) => {
+                        const baseState = getStepVisualState(
+                            step.index,
+                            activeStep,
+                            completedStepIndices
+                        );
+                        const isActive =
+                            baseState === 'active' || inspectedStepIndex === step.index;
+                        const isCompleted = baseState === 'completed';
+
+                        return (
+                            <TouchableOpacity
+                                key={`home-step-${step.index}`}
+                                onPress={() => void handleStepSelect(step)}
+                                activeOpacity={0.8}
+                                className="flex-row items-center px-2.5 py-1.5 rounded-xl border"
+                                style={{
+                                    maxWidth: 190,
+                                    backgroundColor: isActive
+                                        ? 'rgba(30, 41, 59, 0.95)'
+                                        : 'rgba(15, 23, 42, 0.7)',
+                                    borderColor: isActive
+                                        ? color
+                                        : isCompleted
+                                            ? 'rgba(16, 185, 129, 0.45)'
+                                            : 'rgba(255, 255, 255, 0.1)',
+                                }}
+                            >
+                                <View
+                                    className="w-5 h-5 rounded-full items-center justify-center mr-1.5"
+                                    style={{
+                                        backgroundColor: isCompleted
+                                            ? '#10b981'
+                                            : isActive
+                                                ? color
+                                                : 'rgba(30, 41, 59, 0.9)',
+                                        borderWidth: isActive ? 1.5 : 1,
+                                        borderColor: isActive ? '#ffffff' : color,
+                                    }}
+                                >
+                                    {isCompleted && !isActive ? (
+                                        <Check size={11} color="#ffffff" />
+                                    ) : (
+                                        <Text className="text-[10px] font-bold text-white">
+                                            {step.index + 1}
+                                        </Text>
+                                    )}
+                                </View>
+                                <Text
+                                    className="text-xs font-medium text-slate-100"
+                                    numberOfLines={1}
+                                    style={{ maxWidth: 135 }}
+                                >
+                                    {step.poi.name}
+                                </Text>
+                            </TouchableOpacity>
+                        );
+                    })}
+                </ScrollView>
+            )}
+            {liveSubtitleText.length > 0 && (
+                <View
+                    className="px-3 py-2 rounded-xl border"
+                    style={{
+                        backgroundColor: isUserSubtitle
+                            ? 'rgba(37, 99, 235, 0.16)'
+                            : 'rgba(15, 23, 42, 0.8)',
+                        borderColor: isUserSubtitle
+                            ? 'rgba(59, 130, 246, 0.35)'
+                            : 'rgba(16, 185, 129, 0.3)',
+                    }}
+                >
+                    <Text
+                        className="text-[10px] font-bold uppercase tracking-wider mb-0.5"
+                        style={{ color: isUserSubtitle ? '#93c5fd' : '#34d399' }}
+                    >
+                        {isUserSubtitle
+                            ? t('chat.subtitleYou', 'You (live)')
+                            : t('chat.subtitleGuide', 'Guide (live)')}
+                    </Text>
+                    <Text
+                        className="text-xs leading-4"
+                        style={{ color: colors.text.primary }}
+                        numberOfLines={2}
+                    >
+                        {liveSubtitleText}
+                    </Text>
+                </View>
+            )}
+            <TourControlBar inspectedStepIndex={inspectedStepIndex} />
+        </View>
+    );
 
     // =========================================================================
     // DESKTOP LAYOUT
     // =========================================================================
     if (isDesktop) {
+        const hasRightPanel = Boolean(showChat || itinerary);
+        const sidebarW = width >= 1280 ? 288 : 256;
+        const rightPanelW = hasRightPanel ? (width >= 1280 ? 400 : 350) : 0;
+        const availW = Math.max(260, width - sidebarW - rightPanelW - 64);
+        const availH = Math.max(260, height - 220);
+        const desktopAvatarSize = Math.min(500, Math.floor(Math.min(availW, availH)));
+
         return (
             <View className="flex-1 overflow-hidden" style={{ backgroundColor: colors.bg.primary }}>
                 {/* Premium Background */}
@@ -242,15 +442,12 @@ export default function HomeScreen() {
                 </View>
 
                 {/* Main Container */}
-                <View
-                    className="flex-1 flex-row relative z-10"
-                    style={{ marginLeft: 240 }}
-                >
+                <View className="flex-1 flex-row relative z-10" style={{ height: '100%' }}>
                     {/* Left Panel - Avatar */}
-                    <View className="flex-1 items-center justify-center p-8">
+                    <View className="flex-1 items-center justify-center p-5" style={{ minWidth: 0 }}>
                         {/* Status Bar */}
                         <View
-                            className="w-full max-w-4xl flex-row items-center justify-between mb-8 px-6 py-3 rounded-full backdrop-blur-md"
+                            className="w-full max-w-2xl flex-row items-center justify-between mb-4 px-5 py-2.5 rounded-full backdrop-blur-md"
                             style={{
                                 backgroundColor: isDark ? 'rgba(15, 23, 42, 0.4)' : 'rgba(255, 255, 255, 0.6)',
                                 borderColor: colors.border.subtle
@@ -299,8 +496,9 @@ export default function HomeScreen() {
                         >
                             <WebRTCAvatarView
                                 ref={avatarRef}
-                                width={600}
-                                height={600}
+                                width={desktopAvatarSize}
+                                height={desktopAvatarSize}
+                                mapSide={isRtl ? 'left' : 'right'}
                                 onConnectionChange={handleConnectionChange}
                                 onMessagesChange={setWebRTCMessages}
                                 onSpeakingChange={setIsSpeaking}
@@ -308,23 +506,23 @@ export default function HomeScreen() {
 
                             {/* Overlay Gradient at bottom for better integration */}
                             <View
-                                className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
+                                className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none"
                                 style={{
                                     background: isDark
-                                        ? 'linear-gradient(to top, #020617 0%, transparent 100%)'
+                                        ? 'linear-gradient(to top, rgba(2, 6, 23, 0.7) 0%, transparent 100%)'
                                         : 'linear-gradient(to top, #ffffff 0%, transparent 100%)'
                                 } as any}
                             />
                         </View>
 
                         {/* Controls */}
-                        <View className="mt-12 items-center">
+                        <View className="mt-5 items-center">
                             <Animated.View style={{ transform: [{ scale: buttonScale }] }}>
                                 <TouchableOpacity
                                     onPress={handleStartAudio}
                                     disabled={isConnecting}
                                     activeOpacity={0.9}
-                                    className="flex-row items-center px-10 py-5 rounded-2xl group relative overflow-hidden"
+                                    className="flex-row items-center px-9 py-4 rounded-2xl group relative overflow-hidden"
                                     style={[
                                         {
                                             backgroundColor: showStop
@@ -358,27 +556,62 @@ export default function HomeScreen() {
                         </View>
                     </View>
 
-                    {/* Right Panel - Chat Panel */}
-                    {showChat && (
+                    {/* Right Panel - Chat Panel (or synchronized Map when an itinerary is active) */}
+                    {hasRightPanel && (
                         <View
-                            className="w-[450px] relative"
+                            className="relative shrink-0"
                             style={{
+                                width: rightPanelW,
+                                height: '100%',
+                                overflow: 'hidden',
                                 borderLeftWidth: 1,
                                 borderLeftColor: colors.border.subtle,
                                 backgroundColor: isDark ? 'rgba(6, 12, 32, 0.65)' : 'rgba(255, 255, 255, 0.65)',
                                 backdropFilter: 'blur(20px)',
                             } as any}
                         >
-                            <ChatInterface
-                                messages={messages}
-                                isSpeaking={isSpeaking}
-                                isUploading={isUploading}
-                                onUploadImage={handlePickImage}
-                                onTakePhoto={handleTakePhoto}
-                                uploadedImage={uploadedImage}
-                                onClearImage={() => setUploadedImage(null)}
-                                onNavigateToMap={handleNavigateToMap}
-                            />
+                            {itinerary && (
+                                <View className="flex-row p-2 gap-2 border-b border-white/10">
+                                    {(['chat', 'map'] as const).map((tab) => (
+                                        <TouchableOpacity
+                                            key={tab}
+                                            onPress={() => setRightPanelTab(tab)}
+                                            className="flex-1 py-2 rounded-xl items-center"
+                                            style={{
+                                                backgroundColor:
+                                                    rightPanelTab === tab
+                                                        ? 'rgba(14, 165, 233, 0.22)'
+                                                        : 'rgba(30, 41, 59, 0.4)',
+                                            }}
+                                        >
+                                            <Text
+                                                className="text-xs font-bold uppercase tracking-wider"
+                                                style={{
+                                                    color: rightPanelTab === tab ? '#e0f2fe' : '#94a3b8',
+                                                }}
+                                            >
+                                                {tab === 'chat'
+                                                    ? t('home.chat', 'Chat')
+                                                    : t('home.map', 'Map')}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            )}
+                            {rightPanelTab === 'map' && itinerary ? (
+                                renderItineraryMapView('100%')
+                            ) : (
+                                <ChatInterface
+                                    messages={messages}
+                                    isSpeaking={isSpeaking}
+                                    isUploading={isUploading}
+                                    onUploadImage={handlePickImage}
+                                    onTakePhoto={handleTakePhoto}
+                                    uploadedImage={uploadedImage}
+                                    onClearImage={() => setUploadedImage(null)}
+                                    onNavigateToMap={handleNavigateToMap}
+                                />
+                            )}
                         </View>
                     )}
                 </View>
@@ -387,7 +620,7 @@ export default function HomeScreen() {
                     visible={showLanguageModal}
                     onClose={() => setShowLanguageModal(false)}
                     language={language}
-                    setLanguage={setLanguage}
+                    setLanguage={handleLanguageSelect}
                     width={width}
                     colors={colors}
                     isDark={isDark}
@@ -462,10 +695,9 @@ export default function HomeScreen() {
     // =========================================================================
     // MOBILE / TABLET LAYOUT
     // =========================================================================
-    const buttonSize = isTablet ? 130 : 110;
-    const iconSize = isTablet ? 40 : 34;
-    const avatarHeight = showChat ? (isTablet ? 300 : 250) : avatarSize.height;
-    const avatarWidth = showChat ? (isTablet ? 300 : 250) : avatarSize.width;
+    const hasMobilePanel = Boolean(showChat || itinerary);
+    const avatarHeight = hasMobilePanel ? (isTablet ? 260 : 210) : avatarSize.height;
+    const avatarWidth = hasMobilePanel ? (isTablet ? 260 : 210) : avatarSize.width;
 
     return (
         <View className="flex-1" style={{ backgroundColor: colors.bg.primary }}>
@@ -481,7 +713,7 @@ export default function HomeScreen() {
             </View>
 
             <View className="flex-1 flex-col z-10">
-                {!showChat && (
+                {!hasMobilePanel && (
                     <View className="absolute top-14 left-0 right-0 z-50 flex-row items-center justify-between px-6 pointer-events-none">
                         <View className="pointer-events-auto">
                             <TouchableOpacity
@@ -516,8 +748,8 @@ export default function HomeScreen() {
                 )}
 
                 <View
-                    className={`items-center justify-center transition-all duration-500 ease-in-out ${showChat ? 'pt-16 pb-4' : 'flex-1'}`}
-                    style={{ minHeight: showChat ? 300 : undefined }}
+                    className={`items-center justify-center transition-all duration-500 ease-in-out ${hasMobilePanel ? 'pt-12 pb-6' : 'flex-1'}`}
+                    style={{ minHeight: hasMobilePanel ? (isTablet ? 290 : 250) : undefined }}
                 >
                     <View
                         className="rounded-[2.5rem] overflow-hidden"
@@ -542,7 +774,7 @@ export default function HomeScreen() {
                         />
                     </View>
 
-                    {!showChat && (
+                    {!hasMobilePanel && (
                         <Text
                             className="text-sm font-medium mt-8 text-center tracking-wide uppercase"
                             style={{ color: colors.text.muted }}
@@ -552,7 +784,7 @@ export default function HomeScreen() {
                     )}
                 </View>
 
-                {showChat ? (
+                {hasMobilePanel ? (
                     <View
                         className="flex-1 overflow-hidden backdrop-blur-xl rounded-t-[2.5rem]"
                         style={{
@@ -565,6 +797,7 @@ export default function HomeScreen() {
                             shadowOpacity: 0.2,
                             shadowRadius: 20,
                             elevation: 20,
+                            paddingBottom: 90,
                         }}
                     >
                         <View className="w-full items-center pt-3 pb-1">
@@ -573,39 +806,76 @@ export default function HomeScreen() {
                                 style={{ backgroundColor: colors.border.default, opacity: 0.5 }}
                             />
                         </View>
-                        <ChatInterface
-                            messages={messages}
-                            isSpeaking={isSpeaking}
-                            isUploading={isUploading}
-                            onUploadImage={handlePickImage}
-                            onTakePhoto={handleTakePhoto}
-                            onNavigateToMap={handleNavigateToMap}
-                        />
-
-                        {/* Stop Button - Top Right */}
-                        <TouchableOpacity
-                            onPress={handleStartAudio}
-                            activeOpacity={0.8}
-                            className="absolute top-5 right-5 flex-row items-center px-3 py-1.5 rounded-full z-50 backdrop-blur-md"
-                            style={{
-                                backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                                borderWidth: 1,
-                                borderColor: 'rgba(239, 68, 68, 0.3)',
-                                shadowColor: colors.status.error,
-                                shadowOffset: { width: 0, height: 2 },
-                                shadowOpacity: 0.2,
-                                shadowRadius: 4,
-                                elevation: 4,
-                            }}
-                        >
-                            <Square size={12} color={colors.status.error} />
-                            <Text
-                                className="text-[10px] font-bold ml-1.5 uppercase tracking-wider"
-                                style={{ color: colors.status.error }}
+                        {itinerary && (
+                            <View
+                                className="flex-row px-3 py-2 gap-2 border-b border-white/10"
+                                style={showStop ? { paddingEnd: 92 } : undefined}
                             >
-                                {t('home.stop')}
-                            </Text>
-                        </TouchableOpacity>
+                                {(['chat', 'map'] as const).map((tab) => (
+                                    <TouchableOpacity
+                                        key={tab}
+                                        onPress={() => setRightPanelTab(tab)}
+                                        className="flex-1 py-2 rounded-xl items-center"
+                                        style={{
+                                            backgroundColor:
+                                                rightPanelTab === tab
+                                                    ? 'rgba(14, 165, 233, 0.22)'
+                                                    : 'rgba(30, 41, 59, 0.4)',
+                                        }}
+                                    >
+                                        <Text
+                                            className="text-xs font-bold uppercase tracking-wider"
+                                            style={{
+                                                color: rightPanelTab === tab ? '#e0f2fe' : '#94a3b8',
+                                            }}
+                                        >
+                                            {tab === 'chat'
+                                                ? t('home.chat', 'Chat')
+                                                : t('home.map', 'Map')}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
+                        {rightPanelTab === 'map' && itinerary ? (
+                            renderItineraryMapView(220)
+                        ) : (
+                            <ChatInterface
+                                messages={messages}
+                                isSpeaking={isSpeaking}
+                                isUploading={isUploading}
+                                onUploadImage={handlePickImage}
+                                onTakePhoto={handleTakePhoto}
+                                onNavigateToMap={handleNavigateToMap}
+                            />
+                        )}
+
+                        {/* Stop Button - Top Right (only while connected/recording) */}
+                        {showStop && (
+                            <TouchableOpacity
+                                onPress={handleStartAudio}
+                                activeOpacity={0.8}
+                                className="absolute top-5 right-4 flex-row items-center px-3 py-1.5 rounded-full z-50 backdrop-blur-md"
+                                style={{
+                                    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                                    borderWidth: 1,
+                                    borderColor: 'rgba(239, 68, 68, 0.3)',
+                                    shadowColor: colors.status.error,
+                                    shadowOffset: { width: 0, height: 2 },
+                                    shadowOpacity: 0.2,
+                                    shadowRadius: 4,
+                                    elevation: 4,
+                                }}
+                            >
+                                <Square size={12} color={colors.status.error} />
+                                <Text
+                                    className="text-[10px] font-bold ml-1.5 uppercase tracking-wider"
+                                    style={{ color: colors.status.error }}
+                                >
+                                    {t('home.stop')}
+                                </Text>
+                            </TouchableOpacity>
+                        )}
                     </View>
                 ) : (
                     <View className="items-center pb-32">
@@ -662,7 +932,7 @@ export default function HomeScreen() {
                 visible={showLanguageModal}
                 onClose={() => setShowLanguageModal(false)}
                 language={language}
-                setLanguage={setLanguage}
+                setLanguage={handleLanguageSelect}
                 width={width}
                 colors={colors}
                 isDark={isDark}
@@ -738,7 +1008,7 @@ function LanguageModal({ visible, onClose, language, setLanguage, width, colors,
     visible: boolean;
     onClose: () => void;
     language: string;
-    setLanguage: (lang: 'en' | 'fr') => void;
+    setLanguage: (lang: 'fr' | 'en' | 'ar') => void;
     width: number;
     colors: any;
     isDark: boolean;
@@ -774,7 +1044,7 @@ function LanguageModal({ visible, onClose, language, setLanguage, width, colors,
                         <TouchableOpacity
                             key={lang.code}
                             onPress={() => {
-                                setLanguage(lang.code as 'en' | 'fr');
+                                setLanguage(lang.code);
                                 onClose();
                             }}
                             className={`flex-row items-center py-4 px-5 rounded-2xl ${i < LANGUAGES.length - 1 ? 'mb-2' : ''}`}
