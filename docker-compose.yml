@@ -46,7 +46,8 @@ services:
       JWT_REFRESH_DAYS: "${JWT_REFRESH_DAYS:-7}"
       CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:8080,http://localhost:8081,http://localhost:19006,http://localhost:3000}"
       MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-8}"
-      MOCK_MODULES: "${MOCK_MODULES:-landmark,knowledge,itinerary}"
+      # Sans ":-" : MOCK_MODULES= vide dans .env desactive bien tous les modules simules.
+      MOCK_MODULES: "${MOCK_MODULES-landmark,knowledge,itinerary}"
       FIXTURES_DIR: /app/fixtures
     ports:
       - "${BACKEND_PORT:-3001}:3001"
