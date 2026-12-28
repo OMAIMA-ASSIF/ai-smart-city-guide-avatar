@@ -71,7 +71,7 @@
     "nav": {
         "home": "Accueil",
         "explore": "Explorer",
-        "saved": "Sauvegard?s",
+        "saved": "Sauvegardés",
         "profile": "Profil",
         "navigation": "Navigation",
         "help": "Aide"
@@ -298,26 +298,26 @@
         }
     },
     "saved": {
-        "title": "Itin?raires sauvegard?s",
-        "subtitle": "Retrouvez et rouvrez vos voyages planifi?s",
+        "title": "Itinéraires sauvegardés",
+        "subtitle": "Retrouvez et rouvrez vos voyages planifiés",
         "refresh": "Actualiser",
-        "saveCurrent": "Enregistrer l'itin?raire actuel",
-        "saveCurrentHint": "Enregistrez l'itin?raire actuellement ouvert dans votre guide.",
-        "titlePlaceholder": "Titre de l'itin?raire",
+        "saveCurrent": "Enregistrer l'itinéraire actuel",
+        "saveCurrentHint": "Enregistrez l'itinéraire actuellement ouvert dans votre guide.",
+        "titlePlaceholder": "Titre de l'itinéraire",
         "saving": "Enregistrement...",
         "save": "Enregistrer",
-        "loadError": "Impossible de charger les itin?raires sauvegard?s.",
-        "emptyTitle": "Aucun itin?raire sauvegard?",
-        "emptyDesc": "G?n?rez un itin?raire dans le guide, puis enregistrez-le ici pour le retrouver plus tard.",
+        "loadError": "Impossible de charger les itinéraires sauvegardés.",
+        "emptyTitle": "Aucun itinéraire sauvegardé",
+        "emptyDesc": "Générez un itinéraire dans le guide, puis enregistrez-le ici pour le retrouver plus tard.",
         "planTrip": "Planifier un voyage",
         "days": "{{count}} jour(s)",
-        "stops": "{{count}} arr?t(s)",
+        "stops": "{{count}} arrêt(s)",
         "open": "Ouvrir",
-        "deleteTitle": "Supprimer l'itin?raire",
-        "deleteConfirm": "Supprimer ? {{title}} ? ? Cette action est irr?versible.",
+        "deleteTitle": "Supprimer l'itinéraire",
+        "deleteConfirm": "Supprimer « {{title}} » ? Cette action est irréversible.",
         "errorTitle": "Erreur",
-        "saveSuccessTitle": "Itin?raire enregistr?",
-        "saveSuccessMessage": "Votre itin?raire est maintenant disponible dans vos voyages sauvegard?s.",
-        "defaultTitle": "Itin?raire de {{count}} jour(s)"
+        "saveSuccessTitle": "Itinéraire enregistré",
+        "saveSuccessMessage": "Votre itinéraire est maintenant disponible dans vos voyages sauvegardés.",
+        "defaultTitle": "Itinéraire de {{count}} jour(s)"
     }
 }
