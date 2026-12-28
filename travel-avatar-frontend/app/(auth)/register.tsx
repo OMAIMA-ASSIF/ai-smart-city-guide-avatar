@@ -10,13 +10,13 @@ import {
     Mail,
     MessageSquare,
     Plane,
-    User,
-    UserPlus
+    User
 } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
+    Image,
     KeyboardAvoidingView,
     Platform,
     ScrollView,
@@ -25,6 +25,8 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+
+const APP_LOGO = require('../../assets/images/icon.png');
 import { useAuth } from '../../src/hooks/useAuth';
 import { useResponsive } from '../../src/hooks/useResponsive';
 import { useThemeColors } from '../../src/stores/themeStore';
@@ -143,16 +145,20 @@ export default function RegisterScreen() {
     const Header = () => (
         <View className="items-center mb-8">
             <View
-                className="w-20 h-20 rounded-3xl items-center justify-center mb-6 shadow-lg"
+                className="w-20 h-20 rounded-3xl items-center justify-center mb-4 shadow-lg overflow-hidden"
                 style={{
-                    backgroundColor: colors.accent.primary,
+                    width: 80,
+                    height: 80,
                     shadowColor: colors.accent.primary,
                     shadowOpacity: 0.4,
                     shadowRadius: 15,
                 }}
             >
-                <UserPlus size={36} color="white" />
+                <Image source={APP_LOGO} style={{ width: 80, height: 80 }} resizeMode="contain" />
             </View>
+            <Text className="text-lg font-bold tracking-tight mb-2" style={{ color: colors.accent.primary }}>
+                {t('common.appName')}
+            </Text>
             <Text className="text-4xl font-bold mb-3 tracking-tight" style={{ color: colors.text.primary }}>
                 {t('auth.createAccount')}
             </Text>

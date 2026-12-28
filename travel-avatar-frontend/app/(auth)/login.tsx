@@ -17,6 +17,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
+    Image,
     KeyboardAvoidingView,
     Platform,
     ScrollView,
@@ -25,6 +26,8 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+
+const APP_LOGO = require('../../assets/images/icon.png');
 import { useAuth } from '../../src/hooks/useAuth';
 import { useResponsive } from '../../src/hooks/useResponsive';
 import { useThemeColors } from '../../src/stores/themeStore';
@@ -130,13 +133,14 @@ export default function LoginScreen() {
                     } as any : { backgroundColor: colors.bg.secondary }}
                 >
                     <View
-                        className="w-28 h-28 rounded-3xl items-center justify-center mb-8"
+                        className="w-28 h-28 rounded-3xl items-center justify-center mb-8 overflow-hidden"
                         style={Platform.OS === 'web' ? {
-                            background: 'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)',
+                            width: 112,
+                            height: 112,
                             boxShadow: '0 20px 40px rgba(14, 165, 233, 0.3)',
-                        } as any : { backgroundColor: colors.accent.primary }}
+                        } as any : { width: 112, height: 112, backgroundColor: colors.accent.primary }}
                     >
-                        <Map size={56} color="white" />
+                        <Image source={APP_LOGO} style={{ width: 112, height: 112 }} resizeMode="contain" />
                     </View>
                     <Text style={{ color: colors.text.primary }} className="text-4xl font-bold mb-3">{t('common.appName')}</Text>
                     <Text style={{ color: colors.text.secondary }} className="text-lg text-center max-w-md">
@@ -172,10 +176,10 @@ export default function LoginScreen() {
                     <View className="w-full max-w-sm">
                         <View className="items-center mb-10">
                             <View
-                                className="w-16 h-16 rounded-2xl items-center justify-center mb-5 shadow-lg"
-                                style={{ backgroundColor: colors.accent.primary }}
+                                className="w-16 h-16 rounded-2xl items-center justify-center mb-5 shadow-lg overflow-hidden"
+                                style={{ width: 64, height: 64 }}
                             >
-                                <User size={32} color="white" />
+                                <Image source={APP_LOGO} style={{ width: 64, height: 64 }} resizeMode="contain" />
                             </View>
                             <Text style={{ color: colors.text.primary }} className="text-3xl font-bold mb-2">
                                 {t('auth.welcome')}
@@ -349,15 +353,24 @@ export default function LoginScreen() {
                     {/* Header */}
                     <View className="items-center mb-10">
                         <View
-                            className="rounded-3xl items-center justify-center mb-6 shadow-lg"
+                            className="rounded-3xl items-center justify-center mb-4 shadow-lg overflow-hidden"
                             style={{
                                 width: isTablet ? 88 : 80,
                                 height: isTablet ? 88 : 80,
-                                backgroundColor: colors.accent.primary,
                             }}
                         >
-                            <User size={isTablet ? 44 : 40} color="white" />
+                            <Image
+                                source={APP_LOGO}
+                                style={{ width: isTablet ? 88 : 80, height: isTablet ? 88 : 80 }}
+                                resizeMode="contain"
+                            />
                         </View>
+                        <Text
+                            className="font-bold tracking-tight mb-2"
+                            style={{ fontSize: isTablet ? 20 : 18, color: colors.accent.primary }}
+                        >
+                            {t('common.appName')}
+                        </Text>
                         <Text
                             className="font-bold mb-2"
                             style={{ fontSize: isTablet ? 40 : 32, color: colors.text.primary }}
