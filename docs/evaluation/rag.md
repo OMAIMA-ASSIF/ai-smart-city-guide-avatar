@@ -42,3 +42,5 @@ refus à réponse correcte).
 - Le juge est le même modèle que le générateur.
 - Seuil calibré et évalué sur le même jeu de questions.
 - Les 5 questions en arabe sont refusées : aucun document arabe dans le corpus évalué.
+- q013 : question corrigée après ce score (1917 = début de la restauration).
+- qt05 (piège non refusé) : une adresse de guide est présentée comme actuelle.
