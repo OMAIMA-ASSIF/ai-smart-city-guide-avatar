@@ -2,7 +2,8 @@
 
 Controles effectues :
 - cles API presentes (variables d'environnement ou .env) et modules reels actifs ;
-- Qdrant joignable et collections landmarks / knowledge non vides ;
+- Qdrant joignable et collection knowledge non vide (l'index des lieux M1 est un fichier
+  local data/landmarks/index/landmarks.npz, verifie indirectement par la reconnaissance) ;
 - /health du backend et page du frontend ;
 - reconnaissance reelle sur une photo connue (koutoubia) et rejet d'une photo hors domaine ;
 - itineraire reel calcule (ville differente de la fixture Marrakech) et recherche corpus reelle ;
@@ -303,7 +304,6 @@ class DemoChecker:
         if self.collections is not None:
             return self.collections
         return [
-            self.env.get("LANDMARKS_COLLECTION") or "landmarks",
             self.env.get("KNOWLEDGE_COLLECTION") or "knowledge",
         ]
 

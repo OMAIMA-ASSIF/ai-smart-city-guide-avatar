@@ -168,7 +168,7 @@ def _success_handler(**overrides):
             {"id": 1, "title": "Fes, medina et savoirs (2 jours)"},
             {"id": 2, "title": "Marrakech historique et palais (1 jour)"},
         ],
-        "qdrant_points": {"landmarks": 148, "knowledge": 2635},
+        "qdrant_points": {"knowledge": 2635},
     }
     state.update(overrides)
 
@@ -178,7 +178,7 @@ def _success_handler(**overrides):
             return b"<html><body>Morocco Travel</body></html>"
         if parsed.netloc == "qdrant.test:6333":
             if method == "GET" and parsed.path == "/collections":
-                names = [{"name": "landmarks"}, {"name": "knowledge"}]
+                names = [{"name": "knowledge"}]
                 return {"result": {"collections": names}}
             if method == "GET" and parsed.path.startswith("/collections/"):
                 name = parsed.path.rsplit("/", 1)[-1]
@@ -264,7 +264,7 @@ def test_go_when_all_checks_pass(tmp_path, demo):
     # Les controles ont bien appele les vrais endpoints (pas seulement la config).
     urls = "\n".join(http.urls())
     for expected in (
-        "/collections/landmarks",
+        "/collections/knowledge",
         "/health",
         "/api/landmark/identify?lang=fr",
         "/api/itinerary?start_date=",
@@ -399,7 +399,7 @@ def test_knowledge_fixture_is_detected(tmp_path, demo):
 
 
 def test_qdrant_missing_or_empty_collection_fails(tmp_path, demo):
-    checker, _ = _make_checker(demo, tmp_path, _success_handler(qdrant_points={"landmarks": 148, "knowledge": 0}))
+    checker, _ = _make_checker(demo, tmp_path, _success_handler(qdrant_points={"knowledge": 0}))
     result = checker.check_qdrant()[0]
     assert result.status == demo.FAIL
     assert "knowledge" in result.detail and "vide" in result.detail
@@ -407,8 +407,8 @@ def test_qdrant_missing_or_empty_collection_fails(tmp_path, demo):
     def handler(method, url, body, headers):
         parsed = urlsplit(url)
         if parsed.path == "/collections":
-            return {"result": {"collections": [{"name": "landmarks"}]}}
-        return {"result": {"points_count": 148}}
+            return {"result": {"collections": []}}
+        return {"result": {"points_count": 2635}}
 
     checker_missing, _ = _make_checker(demo, tmp_path, handler)
     missing = checker_missing.check_qdrant()[0]

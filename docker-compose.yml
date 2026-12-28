@@ -54,6 +54,8 @@ services:
     volumes:
       - data:/app/data
       - ./docs/fixtures:/app/fixtures:ro
+      - ./travel-avatar-backend/data/landmarks:/app/data/landmarks
+      - ./travel-avatar-backend/data/corpus:/app/data/corpus:ro
       - ./travel-avatar-backend/data/planner:/app/data/planner:ro
     depends_on:
       qdrant:
