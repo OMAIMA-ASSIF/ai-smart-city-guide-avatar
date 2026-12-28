@@ -18,6 +18,7 @@ import LeafletMap, { MapDestination, MOROCCO_DESTINATIONS } from '../../src/comp
 import PreferencesModal from '../../src/components/PreferencesModal';
 import TourControlBar from '../../src/components/TourControlBar';
 import { useResponsive } from '../../src/hooks/useResponsive';
+import { isRtlLanguage } from '../../src/i18n/i18n';
 import { guideApi } from '../../src/services/guideApi';
 import { useGuideStore } from '../../src/stores/guideStore';
 import type { Step } from '../../src/types/messages';
@@ -40,7 +41,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function MapScreen() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const router = useRouter();
     const { selectedLocation } = useLocalSearchParams();
     const { isDesktop, isTablet } = useResponsive();
@@ -474,7 +475,11 @@ export default function MapScreen() {
                                     backgroundColor: 'rgba(2, 6, 23, 0.65)',
                                 }}
                             >
-                                <GuideAvatar width="100%" height={220} mapSide="left" />
+                                <GuideAvatar
+                                    width="100%"
+                                    height={220}
+                                    mapSide={isRtlLanguage(i18n.language) ? 'right' : 'left'}
+                                />
                             </View>
                         )}
                         {landmarkResult && (
