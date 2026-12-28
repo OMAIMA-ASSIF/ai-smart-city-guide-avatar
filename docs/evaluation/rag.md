@@ -75,10 +75,37 @@ pièges qui passent le seuil sont qt03 et qt05 (0,884) ; les deux vraies questio
 - La latence médiane affichée par le script (6,82 s) n'est pas retenue : elle inclut
   les attentes liées au quota Groq et ne mesure pas la performance du RAG.
 
-## Comparatif llm_only / web / rag (10 questions)
-Comparatif en cours de mesure (quota Groq) : 18 lignes sur 20 pour `llm_only` et `web`
-dans `evaluation/rag/results/comparatif-10/` ; les lignes `rag` et `summary.md` seront
-ajoutées dans un commit ultérieur.
+## Comparatif llm_only / web / rag (9 questions)
+Mesuré dans `evaluation/rag/results/comparatif-10/` avec `openai/gpt-oss-20b` sur
+9 questions (q026, q028, q031, q033, q036, q037, q038, qt01, qt05) : 7 avec réponse
+(4 en anglais, 3 en arabe) et 2 pièges (fr). Les lignes `rag` proviennent du run final
+(même modèle, même protocole). Le script est `run_eval.py --modes llm_only web --ids ...`.
+
+| Mesure | llm_only | web | rag |
+|---|---|---|---|
+| Questions évaluées | 9 | 9 | 9 |
+| Réponses correctes | 3/7 (43 %) | 7/7 (100 %) | 7/7 (100 %) |
+| Refus corrects (pièges) | 2/2 (100 %) | 0/2 (0 %) | 1/2 (50 %) |
+| Refus à tort | 4/7 (57 %) | 0/7 (0 %) | 0/7 (0 %) |
+| Fidélité aux passages | sans objet | 9/9 (100 %) | 8/8 (100 %) |
+| Citation du bon document | sans objet | sans objet | 6/7 (86 %) |
+| recall@4 | sans objet | sans objet | 7/7 (100 %) |
+| Correctes, anglais | 2/4 (50 %) | 4/4 (100 %) | 4/4 (100 %) |
+| Correctes, arabe | 1/3 (33 %) | 3/3 (100 %) | 3/3 (100 %) |
+| Latence médiane (s) | 13,36 | 8,73 | 7,72 |
+
+- `llm_only` refuse à tort q028, q033, q036 et q038 (4/7) et répond correctement aux
+  3 autres avec réponse ; il refuse les 2 pièges.
+- `web` répond correctement aux 7 questions avec réponse mais ne refuse aucun des
+  2 pièges (qt01 et qt05).
+- `rag` répond correctement aux 7 questions avec réponse, refuse qt01 mais pas qt05,
+  et cite le bon document 6 fois sur 7 (q031 cite la page Marrakech de Wikivoyage).
+- Le tableau porte sur 9 questions et non 10 : qt06 (prix d'un taxi Casablanca–Rabat)
+  figure dans le run final `rag` (refus correct), mais ses lignes `llm_only` et `web`
+  n'ont pas pu être mesurées (quota `gpt-oss-20b` atteint : 2 requêtes manquantes,
+  18/20 lignes). Elle est exclue des trois colonnes pour garder le même ensemble.
+- Latences indicatives (médianes affichées par le script), non retenues comme mesure de
+  performance : elles incluent des attentes réseau et quota.
 
 ## Questions arabes (q036–q040)
 Les 5 questions arabes portent sur le corpus arabe (33 documents). Scores du meilleur
@@ -113,7 +140,8 @@ Points vérifiés :
   porte sur 50 lignes et les champs du juge, pas sur une notation complète.
 - Le run final mêle deux modèles pour raison de quota : la partie anglaise, arabe et
   pièges (q026–q050) est évaluée avec `openai/gpt-oss-20b`. Le comparatif `llm_only` /
-  `web` ne porte que sur 10 questions, avec ce même modèle.
+  `web` ne porte que sur 9 questions, avec ce même modèle ; qt06 n'a pas pu être
+  mesurée dans ces deux modes (quota atteint).
 - Seuil calibré et évalué sur le même jeu de 50 questions : les 8/10 pièges refusés et
   les 38/40 vraies questions conservées sont optimistes par construction ; un jeu tenu
   à l'écart serait nécessaire pour généraliser.

@@ -62,8 +62,13 @@ régénérer `summary.md` directement avec `--report-only`.
 ### Comparatif llm_only / web sur un sous-ensemble
 
 Pour la même raison de quota, `llm_only` et `web` n'ont pas pu être lancés sur 50 questions.
-Le dossier `results/comparatif-10/` compare les trois modes sur 10 questions toutes
-situées dans la partie q026–q050, donc évaluées avec `openai/gpt-oss-20b` :
+Le dossier `results/comparatif-10/` compare les trois modes sur 9 questions (q026, q028,
+q031, q033, q036, q037, q038, qt01, qt05), toutes situées dans la partie q026–q050, donc
+évaluées avec `openai/gpt-oss-20b`. La 10e question prévue (qt06) est mesurée en `rag`
+dans le run final, mais ses lignes `llm_only` et `web` n'ont pas pu être lancées (quota
+atteint, 18/20 lignes) : elle est exclue du tableau pour garder le même ensemble. La
+commande ci-dessous reprend là où elle s'est arrêtée et complète qt06 quand le quota le
+permet ; l'extraction réintègre alors sa ligne `rag` :
 
 ```powershell
 # 1. llm_only et web sur 10 questions (40 requêtes, modèle 20b)
