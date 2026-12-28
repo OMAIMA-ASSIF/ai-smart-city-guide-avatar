@@ -135,10 +135,12 @@ export default function LoginScreen() {
                     <View
                         className="w-28 h-28 rounded-3xl items-center justify-center mb-8 overflow-hidden"
                         style={Platform.OS === 'web' ? {
+                            width: 112,
+                            height: 112,
                             boxShadow: '0 20px 40px rgba(14, 165, 233, 0.3)',
-                        } as any : { backgroundColor: colors.accent.primary }}
+                        } as any : { width: 112, height: 112, backgroundColor: colors.accent.primary }}
                     >
-                        <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
+                        <Image source={APP_LOGO} style={{ width: 112, height: 112 }} resizeMode="contain" />
                     </View>
                     <Text style={{ color: colors.text.primary }} className="text-4xl font-bold mb-3">{t('common.appName')}</Text>
                     <Text style={{ color: colors.text.secondary }} className="text-lg text-center max-w-md">
@@ -175,9 +177,9 @@ export default function LoginScreen() {
                         <View className="items-center mb-10">
                             <View
                                 className="w-16 h-16 rounded-2xl items-center justify-center mb-5 shadow-lg overflow-hidden"
-                                style={{ backgroundColor: colors.accent.primary }}
+                                style={{ width: 64, height: 64 }}
                             >
-                                <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
+                                <Image source={APP_LOGO} style={{ width: 64, height: 64 }} resizeMode="contain" />
                             </View>
                             <Text style={{ color: colors.text.primary }} className="text-3xl font-bold mb-2">
                                 {t('auth.welcome')}
@@ -355,10 +357,13 @@ export default function LoginScreen() {
                             style={{
                                 width: isTablet ? 88 : 80,
                                 height: isTablet ? 88 : 80,
-                                backgroundColor: colors.accent.primary,
                             }}
                         >
-                            <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
+                            <Image
+                                source={APP_LOGO}
+                                style={{ width: isTablet ? 88 : 80, height: isTablet ? 88 : 80 }}
+                                resizeMode="contain"
+                            />
                         </View>
                         <Text
                             className="font-bold tracking-tight mb-2"

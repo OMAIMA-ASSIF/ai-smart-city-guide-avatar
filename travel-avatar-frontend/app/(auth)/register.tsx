@@ -147,13 +147,14 @@ export default function RegisterScreen() {
             <View
                 className="w-20 h-20 rounded-3xl items-center justify-center mb-4 shadow-lg overflow-hidden"
                 style={{
-                    backgroundColor: colors.accent.primary,
+                    width: 80,
+                    height: 80,
                     shadowColor: colors.accent.primary,
                     shadowOpacity: 0.4,
                     shadowRadius: 15,
                 }}
             >
-                <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
+                <Image source={APP_LOGO} style={{ width: 80, height: 80 }} resizeMode="contain" />
             </View>
             <Text className="text-lg font-bold tracking-tight mb-2" style={{ color: colors.accent.primary }}>
                 {t('common.appName')}

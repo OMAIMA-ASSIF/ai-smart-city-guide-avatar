@@ -4,12 +4,15 @@ import {
     Bookmark,
     HelpCircle,
     Home,
+    LogOut,
     Map,
     User,
 } from 'lucide-react-native';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Platform, Text, TouchableOpacity, View } from 'react-native';
+import { useAlert } from '../../src/components/AlertProvider';
+import { useAuth } from '../../src/hooks/useAuth';
 
 const APP_LOGO = require('../../assets/images/icon.png');
 import Animated, {
@@ -169,6 +172,20 @@ interface DesktopSidebarProps {
 function DesktopSidebar({ currentPath }: DesktopSidebarProps) {
     const { t } = useTranslation();
     const { colors, isDark } = useThemeColors();
+    const { logout } = useAuth();
+    const alert = useAlert();
+    const router = useRouter();
+
+    const handleLogout = () => {
+        alert.confirm(
+            t('profile.logoutTitle'),
+            t('profile.logoutConfirm'),
+            async () => {
+                await logout();
+                router.replace('/(auth)/login');
+            }
+        );
+    };
 
     const tabs = [
         { name: 'home', Icon: Home, label: t('nav.home'), href: '/(protected)/home' },
@@ -195,10 +212,12 @@ function DesktopSidebar({ currentPath }: DesktopSidebarProps) {
                 <View
                     className="w-12 h-12 rounded-2xl items-center justify-center mr-3 relative overflow-hidden"
                     style={{
+                        width: 48,
+                        height: 48,
                         boxShadow: '0 8px 20px rgba(14, 165, 233, 0.25)',
                     } as any}
                 >
-                    <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
+                    <Image source={APP_LOGO} style={{ width: 48, height: 48 }} resizeMode="contain" />
                 </View>
                 <View>
                     <Text className="text-white text-lg font-bold tracking-tight">
@@ -233,7 +252,7 @@ function DesktopSidebar({ currentPath }: DesktopSidebarProps) {
 
             {/* Help Section */}
             <TouchableOpacity
-                className="flex-row items-center px-4 py-3.5 rounded-xl mb-3 hover:bg-white/5 transition-colors"
+                className="flex-row items-center px-4 py-3.5 rounded-xl mb-2 hover:bg-white/5 transition-colors"
                 activeOpacity={0.7}
             >
                 <View
@@ -242,6 +261,24 @@ function DesktopSidebar({ currentPath }: DesktopSidebarProps) {
                     <HelpCircle size={18} color="#94a3b8" />
                 </View>
                 <Text className="text-slate-400 text-sm font-medium">{t('nav.help')}</Text>
+            </TouchableOpacity>
+
+            {/* Logout Button */}
+            <TouchableOpacity
+                onPress={handleLogout}
+                className="flex-row items-center px-4 py-3 rounded-xl mb-3 hover:bg-red-500/10 transition-colors"
+                activeOpacity={0.7}
+                style={Platform.OS === 'web' ? { cursor: 'pointer' } as any : undefined}
+            >
+                <View
+                    className="w-9 h-9 rounded-lg items-center justify-center mr-3"
+                    style={{ backgroundColor: 'rgba(239, 68, 68, 0.14)' }}
+                >
+                    <LogOut size={18} color="#f87171" />
+                </View>
+                <Text style={{ color: '#f87171' }} className="text-sm font-semibold">
+                    {t('profile.logout')}
+                </Text>
             </TouchableOpacity>
 
             {/* Footer */}
@@ -280,11 +317,13 @@ export default function ProtectedLayout() {
                 <View
                     className="w-20 h-20 rounded-3xl items-center justify-center mb-6 relative overflow-hidden"
                     style={{
+                        width: 80,
+                        height: 80,
                         borderWidth: 1,
                         borderColor: 'rgba(255,255,255,0.08)'
                     } as any}
                 >
-                    <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
+                    <Image source={APP_LOGO} style={{ width: 80, height: 80 }} resizeMode="contain" />
                 </View>
                 <ActivityIndicator size="small" color="#38bdf8" className="mb-3" />
                 <Text className="text-slate-400 text-sm font-medium tracking-widest uppercase">{t('common.loading')}</Text>

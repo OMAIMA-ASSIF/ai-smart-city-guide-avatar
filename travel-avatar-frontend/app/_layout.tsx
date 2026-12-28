@@ -49,12 +49,14 @@ export default function RootLayout() {
           <View
             className="w-24 h-24 rounded-3xl items-center justify-center mb-5 relative overflow-hidden"
             style={{
+              width: 96,
+              height: 96,
               borderWidth: 1,
               borderColor: 'rgba(255,255,255,0.08)',
               boxShadow: '0 0 40px rgba(14, 165, 233, 0.2)',
             } as any}
           >
-            <Image source={APP_LOGO} className="w-full h-full" resizeMode="cover" />
+            <Image source={APP_LOGO} style={{ width: 96, height: 96 }} resizeMode="contain" />
           </View>
           <Text className="text-white text-xl font-bold tracking-tight mb-4">Rihla</Text>
           <ActivityIndicator size="small" color="#38bdf8" className="mb-3" />
