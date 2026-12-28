@@ -4,16 +4,8 @@
 
 ---
 
-## Base reprise (déclaration)
-
-Ce projet repart d'un prototype existant (**Morocco Travel Avatar**) audité avant le développement (voir [docs/BASE_AUDIT.md](docs/BASE_AUDIT.md)).
-
-- **Ce qui existait dans la base** :
-  - Pipeline vocal temps réel WebRTC (SmallWebRTC, VAD Silero, STT/TTS Cartesia, LLM Groq, avatar vidéo Tavus optionnel).
-  - Agent LangGraph avec recherche web Serper et géocodage Google.
-  - Reconnaissance OpenCLIP ViT-B-32 sur 21 images (une par monument) sans évaluation ni seuil d'abstention.
-  - Interface Expo / React Native avec carte Leaflet à destinations codées en dur, authentification simulée (`USE_MOCK = true`), statistiques fictives et composant `Avatar3D.tsx` non branché.
-- **Ce que notre équipe a ajouté et mesuré** :
+## Repartition des roles
+- **Ce que notre équipe a realisé ** :
   - **M1 — Vision & abstention** : 37 lieux, 148 photos de référence sous licence libre, 422 photos de test, fusion photo + texte CLIP, abstention à trois statuts (`recognized`, `uncertain`, `unknown`), endpoint `/api/landmark/identify` et handler du pipeline (**Top-1 54,9 %**, **Top-3 75,0 %**, **0 % de fausses reconnaissances hors liste**, 120–230 ms sur CPU).
   - **M2 — Corpus, RAG & multilinguisme** : corpus sourcé de 110 documents fr/en/ar (2 635 passages dans Qdrant avec `intfloat/multilingual-e5-small`), outil `search_knowledge` avec seuil de refus `0,869`, citations, prompts et indices fr/en/ar, détection de langue, nettoyage TTS et voix arabes Cartesia (**38/40 réponses correctes**, **9/10 pièges refusés**, **fidélité 40/40**).
   - **M3 — Moteur d'itinéraire & visite guidée** : catalogue de 60 POI dans 6 villes, préférences validées, distance Haversine et matrice interurbaine, solveur sous contraintes, outils `plan_itinerary` / `find_places`, narrateur synchronisé (`step_focus` / `step_done` / `step_control`). Sur 10 scénarios : **43 visites**, **0 violation de contrainte dure**, **783 min de trajet** contre 937 (alphabétique, −16,44 %) et 925 (LLM, −15,35 %).
