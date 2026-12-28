@@ -142,6 +142,7 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
         const isAudioSpeaking = useGuideStore((s) => s.isAudioSpeaking);
         const sttInterim = useGuideStore((s) => s.sttInterim);
         const prevConnectionRef = useRef<string>('disconnected');
+        const hasEmittedMessagesRef = useRef(false);
         const audioMonitorRef = useRef<WebAudioMonitor | null>(null);
         const [autoplayBlocked, setAutoplayBlocked] = useState(false);
         const [audioRetrySignal, setAudioRetrySignal] = useState(0);
@@ -218,7 +219,11 @@ const WebRTCAvatarView = forwardRef<WebRTCAvatarViewRef, WebRTCAvatarViewProps>(
 
         useEffect(() => {
             if (messages.length > 0) {
+                hasEmittedMessagesRef.current = true;
                 onMessagesChange?.(messages);
+            } else if (hasEmittedMessagesRef.current) {
+                hasEmittedMessagesRef.current = false;
+                onMessagesChange?.([]);
             }
         }, [messages, onMessagesChange]);
 

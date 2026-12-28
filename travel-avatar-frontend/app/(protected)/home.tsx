@@ -177,7 +177,11 @@ export default function HomeScreen() {
 
     const handleConnectionChange = (state: WebRTCConnectionState) => {
         setConnectionState(state);
-        if (state === 'disconnected' && isRecording) toggleRecording();
+        if (state === 'disconnected') {
+            if (isRecording) toggleRecording();
+            setLocalMessages([]);
+            setIsUploading(false);
+        }
         if (state === 'connected') setShowChat(true);
     };
 

@@ -133,7 +133,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             }
 
             // Create WebRTC service
-            serviceRef.current = new WebRTCService(apiUrl);
+            const service = new WebRTCService(apiUrl);
+            serviceRef.current = service;
 
             // Setup Message Handler - exactly like reference implementation
             // Using closure pattern with buffers like index_heygen_webrtc.html
@@ -144,7 +145,8 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
             let lastAssistantMsgId: string | null = null;
             let pendingSources: { answerId: string; items: SourceItem[] } | null = null;
 
-            serviceRef.current.onMessage((data) => {
+            service.onMessage((data) => {
+                if (serviceRef.current !== service) return;
                 // Dispatch all contract events into shared guide state (safe on unknown/malformed payloads)
                 dispatchServerMessage(data, useGuideStore.getState());
 
@@ -331,17 +333,7 @@ export function useWebRTCAvatar(apiUrl?: string, language: string = 'en'): UseWe
 
     const sendImage = useCallback(async (base64: string, imageId?: string) => {
         if (serviceRef.current) {
-            const sentImageId = await serviceRef.current.sendImage(base64, imageId);
-
-            // Add visual feedback
-            setMessages(prev => [...prev, {
-                id: Date.now().toString(),
-                role: 'user',
-                content: '📸 Image sent to avatar',
-                timestamp: new Date(),
-                isComplete: true
-            }]);
-            return sentImageId;
+            return await serviceRef.current.sendImage(base64, imageId);
         } else {
             console.warn('Cannot send image: WebRTC service not initialized');
             return undefined;
