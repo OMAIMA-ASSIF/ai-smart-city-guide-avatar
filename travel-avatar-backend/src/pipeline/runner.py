@@ -1,175 +1,270 @@
-from loguru import logger
+"""Assemblage du pipeline Pipecat et routage des messages client (M5).
+
+photo -> session_router -> landmark_handler (M1) -> landmark_result + phrase
+preferences -> session_router -> session.preferences
+texte -> agent LangGraph (M2/M3) -> plan_itinerary -> itinerary_data -> narrateur
+step_control / commandes vocales -> ItineraryNarrator (M3) -> step_focus / step_done
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Optional
+
 import aiohttp
-import base64
-from pipecat.frames.frames import TTSSpeakFrame
+from loguru import logger
+from pipecat.frames.frames import (
+    BotStoppedSpeakingFrame,
+    InterruptionFrame,
+    OutputTransportMessageFrame,
+    TTSSpeakFrame,
+)
+from pipecat.observers.base_observer import BaseObserver, FramePushed
 from pipecat.observers.loggers.user_bot_latency_log_observer import (
     UserBotLatencyLogObserver,
 )
-from pipecat.transports.base_transport import BaseTransport
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
-from pipecat.pipeline.task import PipelineTask, PipelineParams
+from pipecat.pipeline.task import PipelineParams, PipelineTask
+from pipecat.processors.frame_processor import FrameDirection
 from pipecat.services.heygen.client import ServiceType
+from pipecat.transports.base_transport import BaseTransport
+
+from src.knowledge.lang import LANG_PROFILES
+from src.observability.latency import LatencyObserver
+from src.pipeline.itinerary_narrator import ItineraryNarrator
+from src.pipeline.landmark_handler import make_image_hook
+from src.pipeline.messages import MessageType, StepDone, make_message
+from src.pipeline.session_context import SessionContext, sessions
+from src.pipeline.session_router import SessionRouter
+from src.pipeline.spoken_messages import get_message
+from src.pipeline.text_cleaner import clean_for_tts
 
 from .connection_manager import ConnectionManager
 from .service_factory import ServiceFactory
-from src.rag.monument_classifier import MonumentClassifier
 from .stt_forwared import STTForwarder
 
-WELCOME_MESSAGES = {
-    "en": "Hello! I'm your Morocco travel assistant. How can I help you plan your trip to Morocco today?",
-    "fr": "Bonjour! Je suis votre assistant de voyage au Maroc. Comment puis-je vous aider à planifier votre voyage au Maroc aujourd'hui?",
-}
+
+class _PlaybackObserver(BaseObserver):
+    """Signale la fin de lecture TTS au narrateur de la session."""
+
+    def __init__(self, on_stopped) -> None:
+        super().__init__()
+        self._on_stopped = on_stopped
+
+    async def on_push_frame(self, data: FramePushed) -> None:
+        if data.direction == FrameDirection.DOWNSTREAM and isinstance(
+            data.frame, BotStoppedSpeakingFrame
+        ):
+            await self._on_stopped()
+
+
+def _grounded_narration(script: Any, limit: int = 280) -> str:
+    """Narration courte et ancrée : faits de l'étape + debut du premier passage."""
+    passages = list(getattr(script, "passages", ()) or ())
+    if not passages:
+        return script.facts
+    text = " ".join((getattr(passages[0], "text", "") or "").split())
+    if not text:
+        return script.facts
+    excerpt = text[:limit]
+    if len(text) > limit and " " in excerpt:
+        excerpt = excerpt.rsplit(" ", 1)[0]
+    return f"{script.facts} {excerpt}".strip()
 
 
 class BotRunner:
-    """Handles bot pipeline creation and execution for any transport type."""
+    """Assemble le pipeline d'une connexion et execute l'agent sur une session."""
 
     def __init__(
-        self, connection_manager: ConnectionManager, classifier: MonumentClassifier
+        self,
+        connection_manager: ConnectionManager,
+        recognizer=None,
+        router: Optional[SessionRouter] = None,
+        retriever=None,
+        planner=None,
+        checkpointer=None,
     ):
         self.connection_manager = connection_manager
-        self.image_chunks = {}
-        self.image_context = {}
-        self.classifier = (
-            classifier  # Use injected instance instead of creating new one
+        self.recognizer = recognizer
+        self.router = router or SessionRouter()
+        self.retriever = retriever
+        self.planner = planner
+        self.checkpointer = checkpointer
+        self.image_context: dict[str, Any] = {}
+        self._tasks: dict[str, PipelineTask] = {}
+        self._narrators: dict[str, ItineraryNarrator] = {}
+        self._speech_ids: dict[str, str] = {}
+        self.router.on_step_control = self._handle_step_control
+        if recognizer is not None:
+            self.router.on_image_ready = make_image_hook(recognizer, self._send)
+
+    # ------------------------------------------------------------------ reponses client
+    async def _send(
+        self,
+        session: SessionContext,
+        message: Optional[dict[str, Any]],
+        sentence: str,
+    ) -> None:
+        """Envoie un message au client puis fait dire `sentence` a l'avatar."""
+        task = self._tasks.get(session.session_id)
+        if task is None:
+            logger.warning(f"Session {session.session_id} sans pipeline actif")
+            return
+        if message is not None:
+            await task.queue_frame(OutputTransportMessageFrame(message=message))
+        if sentence:
+            lang = session.language if session.language in LANG_PROFILES else "en"
+            await task.queue_frame(TTSSpeakFrame(clean_for_tts(sentence, lang).strip()))
+
+    async def _handle_step_control(self, control, session: SessionContext) -> bool:
+        narrator = self._narrators.get(session.session_id)
+        if narrator is None:
+            return False
+        return bool(await narrator.handle_control(control.action, control.index))
+
+    async def _on_bot_stopped_speaking(self, session_id: str) -> None:
+        narrator = self._narrators.get(session_id)
+        speech_id = self._speech_ids.get(session_id)
+        if narrator is not None and speech_id:
+            narrator.playback_finished(speech_id)
+
+    def _make_narrator(self, session: SessionContext) -> ItineraryNarrator:
+        session_id = session.session_id
+
+        async def task() -> PipelineTask:
+            return self._tasks[session_id]
+
+        async def speak(focus, text: str) -> None:
+            self._speech_ids[session_id] = focus.speech_id
+            pipe = await task()
+            await pipe.queue_frame(
+                OutputTransportMessageFrame(
+                    message=make_message(MessageType.STEP_FOCUS, focus)
+                )
+            )
+            await pipe.queue_frame(TTSSpeakFrame(clean_for_tts(text, session.language)))
+
+        async def done(focus) -> None:
+            self._speech_ids.pop(session_id, None)
+            payload = StepDone(itinerary_id=focus.itinerary_id, index=focus.index)
+            pipe = await task()
+            await pipe.queue_frame(
+                OutputTransportMessageFrame(
+                    message=make_message(MessageType.STEP_DONE, payload)
+                )
+            )
+
+        async def interrupt() -> None:
+            self._speech_ids.pop(session_id, None)
+            pipe = await task()
+            await pipe.queue_frame(InterruptionFrame())
+
+        async def render(script, language: str):
+            return _grounded_narration(script)
+
+        return ItineraryNarrator(
+            session,
+            speak=speak,
+            done=done,
+            interrupt=interrupt,
+            render=render,
+            retriever=self.retriever,
         )
 
-    async def _identify_monument(self, image_base64: str) -> dict:
-        """Identify monument from base64 image"""
-
-        # Strip data URL prefix if present (e.g., "data:image/png;base64,")
-        if "," in image_base64 and image_base64.startswith("data:"):
-            image_base64 = image_base64.split(",", 1)[1]
-
-        # Decode base64 to bytes
-        image_bytes = base64.b64decode(image_base64)
-        logger.debug(f"Decoded image size: {len(image_bytes)} bytes")
-
-        # Get top match
-        matches = self.classifier.classify_from_bytes(image_bytes, k=1)
-        monument_name, score = matches[0]
-        logger.info(f"Image classification, name: {monument_name}, score: {score}")
-        return {"monument_name": monument_name, "confidence": score}
-
+    # ------------------------------------------------------------------ pipeline
     def _create_pipeline_services(
         self,
         transport: BaseTransport,
-        language: str,
+        session: SessionContext,
         tts_service,
-        participant_id: str,
         heygen_service,
+        narrator: ItineraryNarrator,
     ) -> list:
-        """Create and return pipeline services."""
-        context, user_aggregator = ServiceFactory.create_user_aggregator()
+        _context, user_aggregator = ServiceFactory.create_user_aggregator()
         forwarder = STTForwarder()
+
+        async def on_itinerary(_payload) -> None:
+            await narrator.start()
+
+        processor = ServiceFactory.create_llm_processor(
+            language=session.language,
+            participant_id=session.session_id,
+            image_context=self.image_context,
+            session=session,
+            checkpointer=self.checkpointer,
+            on_itinerary=on_itinerary,
+            on_voice_control=narrator.handle_control,
+        )
         return [
             transport.input(),
-            ServiceFactory.create_stt_service(language),
+            ServiceFactory.create_stt_service(session.language),
             forwarder,
             user_aggregator,
-            ServiceFactory.create_llm_processor(
-                language=language,
-                participant_id=participant_id,
-                image_context=self.image_context,
-            ),
+            processor,
             tts_service,
             heygen_service,
             transport.output(),
         ]
 
     def _setup_turn_tracking(self, task: PipelineTask) -> None:
-        """Setup turn tracking observers."""
         turn_observer = task.turn_tracking_observer
         if not turn_observer:
             return
 
         @turn_observer.event_handler("on_turn_started")
         async def on_turn_started(observer, turn_number):
-            logger.info(f"🔄 Turn {turn_number} started")
+            logger.info(f"Turn {turn_number} started")
 
         @turn_observer.event_handler("on_turn_ended")
         async def on_turn_ended(observer, turn_number, duration, was_interrupted):
             status = "interrupted" if was_interrupted else "completed"
-            logger.info(f"🏁 Turn {turn_number} {status} in {duration:.2f}s")
+            logger.info(f"Turn {turn_number} {status} in {duration:.2f}s")
 
     def _setup_connection_handlers(
         self,
         transport: BaseTransport,
         task: PipelineTask,
+        session: SessionContext,
         send_welcome: bool,
-        language: str,
-        participant_id: str = "default",
     ) -> None:
-        """Setup transport connection event handlers."""
-
         @transport.event_handler("on_client_connected")
         async def on_client_connected(_transport, _client):
-            logger.info("Client connected")
-
+            logger.info(f"Client connected (session {session.session_id})")
             if send_welcome:
-                welcome_message = WELCOME_MESSAGES.get(
-                    language.strip(), WELCOME_MESSAGES["en"]
+                lang = session.language if session.language in LANG_PROFILES else "en"
+                await task.queue_frames(
+                    [TTSSpeakFrame(clean_for_tts(get_message(lang, "welcome"), lang))]
                 )
-                await task.queue_frames([TTSSpeakFrame(welcome_message)])
-            else:
-                logger.info("Waiting for user to speak first")
 
         @transport.event_handler("on_app_message")
         async def on_app_message(_transport, message, sender):
-            logger.info(f"📨 Received message: {message.get('type')}")
-
-            msg_type = message.get("type")
-
-            if msg_type == "image_chunk":
-                chunk_index = message.get("index")
-                total_chunks = message.get("total")
-                chunk_data = message.get("chunk")
-
-                if total_chunks not in self.image_chunks:
-                    self.image_chunks[total_chunks] = {}
-
-                self.image_chunks[total_chunks][chunk_index] = chunk_data
-                logger.info(f"📦 Chunk {chunk_index + 1}/{total_chunks} received")
-
-                # All chunks received
-                if len(self.image_chunks[total_chunks]) == total_chunks:
-                    full_image = "".join(
-                        self.image_chunks[total_chunks][i] for i in range(total_chunks)
-                    )
-
-                    logger.info(
-                        f"📸 Complete image received! Size: {len(full_image)} characters"
-                    )
-
-                    try:
-                        # Identify monument
-                        monument_info = await self._identify_monument(full_image)
-
-                        # Save context
-                        self.image_context[participant_id] = monument_info
-
-                        logger.info(f"✅ Stored: {monument_info['monument_name']}")
-
-                        # IMMEDIATELY respond - VAD will handle interruptions
-                        await task.queue_frames([TTSSpeakFrame("I see your image. What you want to know about it?")])
-                    except Exception as e:
-                        logger.error(f"Failed to identify monument: {e}")
-                        await task.queue_frames(
-                            [
-                                TTSSpeakFrame(
-                                    "I received the image, but I'm having trouble identifying it. Could you try again or ask me something else about Morocco?"
-                                )
-                            ]
-                        )
-
-                    # Clean up chunks
-                    del self.image_chunks[total_chunks]
+            if isinstance(message, bytes):
+                message = message.decode("utf-8", errors="replace")
+            if isinstance(message, str):
+                try:
+                    message = json.loads(message)
+                except json.JSONDecodeError:
+                    logger.warning("Message client non JSON ignore")
+                    return
+            if not isinstance(message, dict):
+                return
+            logger.debug(f"Message client: {message.get('type')}")
+            await self.router.route(message, session)
 
         @transport.event_handler("on_client_disconnected")
         async def on_client_disconnected(_transport, _client):
-            logger.info("Client disconnected")
+            logger.info(f"Client disconnected (session {session.session_id})")
             await task.cancel()
+
+    def _cleanup(self, session: SessionContext) -> None:
+        session_id = session.session_id
+        narrator = self._narrators.pop(session_id, None)
+        self._speech_ids.pop(session_id, None)
+        self._tasks.pop(session_id, None)
+        self.router.assembler.drop_session(session_id)
+        sessions.remove(session_id)
+        return narrator
 
     async def run_bot(
         self,
@@ -180,44 +275,38 @@ class BotRunner:
         audio_out_sample_rate: int = 16000,
         send_welcome: bool = True,
         participant_id: str = "default",
+        session_id: Optional[str] = None,
     ) -> None:
-        """Run the Pipecat bot with the provided transport.
+        """Execute le pipeline Pipecat pour une session WebRTC (ou autre transport)."""
+        sid = session_id or participant_id or "default"
+        lang = language if language in LANG_PROFILES else "en"
+        session = sessions.get_or_create(sid, language=lang, participant_id=participant_id)
+        narrator: Optional[ItineraryNarrator] = None
+        latency_observer: Optional[LatencyObserver] = None
 
-        Args:
-            transport: Any BaseTransport (WebRTC, Daily, etc.)
-            language: Language code (only 'en' supported)
-            audio_in_sample_rate: Input sample rate (16000 for WebRTC)
-            audio_out_sample_rate: Output sample rate
-            session_id: Optional session ID
-            send_welcome: Whether to send welcome message
-            participant_id: Participant ID for tracking
-        """
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession() as http_session:
             try:
                 logger.info(
-                    f"🎙️ Starting bot with {transport.__class__.__name__} "
-                    f"({audio_in_sample_rate}Hz)"
+                    f"Starting bot with {transport.__class__.__name__} "
+                    f"({audio_in_sample_rate}Hz, lang={session.language})"
                 )
-
-                # Get TTS service
-                tts_service = ServiceFactory.create_tts_service(language)
-
-                # Get Heygen service
+                tts_service = ServiceFactory.create_tts_service(session.language)
                 heygen_service = ServiceFactory.create_heygen_service(
-                    service_type=ServiceType.INTERACTIVE_AVATAR, session=session
+                    service_type=ServiceType.INTERACTIVE_AVATAR, session=http_session
+                )
+                narrator = self._make_narrator(session)
+                self._narrators[session.session_id] = narrator
+                latency_observer = LatencyObserver(
+                    session_id=session.session_id,
+                    session=session,
+                    language=session.language,
+                    participant_id=participant_id,
                 )
 
-                # Create pipeline
                 services = self._create_pipeline_services(
-                    transport,
-                    language,
-                    tts_service,
-                    participant_id,
-                    heygen_service,
+                    transport, session, tts_service, heygen_service, narrator
                 )
                 pipeline = Pipeline(services)
-
-                # Create task with audio settings
                 task = PipelineTask(
                     pipeline=pipeline,
                     params=PipelineParams(
@@ -229,19 +318,34 @@ class BotRunner:
                     ),
                     enable_tracing=True,
                     enable_turn_tracking=True,
-                    observers=[UserBotLatencyLogObserver()],
+                    observers=[
+                        UserBotLatencyLogObserver(),
+                        _PlaybackObserver(
+                            lambda: self._on_bot_stopped_speaking(session.session_id)
+                        ),
+                        latency_observer,
+                    ],
                 )
+                self._tasks[session.session_id] = task
 
-                # Setup handlers
                 self._setup_turn_tracking(task)
-                self._setup_connection_handlers(
-                    transport, task, send_welcome, language, participant_id
-                )
+                self._setup_connection_handlers(transport, task, session, send_welcome)
 
-                # Run pipeline
                 runner = PipelineRunner()
                 await runner.run(task)
-
-            except Exception as e:
-                logger.error(f"❌ Error running bot: {e}")
+            except Exception as exc:
+                logger.error(f"Error running bot: {exc}")
                 raise
+            finally:
+                if latency_observer is not None:
+                    try:
+                        await latency_observer.aclose()
+                    except Exception as exc:
+                        logger.warning(f"Latency observer close failed: {exc}")
+                closing = narrator or self._narrators.pop(session.session_id, None)
+                if closing is not None:
+                    try:
+                        await closing.close()
+                    except Exception as exc:
+                        logger.warning(f"Narrator close failed: {exc}")
+                self._cleanup(session)
