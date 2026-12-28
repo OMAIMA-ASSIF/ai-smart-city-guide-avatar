@@ -133,18 +133,6 @@ python evaluation/planner/run_eval.py --out evaluation/planner/results/replay
 python evaluation/latency/measure_latency.py --out evaluation/latency/results/replay
 ```
 
----
-
-## Limites connues
-
-- **Vision (M1)** : politique volontairement prudente (57,1 % des photos connues classées `uncertain`, 0 % de fausses reconnaissances hors liste) ; les photos de téléphone peuvent différer des photos Wikimedia Commons.
-- **RAG (M2)** : seuil `0,869` calibré et évalué sur les mêmes 50 questions ; juge identique au générateur ; run final mêlant `gpt-oss-120b` et `gpt-oss-20b` (quota Groq).
-- **Multilingue** : la détection automatique met à jour la session, le prompt, l'indice et le nettoyage TTS, mais les services STT/TTS sont créés à la connexion (reconnexion nécessaire pour changer la voix).
-- **Itinéraire (M3)** : estimation Haversine par défaut (pas de calcul routier réel sans OSRM) ; le scénario strictement sans marches reste vide.
-- **Avatar & Tavus** : la vidéo Tavus peut échouer en `400 BAD REQUEST` selon le compte/persona (`AVATAR_VIDEO_ENABLED=false` bascule proprement en WebRTC audio + avatar 3D local).
-- **Plateforme (M5)** : SQLite et un processus backend unique conviennent à une démonstration, pas à une charge élevée ; les mesures de `docs/evaluation/latency.md` valident l'instrumentation avec des horodatages simulés.
-
----
 
 ## Équipe
 
