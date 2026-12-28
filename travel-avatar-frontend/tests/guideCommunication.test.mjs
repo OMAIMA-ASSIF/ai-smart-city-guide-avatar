@@ -121,6 +121,7 @@ describe('guideStore & incoming WebRTC event dispatching', () => {
         );
         assert.equal(itRes.handled, true);
         assert.deepEqual(useGuideStore.getState().itinerary, itinerary);
+        assert.equal(useGuideStore.getState().itinerarySource, 'webrtc');
         assert.equal(useGuideStore.getState().activeStep, null);
         assert.deepEqual(useGuideStore.getState().completedStepIndices, []);
 
@@ -235,6 +236,7 @@ describe('guideStore & incoming WebRTC event dispatching', () => {
 
         useGuideStore.getState().resetSession();
         assert.equal(useGuideStore.getState().itinerary, null);
+        assert.equal(useGuideStore.getState().itinerarySource, null);
         assert.equal(useGuideStore.getState().landmarkResult, null);
         assert.equal(useGuideStore.getState().sttInterim, '');
         assert.equal(useGuideStore.getState().avatarGesture, 'none');

@@ -156,3 +156,47 @@ describe('Phase 5 — M1 landmark_result statuses from fixtures', () => {
         }
     });
 });
+
+describe('Phase 5 — Final stabilization regressions (itinerarySource, Home sync, disconnect reset)', () => {
+    it('tracks itinerarySource across webrtc, rest and clear transitions', () => {
+        const itinerary = JSON.parse(
+            fs.readFileSync(path.join(repoRoot, 'docs', 'fixtures', 'itinerary.sample.json'), 'utf8')
+        );
+        const store = useGuideStore.getState();
+        store.resetSession({ preservePreferences: false });
+        assert.equal(useGuideStore.getState().itinerarySource, null);
+
+        store.setItinerary(itinerary, 'rest');
+        assert.equal(useGuideStore.getState().itinerarySource, 'rest');
+
+        const res = dispatchServerMessage(
+            { type: MessageType.ItineraryData, ...itinerary, itinerary_id: 'it-live' },
+            useGuideStore.getState()
+        );
+        assert.equal(res.handled, true);
+        assert.equal(useGuideStore.getState().itinerarySource, 'webrtc');
+
+        store.setItinerary(null);
+        assert.equal(useGuideStore.getState().itinerarySource, null);
+    });
+
+    it('keeps Home auto-focus, step click wiring, mobile Chat/Map parity and RTL mapSide', () => {
+        const homeSource = fs.readFileSync(
+            path.join(frontendRoot, 'app', '(protected)', 'home.tsx'),
+            'utf8'
+        );
+        assert.match(homeSource, /itinerary\?\.itinerary_id/);
+        assert.match(homeSource, /setRightPanelTab\('map'\)/);
+        assert.match(homeSource, /onStepClick=/);
+        assert.match(homeSource, /inspectedStepIndex/);
+        assert.match(homeSource, /hasMobilePanel/);
+        assert.match(homeSource, /mapSide=\{isRtl \? 'left' : 'right'\}/);
+
+        const viewSource = fs.readFileSync(
+            path.join(frontendRoot, 'src', 'components', 'WebRTCAvatarView.tsx'),
+            'utf8'
+        );
+        assert.match(viewSource, /hasEmittedMessagesRef/);
+        assert.match(viewSource, /onMessagesChange\?\.\(\[\]\)/);
+    });
+});
